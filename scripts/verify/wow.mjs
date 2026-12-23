@@ -1,6 +1,6 @@
 // AC-116 to AC-118 (spec 002): the three moments of the home page. The first one is the year behind the cards of
 // the flight: hidden at rest, one at a time, and only where there is a flight and room for it.
-import { main, VIEWPORTS } from './lib/browser.mjs'
+import { eventually, main, VIEWPORTS } from './lib/browser.mjs'
 import { assertEqual, soft } from './lib/check.mjs'
 import { STOPS, flyTo } from './lib/journey.mjs'
 
@@ -36,7 +36,7 @@ const WITH_YEAR = [
 const seen = (page) =>
   page.evaluate(() =>
     [...document.querySelectorAll('.years > i')]
-      .filter((el) => el.checkVisibility() && Number(getComputedStyle(el).opacity) > 0)
+      .filter((el) => el.checkVisibility({ visibilityProperty: true }) && Number(getComputedStyle(el).opacity) > 0)
       .map((el) => el.dataset.head + el.dataset.tail),
   )
 
@@ -86,8 +86,9 @@ await main('wow', async (t, { open }) => {
 
   await t.check('the year is painted in outline, clear of the card in front and of the ruler, on the page margin', async () => {
     const s = soft()
-    for (const viewport of WITH_YEAR) {
-      const site = await home(open, { viewport })
+    const inDark = [VIEWPORTS.desktop, { width: 768, height: 896 }].map((viewport) => ({ viewport, colorScheme: 'dark' }))
+    for (const { viewport, colorScheme } of [...WITH_YEAR.map((viewport) => ({ viewport, colorScheme: 'light' })), ...inDark]) {
+      const site = await home(open, { viewport, colorScheme })
       try {
         for (const [i, p] of STOPS.entries()) {
           if (!YEARS[i].length) continue
@@ -115,9 +116,10 @@ await main('wow', async (t, { open }) => {
               uncovered: box.right <= card.left || box.left >= card.right || box.bottom <= card.top || box.top >= card.bottom,
               inside: box.left >= view.left && box.right <= view.right && box.top >= view.top,
               clear: box.bottom <= ruler.top,
+              giant: parseFloat(style.fontSize) >= 120,
             }
           }, i - 1)
-          s.equal(found, { outline: true, aligned: true, uncovered: true, inside: true, clear: true }, `${viewport.width}×${viewport.height} at ${p}`)
+          s.equal(found, { outline: true, aligned: true, uncovered: true, inside: true, clear: true, giant: true }, `${viewport.width}×${viewport.height} ${colorScheme} at ${p}`)
         }
       } finally {
         await site.close()
@@ -132,7 +134,7 @@ await main('wow', async (t, { open }) => {
       { what: 'two-line title, almost square', viewport: { width: 1320, height: 1320 } },
       { what: 'web fonts blocked', viewport: { width: 1200, height: 1200 }, blockFonts: true },
       { what: 'browser font 12px', viewport: { width: 1000, height: 1000 }, fontSize: 12 },
-      { what: 'browser font 9px', viewport: { width: 768, height: 768 }, fontSize: 9 },
+      { what: 'browser font 9px', viewport: { width: 768, height: 896 }, fontSize: 9 },
       { what: 'resized from a wide window', viewport: { width: 1920, height: 1080 }, resizeTo: { width: 900, height: 950 } },
     ]
     for (const { what, viewport, blockFonts, fontSize, resizeTo } of cases) {
@@ -151,7 +153,7 @@ await main('wow', async (t, { open }) => {
           await flyTo(site.page, p)
           const covered = await site.page.evaluate((front) => {
             const year = [...document.querySelectorAll('.years > i')].find((el) => getComputedStyle(el).opacity === '1')
-            if (!year || !year.checkVisibility()) return 'no year'
+            if (!year || !year.checkVisibility({ visibilityProperty: true })) return 'no year'
             const box = year.getBoundingClientRect()
             const card = document.querySelectorAll('.card')[front].getBoundingClientRect()
             const w = Math.max(0, Math.min(box.right, card.right) - Math.max(box.left, card.left))
@@ -159,6 +161,57 @@ await main('wow', async (t, { open }) => {
             return w && h ? `${Math.round(h)}px of the year under the card` : 'clear'
           }, i - 1)
           s.equal(covered, 'clear', `${what} (${site.page.viewportSize().width}×${site.page.viewportSize().height}) at ${p}`)
+        }
+      } finally {
+        await site.close()
+      }
+    }
+    s.done()
+  })
+
+  await t.check('a taller ruler, as a large minimum font makes it, stays clear of the year', async () => {
+    const s = soft()
+    for (const viewport of [{ width: 768, height: 1024 }, VIEWPORTS.desktop]) {
+      const site = await home(open, { viewport })
+      try {
+        await site.page.addStyleTag({ content: '.depth ol { font-size: 32px !important }' })
+        for (const [i, p] of STOPS.entries()) {
+          if (!YEARS[i].length) continue
+          await flyTo(site.page, p)
+          const over = await site.page.evaluate(() => {
+            const year = [...document.querySelectorAll('.years > i')].find((el) => getComputedStyle(el).opacity === '1')
+            return Math.max(0, Math.round(year.getBoundingClientRect().bottom - document.querySelector('.depth').getBoundingClientRect().top))
+          })
+          s.equal(over, 0, `${viewport.width}×${viewport.height} at ${p}: px of the year over the ruler`)
+        }
+      } finally {
+        await site.close()
+      }
+    }
+    s.done()
+  })
+
+  await t.check('with no room for a giant year there is none, and it comes back with the room', async () => {
+    const s = soft()
+    for (const { viewport, fontSize } of [
+      { viewport: { width: 576, height: 672 }, fontSize: 12 },
+      { viewport: { width: 432, height: 504 }, fontSize: 9 },
+      { viewport: { width: 1200, height: 340 } },
+    ]) {
+      const site = await open({ viewport })
+      try {
+        if (fontSize) {
+          const devtools = await site.page.context().newCDPSession(site.page)
+          await devtools.send('Page.setFontSizes', { fontSizes: { standard: fontSize } })
+        }
+        await site.page.clock.setFixedTime(TODAY)
+        await site.goto('/')
+        await flyTo(site.page, 0.25)
+        s.equal(await seen(site.page), [], `${viewport.width}×${viewport.height}: a year smaller than the name`)
+        if (!fontSize) {
+          await site.page.setViewportSize(VIEWPORTS.desktop)
+          await flyTo(site.page, 0.25)
+          s.equal(await eventually(() => seen(site.page), YEARS[1]), YEARS[1], 'after the window grows')
         }
       } finally {
         await site.close()

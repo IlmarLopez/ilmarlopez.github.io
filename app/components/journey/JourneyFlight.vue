@@ -115,14 +115,15 @@ const years = experience.flatMap((role, i) => (role.to ? [{ id: role.id, plane: 
 }
 
 /* The paper fill is painted over the stroke, which hides the inner contours a variable font leaves in an outline.
-   On a tall screen the year is only as tall as the room left under the card, which is centred in the viewport;
-   flight.ts measures --card-height. */
+   It stands above the ruler, and on a tall screen it is only as tall as the room left under the card, which is
+   centred in the viewport. flight.ts measures --card-height and --ruler-height. */
 .years i {
   position: absolute;
+  --floor: max(var(--space-2xl), var(--space-lg) + var(--ruler-height, 0px) + var(--space-xs));
   left: var(--gutter);
-  bottom: var(--space-2xl);
+  bottom: var(--floor);
   font-family: var(--font-display);
-  font-size: min(var(--text-year), (100cqh - var(--card-height, 30rem) - 2 * (var(--space-2xl) + var(--space-md))) / 1.6);
+  font-size: min(var(--text-year), (100cqh - var(--card-height, 30rem) - 2 * (var(--floor) + var(--space-md))) / 1.6);
   font-style: normal;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -154,6 +155,11 @@ const years = experience.flatMap((role, i) => (role.to ? [{ id: role.id, plane: 
   .years i::after {
     display: block;
   }
+}
+
+/* flight.ts sets it when the year would come out smaller than the name. */
+.years[data-cramped] {
+  visibility: hidden;
 }
 
 /* Forced colors paint the fill in the text color, which would turn the outlines into solid digits. */

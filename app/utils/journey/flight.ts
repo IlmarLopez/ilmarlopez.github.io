@@ -11,6 +11,8 @@ const NARROW = 640
 /** Time constant of the camera easing, in ms: the camera covers 63% of the way to the scroll in this long. */
 const EASE_MS = 90
 const FOCUSABLE = 'a[href], button'
+/** A year smaller than the name on a desktop (120px) is not a giant year: better none than a small one. */
+const MIN_YEAR = 120
 
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value))
 
@@ -55,14 +57,20 @@ export function mountFlight(journey: HTMLElement, chart: Chart, { landOnExperien
     el.dataset.head = year.slice(0, 2)
     el.dataset.tail = year.slice(2)
   }
-  // Under the card, the year is as tall as the room the tallest card with a year leaves (JourneyFlight's CSS). The
-  // height depends on the width, the fonts and the browser's font size, so it is measured and not assumed.
+  // The year has to clear the tallest card with a year and the ruler (JourneyFlight's CSS). Their heights depend on
+  // the width, the fonts and the browser's font settings, so they are measured and not assumed.
   const yearLayer = journey.querySelector<HTMLElement>('.years')
+  const ruler = journey.querySelector<HTMLElement>('.depth')
   const dated = years.flatMap(({ plane }) => planes[plane] ?? [])
   const room = new ResizeObserver(() => {
-    yearLayer?.style.setProperty('--card-height', `${Math.max(...dated.map((card) => card.offsetHeight))}px`)
+    const first = years[0]?.el
+    if (!yearLayer || !ruler || !first) return
+    yearLayer.style.setProperty('--card-height', `${Math.max(...dated.map((card) => card.offsetHeight))}px`)
+    yearLayer.style.setProperty('--ruler-height', `${ruler.offsetHeight}px`)
+    yearLayer.toggleAttribute('data-cramped', parseFloat(getComputedStyle(first).fontSize) < MIN_YEAR)
   })
-  dated.forEach((card) => room.observe(card))
+  // The layer is as big as the viewport: a change of height alone resizes it and nothing else.
+  for (const el of [yearLayer, ruler, ...dated]) if (el) room.observe(el)
 
   const metrics = () => ({
     run: journey.offsetHeight - pin.offsetHeight,
