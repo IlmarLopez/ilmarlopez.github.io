@@ -8,11 +8,29 @@ import { STOPS, flyTo } from './lib/journey.mjs'
 const TODAY = '2027-03-10T12:00:00'
 /** The year at each stop: Now, Stori, Home & Media, California Web, UTT. */
 const YEARS = [[], ['2027'], ['2021'], ['2017'], []]
-/** 48rem is 768px: one pixel less and a tall screen has no year. A wide one needs 64rem, to have a margin for it. */
+/** A tall screen has the year from 48rem wide and 56rem high; a wide one from 75rem, to have a margin for it. */
 const TOO_NARROW = { width: 767, height: 1024 }
-const WIDE_WITH_NO_MARGIN = { width: 1023, height: 700 }
-/** Laptops, the narrowest and the shortest wide screens with a year, a tablet and a tall monitor. */
-const WITH_YEAR = [VIEWPORTS.tablet, VIEWPORTS.desktop, VIEWPORTS.wide, { width: 1024, height: 768 }, { width: 1280, height: 620 }, { width: 1080, height: 1920 }]
+const TOO_SHORT = { width: 768, height: 895 }
+const WIDE_WITH_NO_MARGIN = { width: 1199, height: 700 }
+/**
+ * Laptops, the narrowest and the shortest wide screens with a year, tablets and a tall monitor, and the tall
+ * windows that are almost square (half of a large screen), where there is the least room under the card.
+ */
+const WITH_YEAR = [
+  VIEWPORTS.tablet,
+  VIEWPORTS.desktop,
+  VIEWPORTS.wide,
+  { width: 1200, height: 700 },
+  { width: 1280, height: 620 },
+  { width: 1366, height: 768 },
+  { width: 1080, height: 1920 },
+  { width: 1024, height: 1366 },
+  { width: 768, height: 896 },
+  { width: 900, height: 950 },
+  { width: 960, height: 960 },
+  { width: 1000, height: 1000 },
+  { width: 1199, height: 1200 },
+]
 
 /** The years that can be seen right now. */
 const seen = (page) =>
@@ -66,7 +84,7 @@ await main('wow', async (t, { open }) => {
     s.done()
   })
 
-  await t.check('the card in front never covers the year, which stays inside the viewport and clear of the ruler', async () => {
+  await t.check('the year is painted in outline, clear of the card in front and of the ruler, on the page margin', async () => {
     const s = soft()
     for (const viewport of WITH_YEAR) {
       const site = await home(open, { viewport })
@@ -79,19 +97,60 @@ await main('wow', async (t, { open }) => {
             const box = year.getBoundingClientRect()
             const card = document.querySelectorAll('.card')[front].getBoundingClientRect()
             const view = document.querySelector('.years').getBoundingClientRect()
+            const ruler = document.querySelector('.depth').getBoundingClientRect()
+            const style = getComputedStyle(year)
             return {
+              // The fill is the paper: without a stroke of another color there is nothing to see.
+              outline: parseFloat(style.webkitTextStrokeWidth) >= 1 && style.webkitTextStrokeColor !== style.color,
+              aligned: Math.abs(box.left - ruler.left) < 1,
               uncovered: box.right <= card.left || box.left >= card.right || box.bottom <= card.top || box.top >= card.bottom,
               inside: box.left >= view.left && box.right <= view.right && box.top >= view.top,
-              clear: box.bottom <= document.querySelector('.depth').getBoundingClientRect().top,
+              clear: box.bottom <= ruler.top,
             }
           }, i - 1)
-          s.equal(found, { uncovered: true, inside: true, clear: true }, `${viewport.width}×${viewport.height} at ${p}`)
+          s.equal(found, { outline: true, aligned: true, uncovered: true, inside: true, clear: true }, `${viewport.width}×${viewport.height} at ${p}`)
         }
       } finally {
         await site.close()
       }
     }
     s.done()
+  })
+
+  await t.check('between two roles the year moves with the camera and fades, and at a stop it sits still', async () => {
+    const site = await home(open)
+    try {
+      const first = () =>
+        site.page.evaluate(() => {
+          const el = document.querySelector('.years > i')
+          return { opacity: Number(el.style.opacity), rise: new DOMMatrix(getComputedStyle(el).transform).m42, inline: [...el.style].sort() }
+        })
+      const s = soft()
+      await flyTo(site.page, 0.15)
+      const before = await first()
+      s.ok(before.opacity > 0 && before.opacity < 1 && before.rise > 1, `on the way to Stori: ${JSON.stringify(before)}`)
+      await flyTo(site.page, 0.25)
+      const there = await first()
+      s.ok(there.opacity === 1 && Math.abs(there.rise) < 0.5, `at Stori: ${JSON.stringify(there)}`)
+      s.equal(there.inline, ['opacity', 'transform'], 'properties the flight writes on a year')
+      await flyTo(site.page, 0.35)
+      const after = await first()
+      s.ok(after.opacity > 0 && after.opacity < 1 && after.rise < -1, `leaving Stori: ${JSON.stringify(after)}`)
+      s.done()
+    } finally {
+      await site.close()
+    }
+  })
+
+  await t.check('with forced colors, which would fill the digits solid, there is no year', async () => {
+    const site = await home(open)
+    try {
+      await site.page.emulateMedia({ forcedColors: 'active' })
+      await flyTo(site.page, 0.25)
+      assertEqual(await seen(site.page), [], 'years on screen')
+    } finally {
+      await site.close()
+    }
   })
 
   await t.check('the year is decoration: not text of the page, not read, not clickable, behind the cards', async () => {
@@ -114,7 +173,8 @@ await main('wow', async (t, { open }) => {
     ['no JavaScript', { javaScriptEnabled: false }],
     ['a phone', { viewport: VIEWPORTS.phone, touch: true }],
     ['a tall window under 48rem', { viewport: TOO_NARROW }],
-    ['a wide window under 64rem', { viewport: WIDE_WITH_NO_MARGIN }],
+    ['a tall window with no room under the card', { viewport: TOO_SHORT }],
+    ['a wide window under 75rem', { viewport: WIDE_WITH_NO_MARGIN }],
   ]) {
     await t.check(`${who}: no year anywhere down the page`, async () => {
       const site = await home(open, options)

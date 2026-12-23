@@ -98,12 +98,12 @@ const years = experience.flatMap((role, i) => (role.to ? [{ id: role.id, plane: 
 }
 
 /* The years of the flight, in outline, behind the cards. There is room for them under the card on a tall screen and
-   beside it on a wide one. Narrower than that the card fills the width, and there is none. */
+   beside it on a wide one. On anything smaller the card fills the screen, and there is none. */
 .years {
   display: none;
 }
 
-@media (min-width: 48rem) and (orientation: portrait), (min-width: 64rem) {
+@media (min-width: 48rem) and (min-height: 56rem) and (orientation: portrait), (min-width: 75rem) and (orientation: landscape) {
   .flight .years {
     display: block;
     position: absolute;
@@ -115,12 +115,13 @@ const years = experience.flatMap((role, i) => (role.to ? [{ id: role.id, plane: 
 }
 
 /* The paper fill is painted over the stroke, which hides the inner contours a variable font leaves in an outline. */
+/* On a tall screen it is only as tall as the room left under a card of up to 30rem, centred in the viewport. */
 .years i {
   position: absolute;
-  left: var(--space-lg);
+  left: var(--gutter);
   bottom: var(--space-2xl);
   font-family: var(--font-display);
-  font-size: var(--text-year);
+  font-size: min(var(--text-year), (100cqh - 38rem) / 1.6);
   font-style: normal;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -141,15 +142,23 @@ const years = experience.flatMap((role, i) => (role.to ? [{ id: role.id, plane: 
   content: attr(data-tail);
 }
 
-/* Beside the card the year takes two rows, as large as the margin left of a 44rem card (RoleCard) allows. */
+/* Beside the card the year takes two rows, as large as the room between the page margin and a 44rem card
+   (RoleCard) allows. */
 @media (orientation: landscape) {
   .years i {
-    font-size: min((100cqw - 44rem) / 2.8, 42cqh);
+    font-size: min((50cqw - 22rem - var(--gutter)) / 1.15, 42cqh);
   }
 
   .years i::before,
   .years i::after {
     display: block;
+  }
+}
+
+/* Forced colors paint the fill in the text color, which would turn the outlines into solid digits. */
+@media (forced-colors: active) {
+  .flight .years {
+    display: none;
   }
 }
 
