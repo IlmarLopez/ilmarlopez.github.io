@@ -1,5 +1,5 @@
 ---
-description: Reglas de frontend para ilmarlopez.com (Nuxt 4 con prerender + Tailwind v4 + CSS motion; diseño Hallmark, motion Emil Kowalski; hosting en Netlify). Aplica a componentes, estilos y animaciones.
+description: Reglas de frontend para ilmarlopez.com (Nuxt 4 con prerender + Tailwind v4 + CSS motion; diseño Hallmark, motion Emil Kowalski; hosting en Netlify, en migración a Cloudflare Pages). Aplica a componentes, estilos y animaciones.
 globs: ["app/**/*.{vue,ts,css}", "nuxt.config.ts", "app.config.ts", "netlify.toml", "design.md"]
 alwaysApply: false
 ---
@@ -54,13 +54,14 @@ alwaysApply: false
 - Repo existente `IlmarLopez/ilmarlopez.github.io`. Trabajo solo en `v2` o en `feat/*` desde `v2`, con PR hacia `v2`. Nunca commits directos a `main`.
 - `release/v*` y los tags (`v1.0.0`, `v2.0.0`, …) son de solo lectura. Nunca force-push ni reescribir historial publicado.
 - Assets que se conservan: `public/img/hero/me.jpg`, `public/img/hero/me_v1.jpg`, `public/files/Ilmar-Lopez-CV.pdf` (ruta pública `/files/Ilmar-Lopez-CV.pdf`) y `public/favicon.ico`.
-- No reintroducir `.github/workflows/cd.yml` (GitHub Pages). El hosting es Netlify.
+- No reintroducir `.github/workflows/cd.yml` (GitHub Pages). El hosting es Netlify hasta que termine la migración a Cloudflare Pages (`specs/002-mejoras/spec.md`).
 - Toda versión nueva se registra en `app/data/versions.ts` (id, fecha, stack, url, captura).
 
-## Hosting (Netlify)
-- Sitio 100 % estático, sin funciones de Netlify.
+## Hosting (Netlify hoy, Cloudflare Pages tras la migración)
+- El repo está preparado para los dos: preset `static` de Nitro con salida en `dist/`.
+- Sitio 100 % estático, sin funciones de Netlify ni de Cloudflare.
 - `netlify.toml` es la fuente de verdad: `command = "npm run generate"`, `publish = "dist"` (en Netlify, Nuxt genera el sitio estático en `dist`, no en `.output/public`), `NODE_VERSION` en `[build.environment]`. No dejar que la autodetección de Netlify cambie el comando a `npm run build`.
-- Redirects y headers en `netlify.toml` o en `public/_redirects` y `public/_headers`. Cachea de forma inmutable los assets con hash.
+- Redirects y headers en `public/_redirects` y `public/_headers`, no en `netlify.toml`. Cachea de forma inmutable los assets con hash.
 - Todo cambio pasa por PR con Deploy Preview revisado antes de mergear a `main` (producción).
 - Cada versión archivada es un sitio de Netlify propio vinculado a `release/vN`, con dominio `vN.ilmarlopez.com`.
 

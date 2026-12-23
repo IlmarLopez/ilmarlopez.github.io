@@ -1,15 +1,40 @@
 // AC-08 and AC-10: the old CV URL still works and unknown URLs answer 404.
-// Netlify applies `_redirects` before `netlify.toml`, and Nitro's `_redirects` ends in a catch-all
-// `/* /404.html 404`, so a redirect declared only in netlify.toml never fires. This suite caught that in
-// the first branch deploy; it runs against dist/ and, with VERIFY_BASE, against a deploy.
+// The rules live in public/_redirects, so any static host that reads that file serves them. A redirect declared
+// only in netlify.toml once never fired on a deploy. It runs against dist/ and, with VERIFY_BASE, against a deploy.
+import fs from 'node:fs'
+import path from 'node:path'
 import { main } from './lib/browser.mjs'
 import { assertEqual, assertOk } from './lib/check.mjs'
+import { DIST } from './lib/serve.mjs'
 
 const OLD_CV = '/files/cv-en.pdf'
 const NEW_CV = '/files/Ilmar-Lopez-CV.pdf'
 
+/** The lines of a host config file in dist/, trimmed, without blanks or comments. */
+const readDist = (name) =>
+  fs
+    .readFileSync(path.join(DIST, name), 'utf8')
+    .split('\n')
+    .map((line) => line.trim())
+    .filter((line) => line && !line.startsWith('#'))
+
 await main('redirects', async (t, { base }) => {
   const get = (route, options = {}) => fetch(new URL(`.${route}`, base), { redirect: 'manual', ...options })
+
+  await t.check('dist/_redirects has the CV rule and no catch-all', () => {
+    const rules = readDist('_redirects')
+    assertOk(rules.some((line) => line.split(/\s+/).join(' ') === `${OLD_CV} ${NEW_CV} 301`), 'the CV rule is missing')
+    assertOk(!rules.some((line) => line.startsWith('/* ')), 'the host serves 404.html on its own')
+  })
+
+  await t.check('dist/_headers caches /_nuxt/* for a year and leaves latest.json out', () => {
+    const headers = readDist('_headers').join('\n')
+    assertOk(headers.includes('/_nuxt/*\nCache-Control: public, max-age=31536000, immutable'), 'the immutable rule is missing')
+    assertOk(
+      headers.includes('/_nuxt/builds/latest.json\n! Cache-Control\nCache-Control: public, max-age=1, must-revalidate'),
+      'latest.json must drop the immutable value',
+    )
+  })
 
   await t.check(`${OLD_CV} answers 301 to ${NEW_CV}`, async () => {
     const response = await get(OLD_CV)

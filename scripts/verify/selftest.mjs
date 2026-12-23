@@ -57,7 +57,7 @@ try {
           assertOk((await response.text()).includes('<html'), 'the body of /nope should be the prerendered 404.html')
         })
         await t.check('a path that climbs out of dist/ is refused', async () => {
-          // The local server answers 404; Netlify's edge answers 400. Both refuse; what must never happen is a 200.
+          // The local server answers 404; some hosts answer 400. Both refuse; what must never happen is a 200.
           for (const rawPath of ['/../package.json', '/%2e%2e/package.json']) {
             const status = await rawGet(base, rawPath)
             assertOk(status === 400 || status === 404, `status of ${rawPath}: expected 400 or 404, received ${status}`)
@@ -87,7 +87,7 @@ try {
       assertEqual([wrong.passed, wrong.failed], [1, 3], 'passed and failed counts of the deliberately wrong suite')
       assertOk(passing?.ok, 'the last check must still run and pass')
     })
-    await t.check('the static server behaves like Netlify (200, 404 page, no path escape)', () => {
+    await t.check('the static server behaves like the static host (200, 404 page, no path escape)', () => {
       assertEqual([server.passed, server.failed], [3, 0], `server checks: ${server.results.filter((r) => !r.ok).map((r) => `${r.label}: ${r.message}`).join(' | ')}`)
     })
   })

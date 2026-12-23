@@ -22,7 +22,7 @@ const TYPES = {
 
 export const DIST = path.resolve('dist')
 
-/** The file that answers a URL path, or null. Mirrors Netlify's "pretty URLs": `/versions` serves `versions/index.html`. */
+/** The file that answers a URL path, or null. Mirrors the "pretty URLs" of static hosts: `/versions` serves `versions/index.html`. */
 function resolveFile(dist, urlPath) {
   const target = path.resolve(dist, `.${urlPath}`)
   // `startsWith(dist + sep)` and not `startsWith(dist)`, which would also accept a sibling like `dist-old`.
@@ -33,7 +33,7 @@ function resolveFile(dist, urlPath) {
 
 /**
  * Reads `dist/_redirects`: one rule per line, `from to [status]`, `#` for comments. A trailing `*` in `from`
- * matches any suffix. The default status is 301, as on Netlify.
+ * matches any suffix. The default status is 301.
  * @returns {{ from: string, to: string, status: number }[]}
  */
 function readRedirects(dist) {
@@ -53,9 +53,9 @@ function readRedirects(dist) {
 const matches = (from, urlPath) => (from.endsWith('*') ? urlPath.startsWith(from.slice(0, -1)) : from === urlPath)
 
 /**
- * Serves the static build in `dist/` the way Netlify does: a file that exists wins, then the rules of
+ * Serves the static build in `dist/` the way the static host does: a file that exists wins, then the rules of
  * `_redirects` in order (the first match decides), then `404.html` with status 404.
- * Nitro's own `_redirects` ends in a catch-all `/* /404.html 404`, which is why rules must come before it.
+ * No catch-all rule is needed for the 404 page.
  */
 export function startServer(dist = DIST) {
   const rules = readRedirects(dist)
