@@ -55,6 +55,14 @@ export function mountFlight(journey: HTMLElement, chart: Chart, { landOnExperien
     el.dataset.head = year.slice(0, 2)
     el.dataset.tail = year.slice(2)
   }
+  // Under the card, the year is as tall as the room the tallest card with a year leaves (JourneyFlight's CSS). The
+  // height depends on the width, the fonts and the browser's font size, so it is measured and not assumed.
+  const yearLayer = journey.querySelector<HTMLElement>('.years')
+  const dated = years.flatMap(({ plane }) => planes[plane] ?? [])
+  const room = new ResizeObserver(() => {
+    yearLayer?.style.setProperty('--card-height', `${Math.max(...dated.map((card) => card.offsetHeight))}px`)
+  })
+  dated.forEach((card) => room.observe(card))
 
   const metrics = () => ({
     run: journey.offsetHeight - pin.offsetHeight,
@@ -198,6 +206,7 @@ export function mountFlight(journey: HTMLElement, chart: Chart, { landOnExperien
   return () => {
     alive = false
     cancelAnimationFrame(frame)
+    room.disconnect()
     removeEventListener('scroll', follow)
     removeEventListener('resize', snap)
     document.removeEventListener('click', onClick)

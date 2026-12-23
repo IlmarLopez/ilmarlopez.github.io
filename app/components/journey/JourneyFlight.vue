@@ -114,14 +114,15 @@ const years = experience.flatMap((role, i) => (role.to ? [{ id: role.id, plane: 
   }
 }
 
-/* The paper fill is painted over the stroke, which hides the inner contours a variable font leaves in an outline. */
-/* On a tall screen it is only as tall as the room left under a card of up to 30rem, centred in the viewport. */
+/* The paper fill is painted over the stroke, which hides the inner contours a variable font leaves in an outline.
+   On a tall screen the year is only as tall as the room left under the card, which is centred in the viewport;
+   flight.ts measures --card-height. */
 .years i {
   position: absolute;
   left: var(--gutter);
   bottom: var(--space-2xl);
   font-family: var(--font-display);
-  font-size: min(var(--text-year), (100cqh - 38rem) / 1.6);
+  font-size: min(var(--text-year), (100cqh - var(--card-height, 30rem) - 2 * (var(--space-2xl) + var(--space-md))) / 1.6);
   font-style: normal;
   font-weight: 700;
   font-variant-numeric: tabular-nums;

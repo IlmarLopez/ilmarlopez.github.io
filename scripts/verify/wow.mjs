@@ -99,9 +99,18 @@ await main('wow', async (t, { open }) => {
             const view = document.querySelector('.years').getBoundingClientRect()
             const ruler = document.querySelector('.depth').getBoundingClientRect()
             const style = getComputedStyle(year)
+            // The colors as painted: the same color written two ways (oklch, oklab) must compare as the same.
+            const rgba = (color) => {
+              const pen = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
+              pen.fillStyle = color
+              pen.fillRect(0, 0, 1, 1)
+              return [...pen.getImageData(0, 0, 1, 1).data]
+            }
+            const fill = rgba(style.color)
+            const stroke = rgba(style.webkitTextStrokeColor)
             return {
               // The fill is the paper: without a stroke of another color there is nothing to see.
-              outline: parseFloat(style.webkitTextStrokeWidth) >= 1 && style.webkitTextStrokeColor !== style.color,
+              outline: parseFloat(style.webkitTextStrokeWidth) >= 1 && stroke[3] === 255 && stroke.some((channel, i) => Math.abs(channel - fill[i]) > 20),
               aligned: Math.abs(box.left - ruler.left) < 1,
               uncovered: box.right <= card.left || box.left >= card.right || box.bottom <= card.top || box.top >= card.bottom,
               inside: box.left >= view.left && box.right <= view.right && box.top >= view.top,
@@ -109,6 +118,47 @@ await main('wow', async (t, { open }) => {
             }
           }, i - 1)
           s.equal(found, { outline: true, aligned: true, uncovered: true, inside: true, clear: true }, `${viewport.width}×${viewport.height} at ${p}`)
+        }
+      } finally {
+        await site.close()
+      }
+    }
+    s.done()
+  })
+
+  await t.check('a card taller than usual, or a smaller browser font, still leaves the year uncovered', async () => {
+    const s = soft()
+    const cases = [
+      { what: 'two-line title, almost square', viewport: { width: 1320, height: 1320 } },
+      { what: 'web fonts blocked', viewport: { width: 1200, height: 1200 }, blockFonts: true },
+      { what: 'browser font 12px', viewport: { width: 1000, height: 1000 }, fontSize: 12 },
+      { what: 'browser font 9px', viewport: { width: 768, height: 768 }, fontSize: 9 },
+      { what: 'resized from a wide window', viewport: { width: 1920, height: 1080 }, resizeTo: { width: 900, height: 950 } },
+    ]
+    for (const { what, viewport, blockFonts, fontSize, resizeTo } of cases) {
+      const site = await open({ viewport })
+      try {
+        if (blockFonts) await site.page.route('**/*.woff2', (route) => route.abort())
+        if (fontSize) {
+          const devtools = await site.page.context().newCDPSession(site.page)
+          await devtools.send('Page.setFontSizes', { fontSizes: { standard: fontSize } })
+        }
+        await site.page.clock.setFixedTime(TODAY)
+        await site.goto('/')
+        if (resizeTo) await site.page.setViewportSize(resizeTo)
+        for (const [i, p] of STOPS.entries()) {
+          if (!YEARS[i].length) continue
+          await flyTo(site.page, p)
+          const covered = await site.page.evaluate((front) => {
+            const year = [...document.querySelectorAll('.years > i')].find((el) => getComputedStyle(el).opacity === '1')
+            if (!year || !year.checkVisibility()) return 'no year'
+            const box = year.getBoundingClientRect()
+            const card = document.querySelectorAll('.card')[front].getBoundingClientRect()
+            const w = Math.max(0, Math.min(box.right, card.right) - Math.max(box.left, card.left))
+            const h = Math.max(0, Math.min(box.bottom, card.bottom) - Math.max(box.top, card.top))
+            return w && h ? `${Math.round(h)}px of the year under the card` : 'clear'
+          }, i - 1)
+          s.equal(covered, 'clear', `${what} (${site.page.viewportSize().width}×${site.page.viewportSize().height}) at ${p}`)
         }
       } finally {
         await site.close()
