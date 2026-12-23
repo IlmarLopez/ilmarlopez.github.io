@@ -59,7 +59,7 @@ alwaysApply: false
 
 ## Hosting (Cloudflare Pages, plan gratis)
 - Sitio 100 % estático: preset `static` de Nitro con salida en `dist/`, sin funciones. Es un proyecto de **Pages**, no un Worker: un Worker sirve el sitio con el servidor de Nuxt e ignora `404.html`.
-- La build se configura en el panel de Cloudflare, no en el repo. Proyecto `ilmarlopez-github-io`: rama `main`, comando `npm run generate`, salida `dist`, variable `NUXT_PUBLIC_WEB3FORMS_KEY`. Node sale de `.nvmrc`.
+- La build se configura en el panel de Cloudflare, no en el repo. Proyecto `ilmarlopez` (dirección `ilmarlopez-github-io.pages.dev`): rama `main`, comando `npm run generate`, salida `dist`, variable `NUXT_PUBLIC_WEB3FORMS_KEY`. Node sale de `.nvmrc`.
 - Redirects y headers en `public/_redirects` y `public/_headers`. Cachea de forma inmutable los assets con hash.
 - El 301 de `www` al dominio principal es una Redirect Rule de Cloudflare: `_redirects` no admite reglas por dominio.
 - Todo cambio pasa por PR con la vista previa de Cloudflare revisada antes de mergear a `main` (producción).
