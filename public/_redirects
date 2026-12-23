@@ -1,0 +1,2 @@
+# The old CV URL still works (AC-08, AC-102). Unknown URLs get 404.html from the host, without a catch-all rule.
+/files/cv-en.pdf  /files/Ilmar-Lopez-CV.pdf  301
