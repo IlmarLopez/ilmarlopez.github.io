@@ -23,6 +23,11 @@ export function monthIndex(value: YearMonth | 'now', now: Date = new Date()): nu
   return year * 12 + month - 1
 }
 
+/** The last calendar year of a role: the current one while it is still running. */
+export function endYear(to: YearMonth | 'now', now: Date = new Date()): number {
+  return Math.floor(monthIndex(to, now) / 12)
+}
+
 /** How many months a role covers. The first and the last month both count, the way a CV does. */
 export function monthsBetween(from: YearMonth, to: YearMonth | 'now', now: Date = new Date()): number {
   return monthIndex(to, now) + 1 - monthIndex(from, now)

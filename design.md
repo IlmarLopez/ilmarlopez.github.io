@@ -42,6 +42,7 @@ An engineer's portfolio where depth is time: the newest role stands in front, an
 - Depth ruler at the bottom: a hairline with a coral fill, and the labels Now · Stori · Home & Media · California Web · UTT. The label of the role in front takes the ink; passed labels soften.
 - On a phone the cards behind the hero sit in the band between the nav and the hero text. The offset is solved from the perspective, so any screen height works.
 - Only the plane in front receives pointer and keyboard focus. Links of the planes behind stay in the page for screen readers.
+- The year: behind the cards, low on the left, the last year of the role in front in giant outline digits: in two rows beside the card on a wide screen (from 64rem), in one row under it on a tall one (`--text-year`, from 48rem). Now's year for the role that is still running; none for the hero or UTT. One at a time, only opacity and a 16px rise, following the camera. Decoration (`aria-hidden`, generated content); not shown without room for it, without JS or with reduced motion.
 
 ## Signature, second layer: Profundidad (the space of the flight)
 - Behind the planes, a corridor of hairlines runs to the flight's vanishing point: rails, and a frame every 410px that comes forward as the camera moves. Ink at 20%, drawn on a 2D canvas. No WebGL and no library.

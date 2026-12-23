@@ -1,4 +1,6 @@
+import type { YearMonth } from '~/data/experience'
 import type { Chart } from '~/utils/journey/chart'
+import { endYear } from '~/utils/tenure'
 
 /** Depth between two planes, in px. */
 export const STEP = 820
@@ -44,6 +46,15 @@ export function mountFlight(journey: HTMLElement, chart: Chart, { landOnExperien
   const reach = planes.map((plane) => [...plane.querySelectorAll<HTMLElement>(FOCUSABLE)])
 
   chart.zeroFigures(firstRole)
+
+  // Written here and not at build time: the year of a role that is still running is the visitor's, today.
+  const years = [...journey.querySelectorAll<HTMLElement>('.years > i')].map((el) => ({ el, plane: Number(el.dataset.plane) }))
+  // In two halves, so a wide screen can set them in two rows.
+  for (const { el } of years) {
+    const year = String(endYear(el.dataset.to as YearMonth | 'now'))
+    el.dataset.head = year.slice(0, 2)
+    el.dataset.tail = year.slice(2)
+  }
 
   const metrics = () => ({
     run: journey.offsetHeight - pin.offsetHeight,
@@ -112,6 +123,12 @@ export function mountFlight(journey: HTMLElement, chart: Chart, { landOnExperien
       })
     })
     hero.toggleAttribute('data-passed', flown > 0.4)
+    // One year at a time: it is gone halfway to the next role, before that role's year starts to show.
+    for (const { el, plane } of years) {
+      const d = plane - flown
+      el.style.opacity = clamp(1 - Math.abs(d) * 2, 0, 1).toFixed(3)
+      el.style.transform = `translateY(${(clamp(d, -1, 1) * 16).toFixed(1)}px)`
+    }
     labels.forEach((label, i) => {
       label.toggleAttribute('data-on', i === near)
       label.toggleAttribute('data-past', i < near)

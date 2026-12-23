@@ -21,7 +21,7 @@ Estado: Paso 0 de la Fase 1 aprobado por Ilmar el 2026-12-22. Cada fase siguient
 
 - v1 intacto: `release/v1`, tag `v1.0.0`, `me_v1.jpg`, `gh-pages`, `v1.ilmarlopez.com` y su proyecto de Cloudflare Pages.
 - No se borran fotos ni ramas. No se escriben secretos en el repo.
-- Fase 2 (2026-12-22): `ilmarlopez.com`, `www` y `v1` responden con HTTPS desde Cloudflare Pages. Ilmar borró los sitios de Netlify; `netlify.toml` y su MCP salen del repo. Falta la prueba de correo.
+- Fase 2 (2026-12-22): `ilmarlopez.com`, `www` y `v1` responden con HTTPS desde Cloudflare Pages. Ilmar borró los sitios de Netlify; `netlify.toml` y su MCP salen del repo. Ilmar confirmó que el correo funciona.
 - Todo entra por `feat/*` desde `v2` con PR a `v2`; el paso a `main` lo aprueba Ilmar.
 
 ## Criterios de aceptación de la Fase 1
@@ -51,6 +51,18 @@ Paso 0 aprobado por Ilmar el 2026-12-22.
 - **AC-113.** Ninguna línea pinta sobre el nombre, la frase, los botones ni la regla, en reposo o con el puntero encima, en claro y oscuro.
 - **AC-114.** La primera tarjeta se inclina 3° como máximo y queda plana al llegar al frente.
 - **AC-115.** En reposo no se pide ningún cuadro de animación. Si el código no llega, el hero queda completo y no hay excepciones.
+
+## Criterios de aceptación de la Fase 4
+
+### PR B: el año en el vuelo
+
+Paso 0 aprobado por Ilmar el 2026-12-22. Fase 3 aprobada ese mismo día.
+
+- **AC-116.** *Dado* el vuelo en reposo, *cuando* se ve el primer cuadro, *entonces* no se ve ningún año.
+- **AC-117.** Con cada rol al frente se ve, detrás de las tarjetas, el último año de ese rol: el actual del visitante en el rol en curso, después 2021 y 2017. Con UTT, que no tiene fechas, no se ve ninguno. Nunca se ven dos a la vez y solo cambian `opacity` y `transform`, siguiendo la cámara.
+- **AC-118.** El año es decorativo: no es texto de la página, no lo leen los lectores de pantalla, no recibe clics y no pisa la regla de profundidad. La tarjeta al frente no lo tapa: en pantalla apaisada va en dos renglones a su izquierda; en vertical, en uno debajo. No aparece sin JS, con reduced-motion, por debajo de 48 rem ni en apaisado por debajo de 64 rem.
+
+Hasta el PR E, Lighthouse SEO queda bajo 95 por la meta descripción que falta (y, en la vista previa, por su `noindex`). Ilmar acepta solo esos dos fallos en los PR B a D, sin cambiar presupuestos.
 
 ## Pruebas
 
