@@ -1,0 +1,44 @@
+# Spec 002: mejoras del portafolio, primera entrega
+
+Estado: Paso 0 de la Fase 1 aprobado por Ilmar el 2026-12-22. Cada fase siguiente entrega su propio Paso 0 antes de editar.
+
+## Alcance
+
+| Orden | Bloque | Qué entrega |
+|---|---|---|
+| Fase 1 | Preparación y limpieza | Build estática para cualquier host, skills `netlify-*` fuera, `choreograph` y `animation-performance` dentro |
+| Fase 2 | Cloudflare Pages (plan gratis) | Proyectos de v1 (`release/v1`) y v2 (`main`), y cambio de nameservers. Los DNS y la cuenta los maneja Ilmar |
+| Fase 3 | PR A: primer cuadro. PR I: "Profundidad" en canvas 2D | Tarjeta principal sólida y con gráfica, nombre más grande, líneas de perspectiva, foco coral e inclinación |
+| Fase 4 | PRs B, C, D | Año gigante en el vuelo, pulso por capas en Work, cierre a todo el ancho |
+| Fase 4 | PRs E, F, G, H | Tarjeta al compartir y SEO, `/versions` y 404, paletas coral/aurora/lima con transición circular, paleta de comandos Cmd+K |
+
+## Cambios autorizados al sistema (se aplican en su PR, no en la Fase 1)
+
+- `design.md`: selector de paletas, transición circular (hoy crossfade de 220 ms), tipografía del hero (`--text-display` hasta cerca de 7.5rem) y los momentos B, C y D, que amplían la regla de un patrón de scroll por página.
+- `specs/001-portafolio-v2/spec.md`: el vuelo deja de ser "sin canvas ni WebGL" y algo puede seguir al puntero (PR I, canvas 2D, sin dependencias nuevas).
+
+## Límites
+
+- v1 intacto: `release/v1`, tag `v1.0.0`, `me_v1.jpg`, `gh-pages`, `v1.ilmarlopez.com` y su sitio de Netlify.
+- No se borran fotos ni ramas. No se escriben secretos en el repo.
+- `netlify.toml` y el MCP de Netlify se quedan hasta que termine la Fase 2.
+- Todo entra por `feat/*` desde `v2` con PR a `v2`; el paso a `main` lo aprueba Ilmar.
+
+## Criterios de aceptación de la Fase 1
+
+- **AC-101.** *Dado* el repo, *cuando* se corre `npm run generate`, *entonces* el sitio estático sale en `dist/`.
+- **AC-102.** `/files/cv-en.pdf` responde 301 a `/files/Ilmar-Lopez-CV.pdf`, con la regla en `public/_redirects`.
+- **AC-103.** Una URL desconocida responde 404 con `404.html`, sin regla comodín.
+- **AC-104.** Los assets con hash (`/_nuxt/`, `/_nuxt/fonts/` y `/_nuxt/builds/meta/`) tienen caché inmutable de un año; ninguna regla cubre `/_nuxt/builds/latest.json`. Sin líneas `!`: Netlify las rechaza.
+- **AC-105.** No quedan las 16 skills `netlify-*` ni sus entradas en `skills-lock.json`; las demás skills no cambian.
+- **AC-106.** `choreograph` y `animation-performance` están instaladas y fijadas al commit `82d613b` de `emilkowalski/skills`.
+- **AC-107.** v1 no cambia.
+- **AC-108.** `netlify.toml` y el servidor `netlify` de `.cursor/mcp.json` siguen presentes.
+
+## Pruebas
+
+`npm run typecheck && npm run generate && npm run verify`. `verify:redirects` comprueba además el contenido de `dist/_redirects` y `dist/_headers`. El comportamiento de las cabeceras en un host real se comprueba con `curl -I` sobre la vista previa.
+
+## Criterios de rendimiento de la entrega
+
+JS inicial de 120 KB gzip o menos, Lighthouse móvil 95 o más, CLS menor a 0.05 e INP menor a 200 ms.
