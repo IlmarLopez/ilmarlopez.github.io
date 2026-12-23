@@ -43,6 +43,13 @@ An engineer's portfolio where depth is time: the newest role stands in front, an
 - On a phone the cards behind the hero sit in the band between the nav and the hero text. The offset is solved from the perspective, so any screen height works.
 - Only the plane in front receives pointer and keyboard focus. Links of the planes behind stay in the page for screen readers.
 
+## Signature, second layer: Profundidad (the space of the flight)
+- Behind the planes, a corridor of hairlines runs to the flight's vanishing point: rails, and a frame every 410px that comes forward as the camera moves. Ink at 20%, drawn on a 2D canvas. No WebGL and no library.
+- The pointer: lines within about 110px bend up to 18px aside and turn coral, a coral light at 12% follows with a 130ms delay, and the first card leans 3 degrees at most. The lean is gone by the time the card is in front. The system cursor does not change.
+- Lines never cross text: none within 16px of the name, the sentence, the buttons or the ruler, and they fade over the next 96px.
+- Nothing loops. It draws when the pointer, the scroll, the size or the theme change, and stops.
+- Fallback: a still gradient, coral high on the right and `--scene-soft-top` low on the left. It is always there, without JS too. It is all you see on touch (where it fades in once, 1.2s), with reduced motion, below 48rem, with data saver, or with fewer than 4 cores or 4GB. With a fine pointer and a weak device the card still leans.
+
 ## Role cards (drawing sheets)
 - A type-set monogram (St, HM, CW, UTT; the newest is filled), the name, the role, and a state: "Active" with the one coral dot on the page that means live, "Ended", or "Education". The name of the live role links to `https://www.storicard.com/` in a new tab; no other card links out.
 - Summary, then a readout: **Period** and **Duration**. Duration is a real figure computed from the dates, counting the first and the last month, and it counts up once when the plane arrives (700ms). The first card is the exception: it is complete in the first frame and does not count. Screen readers get the final value only.
@@ -68,5 +75,5 @@ Hero and Experience (the flight) · About · Selected work (4 public repos in th
 
 ## Guardrails
 - Run `node .agents/skills/hallmark/scripts/sloplint.mjs <files> --genre modern-minimal`; ship clean (0 FAIL, 0 REFLEX, 0 WARN; the one ANSWERED finding F4 keeps its stamp).
-- One scroll pattern per page (the flight). The page uses more motion primitives than Hallmark's recommended three; Ilmar accepted this when approving the `f/` prototype (git `faf6eca`).
+- One scroll pattern per page (the flight) and one pointer effect (Profundidad, in the hero only). The page uses more motion primitives than Hallmark's recommended three; Ilmar accepted this when approving the `f/` prototype (git `faf6eca`).
 - Tokens for all colours and fonts. Lighthouse ≥ 95 and JS budget per spec.

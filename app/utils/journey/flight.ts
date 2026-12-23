@@ -1,7 +1,9 @@
 import type { Chart } from '~/utils/journey/chart'
 
 /** Depth between two planes, in px. */
-const STEP = 820
+export const STEP = 820
+/** Sent by the journey every time the camera moves, so what is drawn around the planes moves in the same frame. */
+export const FLY_EVENT = 'journey:fly'
 /** Below this width the roles sit in a band between the nav and the hero text. */
 const NARROW = 640
 /** Time constant of the camera easing, in ms: the camera covers 63% of the way to the scroll in this long. */
@@ -9,6 +11,12 @@ const EASE_MS = 90
 const FOCUSABLE = 'a[href], button'
 
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value))
+
+/** How many planes the camera has flown past, 0 at the hero. The hero's own depth says it. */
+export function flownOf(journey: HTMLElement): number {
+  const hero = journey.querySelector<HTMLElement>('.plane--hero')
+  return (parseFloat(hero?.style.getPropertyValue('--z') ?? '') || 0) / STEP
+}
 
 /**
  * Turns the journey into a camera flight: every plane sits at its own depth and scrolling moves the camera
@@ -108,6 +116,7 @@ export function mountFlight(journey: HTMLElement, chart: Chart, { landOnExperien
       label.toggleAttribute('data-on', i === near)
       label.toggleAttribute('data-past', i < near)
     })
+    journey.dispatchEvent(new Event(FLY_EVENT))
   }
 
   // The camera eases toward where the scroll is instead of copying it, so a wheel notch glides rather than steps.

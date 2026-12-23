@@ -44,6 +44,14 @@ Paso 0 aprobado por Ilmar el 2026-12-22.
 - **AC-109.** A 1280×800 el nombre mide 120 px (52 px a 390 px de ancho), termina en un punto coral y sus letras no tocan la primera tarjeta en ningún ancho de `verify:hero`. El texto del `h1` no cambia.
 - **AC-110.** *Dado* el vuelo en reposo, *cuando* se ve el primer cuadro, *entonces* la primera tarjeta está a tinta plena, con Period, Duration en su valor final y la gráfica dibujada. Las tarjetas de atrás conservan su atenuación y cuentan al llegar.
 
+### PR I: «Profundidad» en canvas 2D
+
+- **AC-111.** Con pocos núcleos, poca memoria, ahorro de datos, menos de 48 rem, puntero táctil, reduced-motion o sin JS, el código de las líneas no se pide y el hero se ve completo sobre su degradado.
+- **AC-112.** Con capacidad hay un solo lienzo, decorativo, que no captura el puntero y no pasa de 1.5 píxeles por px. No hay errores de consola.
+- **AC-113.** Ninguna línea pinta sobre el nombre, la frase, los botones ni la regla, en reposo o con el puntero encima, en claro y oscuro.
+- **AC-114.** La primera tarjeta se inclina 3° como máximo y queda plana al llegar al frente.
+- **AC-115.** En reposo no se pide ningún cuadro de animación. Si el código no llega, el hero queda completo y no hay excepciones.
+
 ## Pruebas
 
 `npm run typecheck && npm run generate && npm run verify`. `verify:redirects` comprueba además el contenido de `dist/_redirects` y `dist/_headers`. El comportamiento de las cabeceras en un host real se comprueba con `curl -I` sobre la vista previa.
