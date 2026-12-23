@@ -27,13 +27,11 @@ await main('redirects', async (t, { base }) => {
     assertOk(!rules.some((line) => line.startsWith('/* ')), 'the host serves 404.html on its own')
   })
 
-  await t.check('dist/_headers caches /_nuxt/* for a year and leaves latest.json out', () => {
-    const headers = readDist('_headers').join('\n')
-    assertOk(headers.includes('/_nuxt/*\nCache-Control: public, max-age=31536000, immutable'), 'the immutable rule is missing')
-    assertOk(
-      headers.includes('/_nuxt/builds/latest.json\n! Cache-Control\nCache-Control: public, max-age=1, must-revalidate'),
-      'latest.json must drop the immutable value',
-    )
+  await t.check('dist/_headers caches the hashed assets for a year and has no rule for latest.json', () => {
+    // The whole file is compared: a splat or a `!` line, which Netlify rejects, would not get through.
+    const immutable = 'Cache-Control: public, max-age=31536000, immutable'
+    const paths = ['/_nuxt/:file', '/_nuxt/fonts/:file', '/_nuxt/builds/meta/:file']
+    assertEqual(readDist('_headers'), paths.flatMap((rule) => [rule, immutable]), 'the rules of dist/_headers')
   })
 
   await t.check(`${OLD_CV} answers 301 to ${NEW_CV}`, async () => {

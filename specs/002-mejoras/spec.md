@@ -29,7 +29,7 @@ Estado: Paso 0 de la Fase 1 aprobado por Ilmar el 2026-12-22. Cada fase siguient
 - **AC-101.** *Dado* el repo, *cuando* se corre `npm run generate`, *entonces* el sitio estático sale en `dist/`.
 - **AC-102.** `/files/cv-en.pdf` responde 301 a `/files/Ilmar-Lopez-CV.pdf`, con la regla en `public/_redirects`.
 - **AC-103.** Una URL desconocida responde 404 con `404.html`, sin regla comodín.
-- **AC-104.** Los assets de `/_nuxt/*` tienen caché inmutable de un año; `/_nuxt/builds/latest.json` no la hereda.
+- **AC-104.** Los assets con hash (`/_nuxt/`, `/_nuxt/fonts/` y `/_nuxt/builds/meta/`) tienen caché inmutable de un año; ninguna regla cubre `/_nuxt/builds/latest.json`. Sin líneas `!`: Netlify las rechaza.
 - **AC-105.** No quedan las 16 skills `netlify-*` ni sus entradas en `skills-lock.json`; las demás skills no cambian.
 - **AC-106.** `choreograph` y `animation-performance` están instaladas y fijadas al commit `82d613b` de `emilkowalski/skills`.
 - **AC-107.** v1 no cambia.
