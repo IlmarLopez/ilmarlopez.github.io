@@ -35,6 +35,15 @@ Estado: Paso 0 de la Fase 1 aprobado por Ilmar el 2026-12-22. Cada fase siguient
 - **AC-107.** v1 no cambia.
 - **AC-108.** `netlify.toml` y el servidor `netlify` de `.cursor/mcp.json` siguen presentes. *Cumplido en la Fase 1; ya no aplica tras la Fase 2.*
 
+## Criterios de aceptación de la Fase 3
+
+Paso 0 aprobado por Ilmar el 2026-12-22.
+
+### PR A: primer cuadro
+
+- **AC-109.** A 1280×800 el nombre mide 120 px (52 px a 390 px de ancho), termina en un punto coral y sus letras no tocan la primera tarjeta en ningún ancho de `verify:hero`. El texto del `h1` no cambia.
+- **AC-110.** *Dado* el vuelo en reposo, *cuando* se ve el primer cuadro, *entonces* la primera tarjeta está a tinta plena, con Period, Duration en su valor final y la gráfica dibujada. Las tarjetas de atrás conservan su atenuación y cuentan al llegar.
+
 ## Pruebas
 
 `npm run typecheck && npm run generate && npm run verify`. `verify:redirects` comprueba además el contenido de `dist/_redirects` y `dist/_headers`. El comportamiento de las cabeceras en un host real se comprueba con `curl -I` sobre la vista previa.

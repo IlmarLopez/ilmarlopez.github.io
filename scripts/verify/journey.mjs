@@ -294,6 +294,38 @@ await main('journey', async (t, { open }) => {
     }
   })
 
+  await t.check('the first card is complete in the first frame: full ink, its real figure and its chart drawn', async () => {
+    const s = soft()
+    for (const viewport of [VIEWPORTS.desktop, VIEWPORTS.phone]) {
+      const site = await open({ viewport })
+      try {
+        await site.page.clock.setFixedTime(TODAY)
+        await site.goto('/')
+        const found = await site.page.evaluate(() => {
+          const [lead, next] = document.querySelectorAll('.card')
+          const style = (el, pseudo) => getComputedStyle(el, pseudo)
+          return {
+            ink: [...lead.children].map((child) => style(child).opacity),
+            readout: [...lead.querySelectorAll('.readout > div')].map((cell) => style(cell).opacity),
+            figure: lead.querySelector('[data-figure]').textContent,
+            bars: [...lead.querySelectorAll('.bar')].map((bar) => style(bar).transform),
+            today: style(lead.querySelector('.grid'), '::after').opacity,
+            nextInk: next.style.getPropertyValue('--o'),
+          }
+        })
+        s.ok(found.ink.every((opacity) => opacity === '1'), `${viewport.name}: opacity of each block ${JSON.stringify(found.ink)}`)
+        s.equal(found.readout, ['1', '1'], `${viewport.name}: opacity of Period and Duration`)
+        s.equal(found.figure, '5yrs6mos', `${viewport.name}: the duration`)
+        s.equal(found.bars, ['none', 'none', 'none'], `${viewport.name}: transform of each bar`)
+        s.equal(found.today, '1', `${viewport.name}: the line for today`)
+        s.equal(found.nextInk, '0.400', `${viewport.name}: the card behind stays faded`)
+      } finally {
+        await site.close()
+      }
+    }
+    s.done()
+  })
+
   await t.check('the figure counts up from zero when the camera reaches its card, and the camera rests when nothing moves', async () => {
     const site = await open({ viewport: VIEWPORTS.desktop, initScripts: [{ fn: () => {
       window.__frames = 0
@@ -306,10 +338,10 @@ await main('journey', async (t, { open }) => {
     try {
       await site.page.clock.setFixedTime(TODAY)
       await site.goto('/')
-      const figure = () => site.page.evaluate(() => document.querySelector('.card [data-figure]')?.textContent)
-      assertEqual(await figure(), '0yrs0mos', 'before the camera reaches Stori the figure shows zero')
-      await flyTo(site.page, 0.25)
-      assertEqual((await eventually(figure, '5yrs6mos', { timeout: 3000 })), '5yrs6mos', 'once reached, the figure ends on its value')
+      const figure = () => site.page.evaluate(() => document.querySelectorAll('.card [data-figure]')[1]?.textContent)
+      assertEqual(await figure(), '0yrs0mos', 'before the camera reaches Home & Media the figure shows zero')
+      await flyTo(site.page, 0.5)
+      assertEqual((await eventually(figure, '4yrs2mos', { timeout: 3000 })), '4yrs2mos', 'once reached, the figure ends on its value')
       await site.page.waitForTimeout(300)
       await site.page.evaluate(() => { window.__frames = 0 })
       await site.page.waitForTimeout(500)
