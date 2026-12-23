@@ -1,6 +1,6 @@
 // AC-08 and AC-10: the old CV URL still works and unknown URLs answer 404.
-// The rules live in public/_redirects, so any static host that reads that file serves them. A redirect declared
-// only in netlify.toml once never fired on a deploy. It runs against dist/ and, with VERIFY_BASE, against a deploy.
+// The rules live in public/_redirects, the file Cloudflare Pages reads, so the suite tests what the host serves.
+// It runs against dist/ and, with VERIFY_BASE, against a deploy.
 import fs from 'node:fs'
 import path from 'node:path'
 import { main } from './lib/browser.mjs'
