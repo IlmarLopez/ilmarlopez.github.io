@@ -247,9 +247,10 @@ const readout = computed(() => {
     transform var(--dur-short) var(--ease-out) calc(100ms + var(--k, 0) * 60ms);
 }
 
-/* In flight the ink of a card fades with its depth, and so does its border. */
+/* In flight the ink of a card fades with its depth, and so does its border, but never so much that the farthest
+   sheet turns into a blank patch over the light of the scene. */
 .flight .card {
-  border-color: color-mix(in oklch, var(--color-ink) calc(var(--o, 1) * 100%), var(--color-paper));
+  border-color: color-mix(in oklch, var(--color-ink) max(var(--o, 1) * 100%, 16%), var(--color-paper));
 }
 
 .flight .card > * {

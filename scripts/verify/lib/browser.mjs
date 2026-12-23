@@ -35,15 +35,18 @@ async function launchBrowser() {
  * @param {'light' | 'dark'} [options.colorScheme] The system preference.
  * @param {'reduce' | 'no-preference'} [options.reducedMotion]
  * @param {boolean} [options.javaScriptEnabled]
+ * @param {boolean} [options.touch] A phone or tablet: a coarse pointer and touch events.
  * @param {{ fn: (arg: any) => void, arg?: unknown }[]} [options.initScripts] Run before any page script.
  */
 export async function openPage(browser, base, options = {}) {
-  const { viewport = VIEWPORTS.desktop, colorScheme = 'light', reducedMotion = 'no-preference', javaScriptEnabled = true, initScripts = [] } = options
+  const { viewport = VIEWPORTS.desktop, colorScheme = 'light', reducedMotion = 'no-preference', javaScriptEnabled = true, touch = false, initScripts = [] } = options
   const context = await browser.newContext({
     viewport: { width: viewport.width, height: viewport.height },
     colorScheme,
     reducedMotion,
     javaScriptEnabled,
+    hasTouch: touch,
+    isMobile: touch,
   })
   for (const { fn, arg } of initScripts) await context.addInitScript(fn, arg)
   const page = await context.newPage()
