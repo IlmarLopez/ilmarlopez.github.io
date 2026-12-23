@@ -7,7 +7,7 @@ import { profile } from '~/data/profile'
   <div class="hero-copy pt-(--space-xl) pb-(--space-2xl)">
     <!-- One mask per line (.ln > span): M-01 (T-51) slides each line up from behind it. -->
     <h1 id="h1" class="max-w-[12ch] text-display leading-none font-bold tracking-(--tracking-h1)">
-      <span class="ln"><span>Hi, I’m</span></span> <span class="ln"><span>{{ profile.name }}.</span></span>
+      <span class="ln"><span>Hi, I’m</span></span> <span class="ln"><span>{{ profile.name }}<span class="text-accent">.</span></span></span>
     </h1>
     <p class="mt-(--space-lg) max-w-[30ch] text-lead text-ink-2">{{ profile.lead }}</p>
     <div class="actions mt-(--space-xl) flex flex-wrap gap-(--space-md)">

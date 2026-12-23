@@ -35,7 +35,7 @@ export function mountFlight(journey: HTMLElement, chart: Chart, { landOnExperien
   // What can be pressed on each plane. Links of the planes behind stay in the page for screen readers.
   const reach = planes.map((plane) => [...plane.querySelectorAll<HTMLElement>(FOCUSABLE)])
 
-  chart.zeroFigures()
+  chart.zeroFigures(firstRole)
 
   const metrics = () => ({
     run: journey.offsetHeight - pin.offsetHeight,
@@ -88,7 +88,8 @@ export function mountFlight(journey: HTMLElement, chart: Chart, { landOnExperien
       el.toggleAttribute('data-reached', i <= near)
       if (i <= near) chart.countUp(el)
       // Planes still ahead stay opaque so nearer ones hide them; only their ink fades. Passed planes fade as a whole.
-      const ink = d >= 0 ? clamp(1 - d * 0.3, 0, 1) : 1
+      // The first role keeps its full ink: it is the card you see next to the name before scrolling.
+      const ink = i > 1 && d >= 0 ? clamp(1 - d * 0.3, 0, 1) : 1
       const opacity = d >= 0 ? 1 : clamp(1 + d * 2.8, 0, 1)
       el.style.setProperty('--x', `${(d * sx).toFixed(1)}px`)
       el.style.setProperty('--y', `${(-d * sy + (i === 0 ? lift : 0)).toFixed(1)}px`)

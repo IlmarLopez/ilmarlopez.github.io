@@ -16,7 +16,8 @@ import { experience } from '~/data/experience'
              left of the viewport, so the router's scroll to it moves nothing and flight.ts puts the camera on the
              first role instead. -->
         <h2 id="experience" class="exp-head">Experience.</h2>
-        <RoleCard v-for="(role, i) in experience" :key="role.id" :role :style="{ '--i': i + 1 }" />
+        <!-- `data-lead` marks the card in view from the first frame: it never waits for the camera to be complete. -->
+        <RoleCard v-for="(role, i) in experience" :key="role.id" :role :data-lead="i === 0 ? '' : undefined" :style="{ '--i': i + 1 }" />
       </div>
       <DepthRuler />
     </div>
