@@ -19,9 +19,9 @@ Estado: Paso 0 de la Fase 1 aprobado por Ilmar el 2026-12-22. Cada fase siguient
 
 ## Límites
 
-- v1 intacto: `release/v1`, tag `v1.0.0`, `me_v1.jpg`, `gh-pages`, `v1.ilmarlopez.com` y su sitio de Netlify.
+- v1 intacto: `release/v1`, tag `v1.0.0`, `me_v1.jpg`, `gh-pages`, `v1.ilmarlopez.com` y su proyecto de Cloudflare Pages.
 - No se borran fotos ni ramas. No se escriben secretos en el repo.
-- `netlify.toml` y el MCP de Netlify se quedan hasta que termine la Fase 2.
+- Fase 2 (2026-12-22): `ilmarlopez.com`, `www` y `v1` responden con HTTPS desde Cloudflare Pages. Ilmar borró los sitios de Netlify; `netlify.toml` y su MCP salen del repo. Falta la prueba de correo.
 - Todo entra por `feat/*` desde `v2` con PR a `v2`; el paso a `main` lo aprueba Ilmar.
 
 ## Criterios de aceptación de la Fase 1
@@ -33,7 +33,7 @@ Estado: Paso 0 de la Fase 1 aprobado por Ilmar el 2026-12-22. Cada fase siguient
 - **AC-105.** No quedan las 16 skills `netlify-*` ni sus entradas en `skills-lock.json`; las demás skills no cambian.
 - **AC-106.** `choreograph` y `animation-performance` están instaladas y fijadas al commit `82d613b` de `emilkowalski/skills`.
 - **AC-107.** v1 no cambia.
-- **AC-108.** `netlify.toml` y el servidor `netlify` de `.cursor/mcp.json` siguen presentes.
+- **AC-108.** `netlify.toml` y el servidor `netlify` de `.cursor/mcp.json` siguen presentes. *Cumplido en la Fase 1; ya no aplica tras la Fase 2.*
 
 ## Pruebas
 
