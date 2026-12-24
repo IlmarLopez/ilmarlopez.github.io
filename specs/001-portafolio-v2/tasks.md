@@ -366,10 +366,11 @@ Se decide con `emil-design-eng` y se implementa con CSS y el script de DOM plano
   Adelantado (2026-11-24): el indicador de la nav (M-17) ya está hecho, en T-84. Aquí quedan los demás.
   Depende de: T-50, T-30.
 
-- [ ] **T-55 · M-10 y M-11 pila de Work con CSS** · 45 min · [A] · M-10, M-11, AC-05, AC-13
+- [x] **T-55 · M-10 y M-11 pila de Work con CSS** · 45 min · [A] · M-10, M-11, AC-05, AC-13
   Transición de 700 ms por capa con 60 ms de desfase (`transition-delay` por índice), etiquetas de 420 ms tras 300 ms, `--gap` de 44 px en móvil y, con reduced-motion, pila abierta sin transición. **GSAP solo si esto no cumple** (Q4): en ese caso `gsap.client.ts` con `gsap.context()`/`ctx.revert()`, `gsap.matchMedia()` y carga diferida, con la documentación vigente de Context7.
   Verifica: cambiar de tab a mitad de transición no deja saltos; la pila abre al ver Work; con reduced-motion está abierta y sin transición; no aparece un chunk extra de animación en la red.
   Depende de: T-30, T-50, T-81.
+  Resultado (2026-12-23, con el PR C de la spec 002): `WorkStack.vue` anima con `@keyframes` según `data-entrance`, que pone `WorkInspector.vue` con un `IntersectionObserver`. Se añadió el pulso (M-21). Sin GSAP ni chunk extra. Pruebas en `scripts/verify/wow.mjs` (AC-119 a AC-123).
 
 - [ ] **T-56 · M-12 y M-13 diálogo y paleta** · 60 min · [A] · M-12, M-13, AC-05
   Apertura de «Say hi» desde atrás con `@starting-style` (entrada de 220 ms, salida de 120 ms; `::backdrop` solo con `opacity`) y respaldo instantáneo; línea de progreso coral; éxito con los planos del formulario retrocediendo (40 ms de desfase) y la confirmación avanzando (420 ms), y cierre posterior que retrocede; la paleta sin animación.
