@@ -383,7 +383,7 @@ await main('sections', async (t, { open, base }) => {
         'CV and social links, in order',
       )
       s.equal([found.socials[0].target, found.socials[0].rel], ['_blank', 'noopener'], 'the CV opens in a new tab without opener')
-      s.equal(found.footer.map((l) => [l.text, l.href]), [['Ilmar Lopez', '#top'], ['Version 1, archived', 'https://v1.ilmarlopez.com']], 'footer links')
+      s.equal(found.footer.map((l) => [l.text, l.href]), [['Ilmar Lopez', '#top'], ['All versions', '/versions'], ['Version 1, archived', 'https://v1.ilmarlopez.com']], 'footer links')
       s.equal(found.footerText, 'Version 2, 2026', 'edition note')
       const cv = await site.page.request.get(new URL('./files/Ilmar-Lopez-CV.pdf', base).href)
       s.equal([cv.status(), cv.headers()['content-type']], [200, 'application/pdf'], 'the CV link resolves to a PDF')

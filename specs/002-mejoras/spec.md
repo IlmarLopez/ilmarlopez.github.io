@@ -93,6 +93,16 @@ Paso 0 aprobado por Ilmar el 2026-12-24: tarjeta grafito con el nombre (en vez d
 - **AC-131.** `sitemap.xml` y `robots.txt` responden 200; `robots.txt` apunta al sitemap. La 404 no lleva el canonical ni los datos de la home.
 - **AC-132.** Lighthouse SEO de 95 o más en local, sin cambios visibles en la página, dependencias nuevas ni JavaScript añadido.
 
+### PR F: `/versions` y 404
+
+Paso 0 aprobado por Ilmar el 2026-12-24, con libertad en el diseño. v1 no se toca: solo se enlaza y se le toma una captura. v2 se muestra con «December 2026»; v1 sin fecha.
+
+- **AC-133.** `/versions` se genera con su contenido, con v2 primero, cada captura en WebP y con texto alternativo.
+- **AC-134.** Una dirección inexistente responde 404 con la página propia y `noindex`.
+- **AC-135.** Desde ambas páginas la nav lleva a las secciones del inicio; al volver, el vuelo, la pila de Work y el cierre funcionan.
+- **AC-136.** `/versions` tiene título, descripción y canonical propios, sin JSON-LD, y está en el sitemap. El pie enlaza «All versions».
+- **AC-137.** Contraste AA en claro y oscuro, nada cortado desde 320 px, Lighthouse de 95 o más y todo quieto con reduced-motion.
+
 ## Pruebas
 
 `npm run typecheck && npm run generate && npm run verify`. `verify:redirects` comprueba además el contenido de `dist/_redirects` y `dist/_headers`. El comportamiento de las cabeceras en un host real se comprueba con `curl -I` sobre la vista previa.

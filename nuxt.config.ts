@@ -45,8 +45,7 @@ export default defineNuxtConfig({
   },
 
   // Top-level `prerender` replaces the deprecated `nitro.prerender.{routes,ignore,crawlLinks}`.
-  // `/versions` is added to `routes` in T-43, when the page exists.
-  prerender: { crawlLinks: true, routes: ['/'] },
+  prerender: { crawlLinks: true, routes: ['/', '/versions'] },
   // A plain static build for any host, in dist/. Redirects and headers live in public/_redirects and
   // public/_headers, so verify:redirects tests the same files the host reads.
   nitro: { preset: 'static', output: { publicDir: 'dist' } },

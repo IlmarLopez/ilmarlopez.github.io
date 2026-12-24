@@ -35,6 +35,13 @@ html:has(dialog[open]) { overflow: hidden; }
 /* Theme change (M-07): the page crossfades. useTheme skips the transition under reduced motion. */
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: var(--dur-short); animation-timing-function: var(--ease-out); }
 
+/* Route change (M-14): the old page fades out, the new one fades up, and the nav stays where it is. */
+html.page-change .site-nav { view-transition-name: site-nav; }
+html.page-change::view-transition-old(root) { animation: page-out var(--dur-micro) var(--ease-out) both; }
+html.page-change::view-transition-new(root) { animation: page-in var(--dur-short) var(--ease-out) var(--dur-micro) both; }
+@keyframes page-out { to { opacity: 0; } }
+@keyframes page-in { from { opacity: 0; transform: translateY(8px); } }
+
 @media (prefers-reduced-motion: reduce) {
   *:not(.keep-motion), *:not(.keep-motion)::before, *:not(.keep-motion)::after {
     animation-duration: 0.01ms !important;

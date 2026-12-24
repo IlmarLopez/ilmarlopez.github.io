@@ -3,7 +3,7 @@
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 
-const SUITES = ['selftest', 'theme', 'nav', 'hero', 'journey', 'scene', 'wow', 'sections', 'anchors', 'dialog', 'layout', 'nojs', 'reduced', 'a11y', 'seo', 'js', 'redirects']
+const SUITES = ['selftest', 'theme', 'nav', 'hero', 'journey', 'scene', 'wow', 'sections', 'anchors', 'dialog', 'layout', 'nojs', 'reduced', 'a11y', 'seo', 'pages', 'js', 'redirects']
 
 const outcomes = SUITES.map((name) => {
   const file = fileURLToPath(new URL(`./${name}.mjs`, import.meta.url))
