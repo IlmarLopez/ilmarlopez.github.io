@@ -65,7 +65,7 @@ An engineer's portfolio where depth is time: the newest role stands in front, an
 
 ## The closing
 - Contact and the footer are one graphite field, edge to edge, in both themes; a hairline sets the footer apart. "Contact." is a small muted label. The question takes the width of the page, one line per half (`clamp(3.25rem, min(10vw, 16vh), 10rem)`), with its question mark in coral. The email grows with it, the button is coral and so are the focus rings.
-- The question rises into place the first time it is seen, one line after the other (420ms, 60ms apart): timed, not tied to the scroll. One already on screen when the script arrives is never hidden. With reduced motion, without scripts and in print it is there and still.
+- The question rises into place the first time it is seen, once the page has stopped: each line comes up from under its own edge (700ms, 120ms apart). Timed, not tied to the scroll. One already on screen when the script arrives is never hidden. With reduced motion, without scripts and in print it is there and still.
 
 ## Say hi
 - A native `<dialog>`. It arrives from slightly behind (220ms in, 120ms out). Once sent, the form recedes toward the hero's vanishing point and the confirmation comes forward.
