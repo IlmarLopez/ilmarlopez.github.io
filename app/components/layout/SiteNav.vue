@@ -17,11 +17,12 @@ const links = [
       <NuxtLink to="/" class="nav-link font-display text-lg font-bold tracking-(--tracking-display)">{{ profile.name }}</NuxtLink>
       <!-- `relative`: the line below is positioned against this element (plugins/nav.client.ts). -->
       <nav aria-label="Primary" class="relative">
-        <ul class="m-0 flex list-none items-center gap-(--space-lg) p-0">
-          <!-- At 60rem and below only the wordmark and the switch remain. -->
+        <ul class="m-0 flex list-none items-center gap-(--space-lg) p-0 max-sm:gap-(--space-sm)">
+          <!-- At 60rem and below only the wordmark, the color dots and the theme switch remain. -->
           <li v-for="link in links" :key="link.href" class="max-md:hidden">
             <a :href="link.href" class="nav-link">{{ link.label }}</a>
           </li>
+          <li><PaletteSwitch /></li>
           <li><ThemeSwitch /></li>
         </ul>
         <!-- The coral line under the link of the section on screen. The script gives it a place (--nx, --ny) and a width (--nw). -->

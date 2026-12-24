@@ -21,7 +21,7 @@ export function useThemeHead() {
   })
 }
 
-/** The theme switch: flips light and dark, remembers the choice and crossfades when the browser can. */
+/** The theme switch: flips light and dark, remembers the choice and opens the new one in a circle (M-07). */
 export function useTheme() {
   const saved = useSavedTheme()
 
@@ -41,13 +41,9 @@ export function useTheme() {
     }
   }
 
-  function toggle() {
+  function toggle(event: MouseEvent) {
     const next: ThemeName = resolved() === 'dark' ? 'light' : 'dark'
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
-    // The view transition snapshots the page and crossfades to the new one (M-07).
-    // Without support, or with reduced motion, the change is instant.
-    if (document.startViewTransition && !reduced) document.startViewTransition(() => apply(next))
-    else apply(next)
+    repaint(() => apply(next), event)
   }
 
   return { toggle }

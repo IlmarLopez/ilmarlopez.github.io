@@ -11,6 +11,7 @@
     "verify": "node scripts/verify/all.mjs",
     "verify:selftest": "node scripts/verify/selftest.mjs",
     "verify:theme": "node scripts/verify/theme.mjs",
+    "verify:palette": "node scripts/verify/palette.mjs",
     "verify:nav": "node scripts/verify/nav.mjs",
     "verify:hero": "node scripts/verify/hero.mjs",
     "verify:journey": "node scripts/verify/journey.mjs",

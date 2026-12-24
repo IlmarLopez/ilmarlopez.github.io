@@ -235,7 +235,7 @@ export function mountDepthLines(journey: HTMLElement): () => void {
   readTheme()
   scene.append(canvas)
   sizer.observe(pin)
-  themer.observe(document.documentElement, { attributeFilter: ['data-theme'] })
+  themer.observe(document.documentElement, { attributeFilter: ['data-theme', 'data-palette'] })
   system.addEventListener('change', onTheme)
   journey.addEventListener(FLY_EVENT, onFly)
 

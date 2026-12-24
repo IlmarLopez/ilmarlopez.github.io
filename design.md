@@ -15,11 +15,20 @@ An engineer's portfolio where depth is time: the newest role stands in front, an
 | `--color-ink-2` | oklch(32% 0.025 260) | oklch(86% 0.012 250) |
 | `--color-muted` | oklch(45% 0.025 260) | oklch(74% 0.02 255) |
 | `--color-rule` | oklch(86% 0.012 250) | oklch(30% 0.02 260) |
-| `--color-accent` (coral, the only signal) | oklch(66% 0.19 33) | oklch(70% 0.18 35) |
+| `--color-accent` (one signal; coral by default) | oklch(66% 0.19 33) | oklch(70% 0.18 35) |
 | `--color-focus` | oklch(50% 0.2 33) | oklch(76% 0.17 38) |
 | `--color-error-text` (form errors) | oklch(52% 0.19 27) | oklch(76% 0.15 27) |
 | `--color-field` (the closing: Contact and footer) | oklch(19% 0.02 260) | oklch(12% 0.012 260) |
 | `--scene-soft-top` (top layer of the Work stack) | oklch(88% 0.04 255) | oklch(38% 0.06 255) |
+
+**Accent palettes** (spec 002, PR G). Three sets; coral is the default and is what the tables above show. A set changes only the accent, what is written on it, the focus ring and `--scene-soft-top`; paper, ink and the graphite field never change.
+
+| Set | `--color-accent` light / dark | `--color-accent-ink` | `--color-focus` | `--scene-soft-top` |
+|---|---|---|---|---|
+| Aurora | oklch(55.5% 0.21 295) / oklch(74% 0.15 295) | oklch(98% 0.01 295) / oklch(20% 0.02 260) | oklch(48% 0.22 295) / oklch(80% 0.13 295) | oklch(88% 0.09 180) / oklch(42% 0.09 180) |
+| Lima | oklch(62% 0.17 136) / oklch(84% 0.19 126) | as coral | oklch(46% 0.13 138) / oklch(86% 0.18 126) | oklch(91% 0.09 105) / oklch(40% 0.07 150) |
+
+The visitor picks one with three 12px dots (24px targets) beside the theme switch, on every width; the chosen one is ringed in ink. It is saved and applied before the first paint (`data-palette` on `<html>`). Without scripts and with forced colors the dots are not there. The favicon, the share card and the captures of `/versions` stay coral. Where this file says "coral" for a mark, a ring or a line, it means the accent in force.
 
 `--scene-soft-side` is unused in this direction and is not ported. Dark mode: `:root[data-theme="dark"]` plus `prefers-color-scheme` unless `data-theme="light"`. Toggle stored by the user.
 
@@ -31,8 +40,8 @@ An engineer's portfolio where depth is time: the newest role stands in front, an
 ## Layout, shape, motion
 - Container 1440px, gutter 64px (24px at ≤ 60rem, 16px at ≤ 40rem). Radius 4px for cards and tiles, pill for buttons. Hairline 1px rules, no shadows.
 - One filled primary button: ink, or coral on the graphite field, where ink would not show (light on hover). Secondary is outline.
-- Motion: `--ease-out cubic-bezier(0.16,1,0.3,1)`, durations 120/220/420ms. Hero heights in `svh`. Content visible by default; hidden-at-rest states only under a `.js` class.
-- Scroll: native. Anchors glide with `scroll-behavior: smooth`, only under `prefers-reduced-motion: no-preference`. The theme crossfades with a View Transition (220ms).
+- Motion: `--ease-out cubic-bezier(0.16,1,0.3,1)`, durations 120/220/420ms (700ms for the illustrative moments, 500ms for a change of colors). Hero heights in `svh`. Content visible by default; hidden-at-rest states only under a `.js` class.
+- Scroll: native. Anchors glide with `scroll-behavior: smooth`, only under `prefers-reduced-motion: no-preference`. A change of theme or palette opens in a circle from the control that asked for it (View Transition, `clip-path`, 500ms; the one motion that is not `transform` or `opacity`). Instant with the keyboard, with reduced motion and without support; a click made while it is open ends it and still reaches its link or button.
 - `prefers-reduced-motion`: no flight, the roles are a plain list, figures show their final value at once, bars are drawn, no reveal, no transitions on the Work stack.
 
 ## Signature: Depth is time (the flight)

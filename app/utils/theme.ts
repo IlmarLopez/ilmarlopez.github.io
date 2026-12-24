@@ -1,3 +1,5 @@
+import { PALETTE_STORAGE_KEY, PALETTES } from './palette'
+
 /** localStorage key for the saved theme. The value is 'light' or 'dark'; no key means "follow the system". */
 export const THEME_STORAGE_KEY = 'theme'
 
@@ -29,7 +31,7 @@ export function themeColorMetas(saved: ThemeName | null) {
 }
 
 /**
- * Inline script for `<head>`. It runs before the first paint so the saved theme, the `js` class and the
+ * Inline script for `<head>`. It runs before the first paint so the saved theme and colors, the `js` class and the
  * `flight` class are in place with no flash or layout jump. Plain ES5 inside try/catch: storage can throw
  * (private mode, blocked cookies), and in that case the system preference decides, as the CSS expects.
  *
@@ -46,5 +48,8 @@ export function buildBootScript(): string {
   const key = JSON.stringify(THEME_STORAGE_KEY)
   const fallback = `setTimeout(function(){if(!d.classList.contains("app-ready"))d.classList.remove("js","flight")},${BOOT_TIMEOUT_MS})`
   const flight = `try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches)d.classList.add("flight")}catch(e){}`
-  return `(function(){var d=document.documentElement;d.classList.add("js");${fallback};${flight}try{var t=localStorage.getItem(${key});if(t==="light"||t==="dark")d.setAttribute("data-theme",t)}catch(e){}})()`
+  // Coral is what the CSS draws with no attribute, so only the others are set.
+  const others = JSON.stringify(PALETTES.map((palette) => palette.name).filter((name) => name !== 'coral'))
+  const palette = `try{var p=localStorage.getItem(${JSON.stringify(PALETTE_STORAGE_KEY)});if(${others}.indexOf(p)>-1)d.setAttribute("data-palette",p)}catch(e){}`
+  return `(function(){var d=document.documentElement;d.classList.add("js");${fallback};${flight}try{var t=localStorage.getItem(${key});if(t==="light"||t==="dark")d.setAttribute("data-theme",t)}catch(e){}${palette}})()`
 }
