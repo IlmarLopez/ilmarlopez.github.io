@@ -1,13 +1,14 @@
 <script setup lang="ts">
 // The shell every home section shares: a hairline above, a heading in the left column and the content in the
-// right one. `stacked` puts the content under the heading instead (Work needs the full width).
-withDefaults(defineProps<{ id: string; headingId: string; title: string; layout?: 'split' | 'stacked' }>(), {
+// right one. `stacked` puts the content under the heading instead (Work needs the full width). `closing` is the end
+// of the page: the graphite field edge to edge, with the heading as a small label over the content.
+withDefaults(defineProps<{ id: string; headingId: string; title: string; layout?: 'split' | 'stacked' | 'closing' }>(), {
   layout: 'split',
 })
 </script>
 
 <template>
-  <section :id="id" :aria-labelledby="headingId" class="section">
+  <section :id="id" :aria-labelledby="headingId" class="section" :class="{ field: layout === 'closing' }">
     <div class="site-container layout" :class="layout">
       <h2 :id="headingId" class="heading">{{ title }}</h2>
       <div class="body"><slot /></div>
@@ -102,6 +103,32 @@ withDefaults(defineProps<{ id: string; headingId: string; title: string; layout?
 
 .stacked .heading {
   margin-bottom: var(--space-2xl);
+}
+
+/* The closing field runs into the footer, which has the same background. Coral rings read better on it. */
+.field {
+  padding-block: var(--space-2xl);
+  background: var(--color-field);
+  color: var(--color-field-ink);
+}
+
+.field :deep(:focus-visible) {
+  outline-color: var(--color-accent);
+}
+
+.closing {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-xl);
+}
+
+.closing .heading {
+  color: var(--color-field-muted);
+  font-size: var(--text-lg);
+}
+
+/* M-20: a share of so small a heading would be a thread, so the arrival line has a width of its own here. */
+.closing .heading::after {
+  height: 3px;
 }
 
 @media (max-width: 60rem) {
