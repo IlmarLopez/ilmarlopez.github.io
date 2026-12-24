@@ -1,5 +1,6 @@
-// AC-116 to AC-118 (spec 002): the three moments of the home page. The first one is the year behind the cards of
-// the flight: hidden at rest, one at a time, and only where there is a flight and room for it.
+// AC-116 to AC-123 (spec 002): the three moments of the home page. The first one is the year behind the cards of
+// the flight: hidden at rest, one at a time, and only where there is a flight and room for it. The second is the
+// Work stack: it opens and a pulse climbs it, once when it is first seen and once for each project picked.
 import { eventually, main, VIEWPORTS } from './lib/browser.mjs'
 import { assertEqual, soft } from './lib/check.mjs'
 import { STOPS, flyTo } from './lib/journey.mjs'
@@ -47,7 +48,64 @@ async function home(open, options) {
   return site
 }
 
-await main('wow', async (t, { open }) => {
+/** The stacks' entrance takes under 1.5 s; this is when nothing of it may still be running. */
+const SETTLED = { timeout: 4000 }
+
+/** The depth of every plate of the project on screen, bottom first, and whether its labels show. */
+const stack = (page) =>
+  page.evaluate(() => {
+    const panel = document.querySelector('.wk-panel[data-active]') ?? document.querySelector('.wk-panel')
+    return {
+      entrance: panel.querySelector('.wk-stage').dataset.entrance ?? null,
+      depths: [...panel.querySelectorAll('.plate')].map((el) => Math.round(new DOMMatrix(getComputedStyle(el).transform).m43)),
+      labels: [...new Set([...panel.querySelectorAll('.tag')].map((el) => Number(getComputedStyle(el).opacity)))],
+    }
+  })
+const OPEN = { depths: [0, 54, 108], labels: [1] }
+const CLOSED = { depths: [0, 6, 12], labels: [0] }
+const shape = async (page) => {
+  const { depths, labels } = await stack(page)
+  return { depths, labels }
+}
+
+/** What is animating in the stacks: whose, which layer, when, and which properties. */
+const running = (page) =>
+  page.evaluate(() =>
+    document.getAnimations().flatMap((animation) => {
+      const el = animation.effect.target
+      if (!animation.animationName || !el?.closest('.wk-stage')) return []
+      return [
+        {
+          panel: el.closest('.wk-panel').id,
+          layer: Number(el.closest('.plate').style.getPropertyValue('--i')),
+          name: animation.animationName.replace(/-[0-9a-f]+$/, ''),
+          delay: Math.round(animation.effect.getTiming().delay),
+          properties: [...new Set(animation.effect.getKeyframes().flatMap((frame) => Object.keys(frame)))].filter(
+            (key) => !['offset', 'computedOffset', 'easing', 'composite'].includes(key),
+          ),
+        },
+      ]
+    }),
+  )
+const count = (page) => async () => (await running(page)).length
+
+/** Scrolls so that this much of the first stack shows above the bottom edge; negative leaves it below the fold. */
+const showStack = (page, share) =>
+  page.evaluate((part) => {
+    const box = document.querySelector('.wk-stage').getBoundingClientRect()
+    window.scrollTo({ top: box.top + window.scrollY - window.innerHeight + box.height * part, behavior: 'instant' })
+  }, share)
+
+/** Loads the home and comes close enough for Work to wake, with its stack still out of view. */
+async function nearWork(open, options) {
+  const site = await open(options)
+  await site.goto('/')
+  await showStack(site.page, -0.2)
+  await eventually(async () => (await stack(site.page)).entrance, 'closed', SETTLED)
+  return site
+}
+
+await main('wow', async (t, { base, open }) => {
   await t.check('no year shows at rest: the first frame is the hero and the first card', async () => {
     const site = await home(open)
     try {
@@ -296,4 +354,232 @@ await main('wow', async (t, { open }) => {
       }
     })
   }
+
+  await t.check('the Work stack waits closed out of view, then opens and pulses from the bottom layer up, once', async () => {
+    const s = soft()
+    for (const { name, viewport, open: expected } of [
+      { name: 'desktop', viewport: VIEWPORTS.desktop, open: OPEN },
+      { name: 'phone', viewport: VIEWPORTS.phone, open: { depths: [0, 44, 88], labels: [1] } },
+    ]) {
+      const site = await nearWork(open, { viewport })
+      try {
+        s.equal(await shape(site.page), CLOSED, `${name}: out of view`)
+        await showStack(site.page, 0.2)
+        await site.page.waitForTimeout(200)
+        s.equal((await stack(site.page)).entrance, 'closed', `${name}: with a fifth of it in view`)
+
+        await showStack(site.page, 1)
+        await eventually(async () => (await stack(site.page)).entrance, 'play', SETTLED)
+        const animations = await running(site.page)
+        const delays = (kind) => animations.filter((a) => a.name === kind).sort((a, b) => a.layer - b.layer).map((a) => a.delay)
+        s.equal(delays('open'), [0, 60, 120], `${name}: the layers open bottom first`)
+        s.equal(delays('label'), [300, 300, 300], `${name}: the labels follow`)
+        s.equal(delays('pulse'), [600, 720, 840], `${name}: the pulse climbs as the stack settles`)
+        s.equal([...new Set(animations.flatMap((a) => a.properties))].sort(), ['opacity', 'transform'], `${name}: animated properties`)
+
+        await eventually(count(site.page), 0, SETTLED)
+        s.equal(await running(site.page), [], `${name}: still running after it`)
+        s.equal(await shape(site.page), expected, `${name}: once done`)
+        await showStack(site.page, -0.2)
+        await showStack(site.page, 1)
+        await site.page.waitForTimeout(200)
+        s.equal(await running(site.page), [], `${name}: coming back does not play it again`)
+        s.equal(site.problems, [], `${name}: console problems`)
+      } finally {
+        await site.close()
+      }
+    }
+    s.done()
+  })
+
+  await t.check('the pulse lights each plate in the accent and leaves it dark, in both themes', async () => {
+    const s = soft()
+    for (const colorScheme of ['light', 'dark']) {
+      const site = await nearWork(open, { colorScheme })
+      try {
+        await showStack(site.page, 1)
+        await eventually(async () => (await stack(site.page)).entrance, 'play', SETTLED)
+        const plates = await site.page.evaluate(() => {
+          const pulses = document.getAnimations().filter((a) => a.animationName?.startsWith('pulse'))
+          pulses.forEach((a) => a.pause())
+          const accent = document.createElement('i')
+          accent.style.color = 'var(--color-accent)'
+          document.body.append(accent)
+          const wanted = getComputedStyle(accent).color
+          accent.remove()
+          return pulses.map((a) => {
+            const light = () => Number(getComputedStyle(a.effect.target, '::after').opacity)
+            const { delay, duration } = a.effect.getTiming()
+            a.currentTime = delay + duration * 0.35
+            const peak = light()
+            a.currentTime = delay + duration * 0.9
+            const fading = light()
+            a.currentTime = delay + duration
+            return { peak: peak > 0.9, fades: fading < 0.2, after: light(), accent: getComputedStyle(a.effect.target, '::after').borderTopColor === wanted }
+          })
+        })
+        s.equal(plates, Array(3).fill({ peak: true, fades: true, after: 0, accent: true }), colorScheme)
+      } finally {
+        await site.close()
+      }
+    }
+    s.done()
+  })
+
+  await t.check('each project picked runs it again, on that stack only', async () => {
+    const site = await nearWork(open)
+    try {
+      const s = soft()
+      await showStack(site.page, 1)
+      await eventually(count(site.page), 9, SETTLED)
+      await eventually(count(site.page), 0, SETTLED)
+      const panels = async () => [...new Set((await running(site.page)).map((a) => a.panel))]
+      await site.page.locator('#wk-t1').click()
+      s.equal(await panels(), ['wk-p1'], 'after picking the second project')
+      s.equal((await running(site.page)).length, 12, 'four layers: open, label and pulse each')
+      await site.page.locator('#wk-t2').click()
+      s.equal(await panels(), ['wk-p2'], 'picking another one halfway')
+      await site.page.keyboard.press('ArrowDown')
+      s.equal(await panels(), ['wk-p3'], 'with the arrow keys')
+      await site.page.keyboard.press('ArrowUp')
+      await site.page.keyboard.press('ArrowUp')
+      s.equal(await panels(), ['wk-p1'], 'back to one that had already played')
+      await eventually(count(site.page), 0, SETTLED)
+      await site.page.locator('#wk-t1').click()
+      s.equal(await running(site.page), [], 'picking the project that is already open')
+      s.done()
+    } finally {
+      await site.close()
+    }
+  })
+
+  await t.check('a project picked while the stack is still out of view waits until it is seen', async () => {
+    const site = await nearWork(open, { viewport: VIEWPORTS.phone })
+    try {
+      const s = soft()
+      // A real click would scroll to the tab, and on a phone that can bring the stack into view.
+      await site.page.evaluate(() => document.getElementById('wk-t1').click())
+      await site.page.waitForTimeout(100)
+      s.equal((await stack(site.page)).entrance, 'closed', 'still waiting')
+      s.equal(await running(site.page), [], 'nothing runs out of view')
+      await showStack(site.page, 1)
+      s.equal(await eventually(async () => (await stack(site.page)).entrance, 'play', SETTLED), 'play', 'once in view')
+      s.done()
+    } finally {
+      await site.close()
+    }
+  })
+
+  await t.check('a stack already on screen when the scripts arrive stays open and only pulses', async () => {
+    const site = await open()
+    try {
+      const s = soft()
+      let release
+      const held = new Promise((resolve) => (release = resolve))
+      await site.page.route('**/_nuxt/**/*.js', async (route) => {
+        await held
+        await route.continue()
+      })
+      await site.page.goto(base, { waitUntil: 'commit' })
+      await site.page.locator('.wk-stage').first().waitFor({ state: 'attached' })
+      await site.page.evaluate(() => document.querySelector('.wk-stage').scrollIntoView({ block: 'center', behavior: 'instant' }))
+      release()
+      s.equal(await eventually(async () => (await stack(site.page)).entrance, 'pulse', SETTLED), 'pulse', 'entrance')
+      s.equal(await shape(site.page), OPEN, 'it did not close')
+      s.equal([...new Set((await running(site.page)).map((a) => a.name))], ['pulse'], 'what runs')
+      await eventually(count(site.page), 0, SETTLED)
+      await site.page.locator('#wk-t1').click()
+      s.equal([...new Set((await running(site.page)).map((a) => a.name))].sort(), ['label', 'open', 'pulse'], 'a project picked after that opens too')
+      s.done()
+    } finally {
+      await site.close()
+    }
+  })
+
+  await t.check('opening the page at /#work never closes a stack in front of the visitor', async () => {
+    const s = soft()
+    for (const viewport of [VIEWPORTS.desktop, VIEWPORTS.phone]) {
+      // Every frame: is any of the stack on screen, and are its plates together?
+      const record = () => {
+        window.__frames = []
+        const look = () => {
+          const stage = document.querySelector('.wk-stage')
+          if (stage) {
+            const box = stage.getBoundingClientRect()
+            const top = [...stage.querySelectorAll('.plate')].at(-1)
+            const collapsed = new DOMMatrix(getComputedStyle(top).transform).m43 < 60
+            window.__frames.push({ seen: box.top < innerHeight && box.bottom > 0, collapsed })
+          }
+          requestAnimationFrame(look)
+        }
+        requestAnimationFrame(look)
+      }
+      const site = await open({ viewport, initScripts: [{ fn: record }] })
+      try {
+        await site.goto('/#work')
+        await eventually(async () => ['play', 'pulse'].includes((await stack(site.page)).entrance), true, SETTLED)
+        await eventually(count(site.page), 0, SETTLED)
+        const snapped = await site.page.evaluate(() => window.__frames.filter((now, i, all) => i > 0 && now.seen && now.collapsed && all[i - 1].seen && !all[i - 1].collapsed).length)
+        s.equal(snapped, 0, `${viewport.name}: times it snapped shut on screen`)
+        // On a phone the anchor leaves most of the stack below the fold, still waiting: scroll on to it.
+        await showStack(site.page, 1)
+        await eventually(async () => ['play', 'pulse'].includes((await stack(site.page)).entrance), true, SETTLED)
+        await eventually(count(site.page), 0, SETTLED)
+        s.equal((await stack(site.page)).depths[0], 0, `${viewport.name}: bottom plate`)
+        s.equal((await stack(site.page)).labels, [1], `${viewport.name}: labels once it has settled`)
+      } finally {
+        await site.close()
+      }
+    }
+    s.done()
+  })
+
+  await t.check('with reduced motion, without JavaScript and in print the stack is open and still', async () => {
+    const s = soft()
+    for (const [who, options] of [
+      ['reduced motion', { reducedMotion: 'reduce' }],
+      ['no JavaScript', { javaScriptEnabled: false }],
+    ]) {
+      const site = await open(options)
+      try {
+        await site.goto('/')
+        if (who === 'reduced motion') {
+          await showStack(site.page, -0.2)
+          await site.page.waitForTimeout(600)
+          s.equal(await shape(site.page), OPEN, `${who}: while out of view`)
+        }
+        await site.page.evaluate(() => document.querySelector('.wk-stage').scrollIntoView({ block: 'center', behavior: 'instant' }))
+        await site.page.waitForTimeout(400)
+        s.equal(await shape(site.page), OPEN, who)
+        s.equal(await running(site.page), [], `${who}: animations`)
+        if (who === 'reduced motion') {
+          await site.page.locator('#wk-t1').click()
+          s.equal((await running(site.page)).length, 0, `${who}: animations after picking a project`)
+        }
+      } finally {
+        await site.close()
+      }
+    }
+    const site = await nearWork(open)
+    try {
+      await site.page.emulateMedia({ media: 'print' })
+      s.equal(await shape(site.page), OPEN, 'print, before the stack was ever seen')
+    } finally {
+      await site.close()
+    }
+    s.done()
+  })
+
+  await t.check('with forced colors, which would turn the pulse into a solid block, there is no pulse', async () => {
+    const site = await nearWork(open)
+    try {
+      await site.page.emulateMedia({ forcedColors: 'active' })
+      await showStack(site.page, 1)
+      await eventually(async () => (await stack(site.page)).entrance, 'play', SETTLED)
+      const overlays = await site.page.evaluate(() => [...document.querySelectorAll('.wk-panel[data-active] .plate i')].map((el) => getComputedStyle(el, '::after').display))
+      assertEqual(overlays, ['none', 'none', 'none'], 'the pulse layer')
+    } finally {
+      await site.close()
+    }
+  })
 })
