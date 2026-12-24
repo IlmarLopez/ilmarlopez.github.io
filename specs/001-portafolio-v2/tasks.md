@@ -311,11 +311,13 @@ Alcance de componente bajo el `design.md` bloqueado. Cada tarea es una propuesta
 - [ ] **T-45 · Metadatos por ruta y JSON-LD** · 60 min · [A] · RF-18, RNF-06, AC-16
   `useSeoMeta`/`useHead` con `title`, `description`, canonical, Open Graph y Twitter; `utils/seo.ts` para el JSON-LD `Person` (`worksFor` con solo `name`).
   Verifica: el HTML de cada ruta trae las etiquetas; el JSON-LD se parsea y contiene `jobTitle` y `worksFor.name`.
+  Avance (2026-12-24, PR E de la spec 002): hecho para `/` (`utils/seo.ts`, `verify:seo`). Faltan `/versions` y 404, con el PR F.
   Depende de: T-43, T-44.
 
 - [ ] **T-46 · Imagen OG, sitemap y robots** · 45 min · [A] · RF-18, RNF-06, AC-16
   `public/og.png` (1200×630, captura del hero con Playwright en claro), `public/sitemap.xml` con 2 URLs y `robots.txt` con la línea `Sitemap`.
   Verifica: la imagen mide 1200×630; `og:image`, `sitemap.xml` y `robots.txt` responden 200 en la preview.
+  Avance (2026-12-24, PR E de la spec 002): `og.png` (tarjeta con foto, `scripts/og/card.mjs`), `sitemap.xml` con `/` y `robots.txt`. Falta añadir `/versions` al sitemap.
   Depende de: T-45.
 
 - [ ] **T-47 · Cabeceras y redirección del CV** · 30 min · [A] · RNF-10, RF-11, AC-25, AC-08
