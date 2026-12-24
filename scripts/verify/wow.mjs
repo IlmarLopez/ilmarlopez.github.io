@@ -209,9 +209,10 @@ await main('wow', async (t, { open }) => {
         await flyTo(site.page, 0.25)
         s.equal(await seen(site.page), [], `${viewport.width}×${viewport.height}: a year smaller than the name`)
         if (!fontSize) {
-          await site.page.setViewportSize(VIEWPORTS.desktop)
+          // Only the height: the cards and the ruler keep their size, so nothing but the layer says it changed.
+          await site.page.setViewportSize({ width: viewport.width, height: 800 })
           await flyTo(site.page, 0.25)
-          s.equal(await eventually(() => seen(site.page), YEARS[1]), YEARS[1], 'after the window grows')
+          s.equal(await eventually(() => seen(site.page), YEARS[1]), YEARS[1], 'after the window grows taller')
         }
       } finally {
         await site.close()
