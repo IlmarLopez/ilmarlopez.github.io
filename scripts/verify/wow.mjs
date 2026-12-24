@@ -1,6 +1,7 @@
-// AC-116 to AC-123 (spec 002): the three moments of the home page. The first one is the year behind the cards of
+// AC-116 to AC-127 (spec 002): the three moments of the home page. The first one is the year behind the cards of
 // the flight: hidden at rest, one at a time, and only where there is a flight and room for it. The second is the
-// Work stack: it opens and a pulse climbs it, once when it is first seen and once for each project picked.
+// Work stack: it opens and a pulse climbs it, once when it is first seen and once for each project picked. The third
+// is the closing: Contact on the graphite field, with a question as wide as the page that rises into place once.
 import { eventually, main, VIEWPORTS } from './lib/browser.mjs'
 import { assertEqual, soft } from './lib/check.mjs'
 import { STOPS, flyTo } from './lib/journey.mjs'
@@ -96,6 +97,16 @@ const showStack = (page, share) =>
     window.scrollTo({ top: box.top + window.scrollY - window.innerHeight + box.height * part, behavior: 'instant' })
   }, share)
 
+/**
+ * For a page whose scripts are being held back: the whole document is in and laid out with its fonts. Until then
+ * what was scrolled into view can still be pushed out of it by the rest arriving.
+ */
+async function parsed(page) {
+  // Not "the footer is there": on a slow host it is in the document before the page has its full height.
+  await page.waitForFunction(() => document.readyState !== 'loading')
+  await page.evaluate(() => document.fonts.ready)
+}
+
 /** Loads the home and comes close enough for Work to wake, with its stack still out of view. */
 async function nearWork(open, options) {
   const site = await open(options)
@@ -104,6 +115,40 @@ async function nearWork(open, options) {
   await eventually(async () => (await stack(site.page)).entrance, 'closed', SETTLED)
   return site
 }
+
+/** The closing question: whether the plugin has marked it, and what each of its lines looks like. */
+const question = (page) =>
+  page.evaluate(() => {
+    const q = document.querySelector('#contact .big')
+    const lines = [...q.querySelectorAll('.line')].map((el) => getComputedStyle(el))
+    return { rise: q.dataset.rise ?? null, lines: lines.map((style) => Number(style.opacity)) }
+  })
+const WAITING = { rise: 'waiting', lines: [0, 0] }
+const SHOWN = [1, 1]
+
+/** What is animating in the question. */
+const rising = (page) =>
+  page.evaluate(() =>
+    document.getAnimations().flatMap((animation) => {
+      const el = animation.effect.target
+      if (!animation.animationName || !el?.closest('#contact .big')) return []
+      return [
+        {
+          delay: Math.round(animation.effect.getTiming().delay),
+          properties: [...new Set(animation.effect.getKeyframes().flatMap((frame) => Object.keys(frame)))].filter(
+            (key) => !['offset', 'computedOffset', 'easing', 'composite'].includes(key),
+          ),
+        },
+      ]
+    }),
+  )
+
+/** Scrolls so that this much of the question shows above the bottom edge; negative leaves it below the fold. */
+const showQuestion = (page, share) =>
+  page.evaluate((part) => {
+    const box = document.querySelector('#contact .big').getBoundingClientRect()
+    window.scrollTo({ top: box.top + window.scrollY - window.innerHeight + box.height * part, behavior: 'instant' })
+  }, share)
 
 await main('wow', async (t, { base, open }) => {
   await t.check('no year shows at rest: the first frame is the hero and the first card', async () => {
@@ -481,7 +526,7 @@ await main('wow', async (t, { base, open }) => {
         await route.continue()
       })
       await site.page.goto(base, { waitUntil: 'commit' })
-      await site.page.locator('.wk-stage').first().waitFor({ state: 'attached' })
+      await parsed(site.page)
       await site.page.evaluate(() => document.querySelector('.wk-stage').scrollIntoView({ block: 'center', behavior: 'instant' }))
       release()
       s.equal(await eventually(async () => (await stack(site.page)).entrance, 'pulse', SETTLED), 'pulse', 'entrance')
@@ -581,5 +626,196 @@ await main('wow', async (t, { base, open }) => {
     } finally {
       await site.close()
     }
+  })
+
+  await t.check('the closing is one graphite field, edge to edge, with the whole question on it', async () => {
+    const s = soft()
+    for (const colorScheme of ['light', 'dark']) {
+      for (const viewport of [{ width: 320, height: 568 }, VIEWPORTS.phone, VIEWPORTS.tablet, VIEWPORTS.desktop, VIEWPORTS.wide]) {
+        const site = await open({ viewport, colorScheme, reducedMotion: 'reduce' })
+        try {
+          await site.goto('/')
+          const found = await site.page.evaluate(() => {
+            const section = document.getElementById('contact')
+            const q = section.querySelector('.big')
+            const box = section.getBoundingClientRect()
+            const footer = document.querySelector('footer')
+            const probe = document.createElement('i')
+            probe.style.cssText = 'color: var(--color-accent); background: var(--color-field)'
+            document.body.append(probe)
+            const { color: accent, backgroundColor: field } = getComputedStyle(probe)
+            probe.remove()
+            // Measured on the text itself: a box grows with a word that does not fit, the page column does not.
+            const column = section.querySelector('.site-container')
+            const limit = column.getBoundingClientRect().right - parseFloat(getComputedStyle(column).paddingRight)
+            const past = (line) => {
+              const range = document.createRange()
+              range.selectNodeContents(line)
+              return range.getBoundingClientRect().right > limit + 1
+            }
+            return {
+              wide: box.left === 0 && Math.abs(box.width - document.documentElement.clientWidth) < 1,
+              field: getComputedStyle(section).backgroundColor === field && getComputedStyle(footer).backgroundColor === field,
+              joined: Math.abs(box.bottom - footer.getBoundingClientRect().top) < 1,
+              text: q.textContent,
+              mark: q.querySelector('.mark').textContent === '?' && getComputedStyle(q.querySelector('.mark')).color === accent,
+              cut: [...q.querySelectorAll('.line')].some(past),
+              giant: parseFloat(getComputedStyle(q).fontSize) >= 52,
+            }
+          })
+          s.equal(found, { wide: true, field: true, joined: true, text: 'Have something to build?', mark: true, cut: false, giant: true }, `${viewport.width}×${viewport.height} ${colorScheme}`)
+        } finally {
+          await site.close()
+        }
+      }
+    }
+    s.done()
+  })
+
+  await t.check('on the field every text has AA contrast, at rest and under the pointer, and focus rings are coral', async () => {
+    const s = soft()
+    for (const colorScheme of ['light', 'dark']) {
+      const site = await open({ colorScheme, reducedMotion: 'reduce' })
+      try {
+        await site.goto('/')
+        await site.page.locator('#contact').scrollIntoViewIfNeeded()
+        const ratios = () =>
+          site.page.evaluate(() => {
+            const pen = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
+            const luminance = (color) => {
+              pen.clearRect(0, 0, 1, 1)
+              pen.fillStyle = color
+              pen.fillRect(0, 0, 1, 1)
+              const [r, g, b] = [...pen.getImageData(0, 0, 1, 1).data].map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4))
+              return 0.2126 * r + 0.7152 * g + 0.0722 * b
+            }
+            const contrast = (a, b) => {
+              const [low, high] = [luminance(a), luminance(b)].sort((x, y) => x - y)
+              return (high + 0.05) / (low + 0.05)
+            }
+            const field = getComputedStyle(document.getElementById('contact')).backgroundColor
+            const texts = [...document.querySelectorAll('#contact :is(h2, .line, .mail, .socials a, .socials small)')].map((el) => contrast(getComputedStyle(el).color, field))
+            const button = getComputedStyle(document.querySelector('#contact .actions a'))
+            return {
+              text: Math.min(...texts),
+              label: contrast(button.color, button.backgroundColor),
+              button: contrast(button.backgroundColor, field),
+            }
+          })
+        const check = (found, state) => {
+          s.ok(found.text >= 4.5 && found.label >= 4.5 && found.button >= 3, `${colorScheme}, ${state}: ${JSON.stringify(found)}`)
+        }
+        check(await ratios(), 'at rest')
+        await site.page.locator('#contact .actions a').hover()
+        await site.page.waitForTimeout(100)
+        check(await ratios(), 'hovering the button')
+        const rings = await site.page.evaluate(() => {
+          const accent = document.createElement('i')
+          accent.style.color = 'var(--color-accent)'
+          document.body.append(accent)
+          const wanted = getComputedStyle(accent).color
+          accent.remove()
+          return [...document.querySelectorAll('#contact a')].map((el) => {
+            el.focus({ focusVisible: true })
+            const style = getComputedStyle(el)
+            return style.outlineStyle !== 'none' && style.outlineColor === wanted
+          })
+        })
+        s.equal(rings, Array(7).fill(true), `${colorScheme}: focus rings`)
+      } finally {
+        await site.close()
+      }
+    }
+    s.done()
+  })
+
+  await t.check('the question waits out of view, then rises line by line, once', async () => {
+    const s = soft()
+    for (const viewport of [VIEWPORTS.desktop, VIEWPORTS.phone]) {
+      const site = await open({ viewport })
+      try {
+        await site.goto('/')
+        s.equal(await eventually(() => question(site.page), WAITING, SETTLED), WAITING, `${viewport.name}: out of view`)
+        await showQuestion(site.page, 0.2)
+        await site.page.waitForTimeout(200)
+        s.equal((await question(site.page)).rise, 'waiting', `${viewport.name}: with a fifth of it in view`)
+
+        await showQuestion(site.page, 1)
+        await eventually(async () => (await question(site.page)).rise, 'play', SETTLED)
+        const animations = await rising(site.page)
+        s.equal(animations.map((a) => a.delay), [0, 60], `${viewport.name}: the second line follows`)
+        s.equal([...new Set(animations.flatMap((a) => a.properties))].sort(), ['opacity', 'transform'], `${viewport.name}: animated properties`)
+
+        await eventually(async () => (await rising(site.page)).length, 0, SETTLED)
+        s.equal((await question(site.page)).lines, SHOWN, `${viewport.name}: once done`)
+        await showQuestion(site.page, -0.2)
+        await site.page.waitForTimeout(200)
+        await showQuestion(site.page, 1)
+        await site.page.waitForTimeout(200)
+        s.equal(await rising(site.page), [], `${viewport.name}: coming back does not play it again`)
+        s.equal((await question(site.page)).lines, SHOWN, `${viewport.name}: coming back`)
+        s.equal(site.problems, [], `${viewport.name}: console problems`)
+      } finally {
+        await site.close()
+      }
+    }
+    s.done()
+  })
+
+  await t.check('a question already on screen when the scripts arrive is never hidden', async () => {
+    const site = await open()
+    try {
+      const s = soft()
+      let release
+      const held = new Promise((resolve) => (release = resolve))
+      await site.page.route('**/_nuxt/**/*.js', async (route) => {
+        await held
+        await route.continue()
+      })
+      await site.page.goto(base, { waitUntil: 'commit' })
+      await parsed(site.page)
+      await showQuestion(site.page, 1)
+      release()
+      await site.page.waitForLoadState('networkidle')
+      await site.page.waitForTimeout(800)
+      s.equal(await question(site.page), { rise: null, lines: SHOWN }, 'once the scripts have run')
+      await showQuestion(site.page, -0.2)
+      await site.page.waitForTimeout(200)
+      s.equal(await question(site.page), { rise: null, lines: SHOWN }, 'scrolled away afterwards')
+      s.done()
+    } finally {
+      await site.close()
+    }
+  })
+
+  await t.check('with reduced motion, without JavaScript and in print the question is there and still', async () => {
+    const s = soft()
+    for (const [who, options] of [
+      ['reduced motion', { reducedMotion: 'reduce' }],
+      ['no JavaScript', { javaScriptEnabled: false }],
+    ]) {
+      const site = await open(options)
+      try {
+        await site.goto('/')
+        await site.page.waitForTimeout(600)
+        s.equal((await question(site.page)).lines, SHOWN, `${who}: while out of view`)
+        await showQuestion(site.page, 1)
+        await site.page.waitForTimeout(100)
+        s.equal((await question(site.page)).lines, SHOWN, `${who}: in view`)
+        s.equal(await rising(site.page), [], `${who}: animations`)
+      } finally {
+        await site.close()
+      }
+    }
+    const site = await open()
+    try {
+      await site.goto('/')
+      await eventually(() => question(site.page), WAITING, SETTLED)
+      await site.page.emulateMedia({ media: 'print' })
+      s.equal((await question(site.page)).lines, SHOWN, 'print, before the question was ever seen')
+    } finally {
+      await site.close()
+    }
+    s.done()
   })
 })

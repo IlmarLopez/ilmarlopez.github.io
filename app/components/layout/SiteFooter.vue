@@ -22,9 +22,10 @@ import { profile } from '~/data/profile'
 </template>
 
 <style scoped>
-/* The graphite field closes the page in both themes. */
+/* The graphite field closes the page in both themes. A hairline sets the footer apart from Contact above it. */
 .footer {
   padding-block: var(--space-xl);
+  border-top: var(--rule-hair) solid color-mix(in oklab, var(--color-field-ink) 18%, transparent);
   background: var(--color-field);
   color: var(--color-field-ink);
 }
