@@ -120,8 +120,14 @@ async function nearWork(open, options) {
 const question = (page) =>
   page.evaluate(() => {
     const q = document.querySelector('#contact .big')
-    const lines = [...q.querySelectorAll('.line')].map((el) => getComputedStyle(el))
-    return { rise: q.dataset.rise ?? null, lines: lines.map((style) => Number(style.opacity)) }
+    // 1 in place, 0 wholly under the edge of its line (past what the clip lets through), 0.5 anywhere between.
+    const lines = [...q.querySelectorAll('.line > span')].map((el) => {
+      const down = new DOMMatrix(getComputedStyle(el).transform).m42
+      if (down === 0) return 1
+      const clipped = getComputedStyle(el.parentElement).clipPath !== 'none'
+      return clipped && down >= el.offsetHeight + 0.25 * parseFloat(getComputedStyle(el).fontSize) ? 0 : 0.5
+    })
+    return { rise: q.dataset.rise ?? null, lines }
   })
 const WAITING = { rise: 'waiting', lines: [0, 0] }
 const SHOWN = [1, 1]
@@ -743,8 +749,8 @@ await main('wow', async (t, { base, open }) => {
         await showQuestion(site.page, 1)
         await eventually(async () => (await question(site.page)).rise, 'play', SETTLED)
         const animations = await rising(site.page)
-        s.equal(animations.map((a) => a.delay), [0, 60], `${viewport.name}: the second line follows`)
-        s.equal([...new Set(animations.flatMap((a) => a.properties))].sort(), ['opacity', 'transform'], `${viewport.name}: animated properties`)
+        s.equal(animations.map((a) => a.delay), [0, 120], `${viewport.name}: the second line follows`)
+        s.equal([...new Set(animations.flatMap((a) => a.properties))].sort(), ['transform'], `${viewport.name}: animated properties`)
 
         await eventually(async () => (await rising(site.page)).length, 0, SETTLED)
         s.equal((await question(site.page)).lines, SHOWN, `${viewport.name}: once done`)
@@ -755,6 +761,55 @@ await main('wow', async (t, { base, open }) => {
         s.equal(await rising(site.page), [], `${viewport.name}: coming back does not play it again`)
         s.equal((await question(site.page)).lines, SHOWN, `${viewport.name}: coming back`)
         s.equal(site.problems, [], `${viewport.name}: console problems`)
+      } finally {
+        await site.close()
+      }
+    }
+    s.done()
+  })
+
+  await t.check('however the visitor gets there, it rises with the page already still, and in view', async () => {
+    const s = soft()
+    // At the frame the rise starts: how long the page had been still, and how much of the question showed.
+    const record = () => {
+      let y = 0
+      let moved = 0
+      const look = (now) => {
+        if (scrollY !== y) moved = now
+        y = scrollY
+        const q = document.querySelector('#contact .big')
+        if (q?.dataset.rise === 'play' && !window.__rise) {
+          const box = q.getBoundingClientRect()
+          window.__rise = { still: now - moved, seen: (Math.min(box.bottom, innerHeight) - Math.max(box.top, 0)) / box.height }
+        }
+        requestAnimationFrame(look)
+      }
+      requestAnimationFrame(look)
+    }
+    for (const [who, path, travel] of [
+      ['a click in the nav', '/', (page) => page.click('nav[aria-label="Primary"] a[href$="#contact"]')],
+      ['opening /#contact', '/#contact', () => {}],
+      [
+        'a slow scroll with pauses too short to stop',
+        '/',
+        async (page) => {
+          // From just above, in small steps, well past the point where half of it shows.
+          await showQuestion(page, -0.2)
+          for (let i = 0; i < 40; i++) {
+            await page.evaluate(() => window.scrollBy({ top: 12, behavior: 'instant' }))
+            await page.waitForTimeout(40)
+          }
+        },
+      ],
+    ]) {
+      const site = await open({ initScripts: [{ fn: record }] })
+      try {
+        await site.goto(path)
+        await travel(site.page)
+        const rise = await eventually(() => site.page.evaluate(() => Boolean(window.__rise)), true, SETTLED)
+        s.ok(rise, `${who}: it never rose`)
+        const found = await site.page.evaluate(() => window.__rise)
+        s.ok(found && found.still >= 100 && found.seen >= 0.45, `${who}: ${JSON.stringify(found)}`)
       } finally {
         await site.close()
       }

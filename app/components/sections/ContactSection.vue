@@ -11,8 +11,9 @@ const [firstLine, lastLine] = profile.contactPrompt
 
 <template>
   <PageSection id="contact" heading-id="contact-h" title="Contact." layout="closing">
-    <!-- One span per line, so the two can rise one after the other (plugins/closing.client.ts). -->
-    <p class="big"><span class="line" style="--i: 0">{{ firstLine }}</span> <span class="line" style="--i: 1">{{ lastLine.slice(0, -1) }}<span class="mark">{{ lastLine.slice(-1) }}</span></span></p>
+    <!-- One span per line, so the two can rise one after the other (plugins/closing.client.ts). The outer one
+         clips and stays put; the inner one moves. -->
+    <p class="big"><span class="line" style="--i: 0"><span>{{ firstLine }}</span></span> <span class="line" style="--i: 1"><span>{{ lastLine.slice(0, -1) }}<span class="mark">{{ lastLine.slice(-1) }}</span></span></span></p>
     <p>
       <TextLink :href="mailto" class="mail">{{ profile.email }}</TextLink>
     </p>
@@ -45,7 +46,8 @@ const [firstLine, lastLine] = profile.contactPrompt
   max-width: none;
 }
 
-.line {
+.line,
+.line > span {
   display: block;
 }
 
@@ -53,22 +55,25 @@ const [firstLine, lastLine] = profile.contactPrompt
   color: var(--color-accent);
 }
 
-/* M-22. The plugin marks the question only if it was still out of view: `waiting`, then `play` once. */
+/* M-22. The plugin marks the question only if it was still out of view: `waiting`, then `play` once the page has
+   stopped. Each line comes up from under its own edge. The clip reaches past the box so no descender is cut. */
 @media screen and (prefers-reduced-motion: no-preference) {
-  .js .big[data-rise='waiting'] .line {
-    opacity: 0;
-    transform: translateY(0.4em);
+  .big[data-rise] .line {
+    clip-path: inset(-0.15em -0.25em -0.25em);
   }
 
-  .big[data-rise='play'] .line {
-    animation: rise var(--dur-long) var(--ease-out) calc(var(--i) * 60ms) backwards;
+  .js .big[data-rise='waiting'] .line > span {
+    transform: translateY(calc(100% + 0.4em));
+  }
+
+  .big[data-rise='play'] .line > span {
+    animation: rise var(--dur-stack) var(--ease-out) calc(var(--i) * 120ms) backwards;
   }
 }
 
 @keyframes rise {
   from {
-    opacity: 0;
-    transform: translateY(0.4em);
+    transform: translateY(calc(100% + 0.4em));
   }
 }
 
