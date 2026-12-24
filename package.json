@@ -23,6 +23,7 @@
     "verify:nojs": "node scripts/verify/nojs.mjs",
     "verify:reduced": "node scripts/verify/reduced.mjs",
     "verify:a11y": "node scripts/verify/a11y.mjs",
+    "verify:seo": "node scripts/verify/seo.mjs",
     "verify:js": "node scripts/verify/js.mjs",
     "verify:redirects": "node scripts/verify/redirects.mjs",
     "postinstall": "nuxt prepare"

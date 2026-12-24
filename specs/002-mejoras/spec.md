@@ -83,6 +83,16 @@ Paso 0 aprobado por Ilmar el 2026-12-23 (opción A, con la entrada animada M-22)
 
 Hasta el PR E, Lighthouse SEO queda bajo 95 por la meta descripción que falta (y, en la vista previa, por su `noindex`). Ilmar acepta solo esos dos fallos en los PR B a D, sin cambiar presupuestos.
 
+### PR E: tarjeta al compartir y SEO
+
+Paso 0 aprobado por Ilmar el 2026-12-24: tarjeta grafito con el nombre (en vez de la captura del hero de T-46) y la foto `me_v2`, que también es la imagen del JSON-LD. `me.jpg` se conserva. La foto no se muestra en la página.
+
+- **AC-128.** El HTML de `/` trae descripción, canonical, Open Graph, Twitter y JSON-LD sin ejecutar JavaScript, una vez cada uno, y siguen tras hidratar.
+- **AC-129.** `og:image` responde 200, mide 1200×630 y pesa menos de 600 KB.
+- **AC-130.** El JSON-LD es válido y coincide con lo que dice la página. La tarjeta y la foto no llevan metadatos.
+- **AC-131.** `sitemap.xml` y `robots.txt` responden 200; `robots.txt` apunta al sitemap. La 404 no lleva el canonical ni los datos de la home.
+- **AC-132.** Lighthouse SEO de 95 o más en local, sin cambios visibles en la página, dependencias nuevas ni JavaScript añadido.
+
 ## Pruebas
 
 `npm run typecheck && npm run generate && npm run verify`. `verify:redirects` comprueba además el contenido de `dist/_redirects` y `dist/_headers`. El comportamiento de las cabeceras en un host real se comprueba con `curl -I` sobre la vista previa.
