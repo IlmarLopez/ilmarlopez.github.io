@@ -103,8 +103,9 @@ const showStack = (page, share) =>
  */
 async function parsed(page) {
   // Not "the footer is there": on a slow host it is in the document before the page has its full height.
-  await page.waitForFunction(() => document.readyState !== 'loading')
-  await page.evaluate(() => document.fonts.ready)
+  // Polled, and not document.fonts.ready: WebKit does not resolve that while a module script is held, and
+  // an evaluate has no timeout of its own.
+  await page.waitForFunction(() => document.readyState !== 'loading' && document.fonts.status === 'loaded')
 }
 
 /** Loads the home and comes close enough for Work to wake, with its stack still out of view. */
