@@ -32,8 +32,14 @@ button, input, select, textarea { font: inherit; }
 html { scrollbar-gutter: stable; }
 html:has(dialog[open]) { overflow: hidden; }
 
-/* Theme change (M-07): the page crossfades. useTheme skips the transition under reduced motion. */
-::view-transition-old(root), ::view-transition-new(root) { animation-duration: var(--dur-short); animation-timing-function: var(--ease-out); }
+/* A new theme or set of colors (M-07): it opens in a circle from its control, over the old picture, which stays
+   still. utils/reveal.ts starts it, sets the circle and skips it for the keyboard and reduced motion. */
+html.color-change::view-transition-old(root), html.color-change::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+html.color-change::view-transition-new(root) { animation: color-in var(--dur-reveal) var(--ease-out) both; }
+@keyframes color-in {
+  from { clip-path: circle(0 at var(--reveal-x) var(--reveal-y)); }
+  to { clip-path: circle(var(--reveal-r) at var(--reveal-x) var(--reveal-y)); }
+}
 
 /* Route change (M-14): the old page fades out, the new one fades up, and the nav stays where it is. */
 html.page-change .site-nav { view-transition-name: site-nav; }

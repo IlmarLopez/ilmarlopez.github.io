@@ -1,4 +1,4 @@
-// T-22: the sticky nav and the theme switch. Covers RF-02 (nav), RF-12 (theme) and M-07 (crossfade).
+// T-22: the sticky nav and the theme switch. Covers RF-02 (nav), RF-12 (theme) and M-07 (the change of theme).
 // The marked link and the anchors' gliding are in anchors.mjs.
 import { eventually, main, paintedColor, VIEWPORTS } from './lib/browser.mjs'
 import { assertEqual, assertOk, soft } from './lib/check.mjs'
@@ -153,7 +153,7 @@ await main('nav', async (t, { open }) => {
     })
   }
 
-  await t.check('the page crossfades through a view transition, and the toggle still works when the browser has none', async () => {
+  await t.check('the theme changes through a view transition, and the toggle still works when the browser has none', async () => {
     for (const { remove, expectedCalls } of [
       { remove: false, expectedCalls: 1 },
       { remove: true, expectedCalls: 0 },
@@ -176,11 +176,10 @@ await main('nav', async (t, { open }) => {
     const site = await open({ reducedMotion: 'reduce', initScripts: [{ fn: watchViewTransitions, arg: { remove: false } }] })
     try {
       await site.goto('/')
-      // No waiting: the change must already be there when the click returns.
-      const found = await site.page.evaluate(() => {
-        document.querySelector('.theme-switch').click()
-        return { theme: document.documentElement.getAttribute('data-theme'), transitions: window.__viewTransitions }
-      })
+      // A real click: one made from a script is instant anyway, like the keyboard. No waiting either: the change
+      // must already be there when the click returns.
+      await site.page.click('.theme-switch')
+      const found = await site.page.evaluate(() => ({ theme: document.documentElement.getAttribute('data-theme'), transitions: window.__viewTransitions }))
       assertEqual(found, { theme: 'dark', transitions: 0 }, 'right after the click: data-theme and view transitions started')
     } finally {
       await site.close()

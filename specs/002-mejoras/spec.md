@@ -103,6 +103,16 @@ Paso 0 aprobado por Ilmar el 2026-12-24, con libertad en el diseño. v1 no se to
 - **AC-136.** `/versions` tiene título, descripción y canonical propios, sin JSON-LD, y está en el sitemap. El pie enlaza «All versions».
 - **AC-137.** Contraste AA en claro y oscuro, nada cortado desde 320 px, Lighthouse de 95 o más y todo quieto con reduced-motion.
 
+### PR G: paletas de color y transición circular
+
+Paso 0 aprobado por Ilmar el 2026-12-24, con los colores propuestos (la spec solo daba los nombres). Aurora es violeta con un resplandor turquesa; lima, verde lima con uno amarillo.
+
+- **AC-138.** La paleta elegida se guarda, sobrevive a recargas y páginas, y está puesta antes del primer cuadro. Sin valor, con uno inválido o sin almacenamiento, es coral.
+- **AC-139.** En claro y oscuro, las tres dan 3:1 del acento sobre el fondo y sobre el grafito, 4.5:1 del texto sobre el acento y 3:1 del foco sobre el fondo; axe no encuentra fallos graves.
+- **AC-140.** Al cambiar de paleta o de tema con el puntero, el color nuevo se abre en círculo desde el control. Con teclado, reduced-motion o sin View Transitions es instantáneo. Un clic durante el círculo no se pierde.
+- **AC-141.** Sin JS la página es coral y los puntos no aparecen.
+- **AC-142.** Las líneas del hero toman el color nuevo sin mover el puntero; desde 320 px caben el nombre, los puntos (objetivos de 24 px) y el interruptor; con colores forzados no hay puntos. Sin dependencias nuevas y dentro de los presupuestos de rendimiento.
+
 ## Pruebas
 
 `npm run typecheck && npm run generate && npm run verify`. `verify:redirects` comprueba además el contenido de `dist/_redirects` y `dist/_headers`. El comportamiento de las cabeceras en un host real se comprueba con `curl -I` sobre la vista previa.

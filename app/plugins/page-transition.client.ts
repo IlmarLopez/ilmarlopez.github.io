@@ -1,6 +1,6 @@
 /**
- * M-14: names the change between routes while it happens, so its styles (base.css) do not also apply to the
- * theme crossfade, which is a view transition too. Nuxt skips the transition with reduced motion.
+ * M-14: names the change between routes while it happens, so its styles (base.css) do not also apply to a change
+ * of theme or colors, which is a view transition too. Nuxt skips the transition with reduced motion.
  */
 export default defineNuxtPlugin((nuxtApp) => {
   nuxtApp.hook('page:view-transition:start', (transition) => {
