@@ -72,6 +72,15 @@ Paso 0 aprobado por Ilmar el 2026-12-23 (apertura M-10 y M-11 más el pulso M-21
 - **AC-122.** La pila nunca se cierra a la vista, tampoco al abrir la página en `/#work`.
 - **AC-123.** Las etiquetas siguen sin recortarse (AC-28), no hay dependencias nuevas y se cumplen los presupuestos de rendimiento.
 
+### PR D: cierre a todo el ancho
+
+Paso 0 aprobado por Ilmar el 2026-12-23 (opción A, con la entrada animada M-22).
+
+- **AC-124.** Contact y el pie forman un solo campo grafito de borde a borde, en claro y oscuro, sin scroll horizontal; la pregunta se ve entera desde 320 px, con el signo de interrogación en coral.
+- **AC-125.** Sobre el grafito, texto, enlaces y botón cumplen el contraste AA, también con el puntero encima, y el foco es coral.
+- **AC-126.** La pregunta sube línea por línea una sola vez al verse, cuando la página ya está quieta, y solo cambia `transform`. Sin JS, con reduced-motion o en impresión está quieta; nunca se oculta si ya está a la vista.
+- **AC-127.** «Say hi», el CV, la marca de llegada de la nav y los presupuestos de rendimiento siguen como antes.
+
 Hasta el PR E, Lighthouse SEO queda bajo 95 por la meta descripción que falta (y, en la vista previa, por su `noindex`). Ilmar acepta solo esos dos fallos en los PR B a D, sin cambiar presupuestos.
 
 ## Pruebas

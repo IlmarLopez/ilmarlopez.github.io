@@ -6,7 +6,8 @@ export interface Profile {
   /** About copy, one entry per paragraph. */
   about: readonly [string, ...string[]]
   email: string
-  contactPrompt: string
+  /** The closing question, one entry per line. */
+  contactPrompt: readonly [string, string]
 }
 
 export const profile: Profile = {
@@ -18,5 +19,5 @@ export const profile: Profile = {
     'Before Stori I was a full stack developer and technical lead building educational platforms. I aspire to create impactful contributions.',
   ],
   email: 'me@ilmarlopez.com',
-  contactPrompt: 'Have something to build?',
+  contactPrompt: ['Have something', 'to build?'],
 }

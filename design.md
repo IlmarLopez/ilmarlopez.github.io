@@ -18,7 +18,7 @@ An engineer's portfolio where depth is time: the newest role stands in front, an
 | `--color-accent` (coral, the only signal) | oklch(66% 0.19 33) | oklch(70% 0.18 35) |
 | `--color-focus` | oklch(50% 0.2 33) | oklch(76% 0.17 38) |
 | `--color-error-text` (form errors) | oklch(52% 0.19 27) | oklch(76% 0.15 27) |
-| `--color-field` (footer) | oklch(19% 0.02 260) | oklch(12% 0.012 260) |
+| `--color-field` (the closing: Contact and footer) | oklch(19% 0.02 260) | oklch(12% 0.012 260) |
 | `--scene-soft-top` (top layer of the Work stack) | oklch(88% 0.04 255) | oklch(38% 0.06 255) |
 
 `--scene-soft-side` is unused in this direction and is not ported. Dark mode: `:root[data-theme="dark"]` plus `prefers-color-scheme` unless `data-theme="light"`. Toggle stored by the user.
@@ -30,7 +30,7 @@ An engineer's portfolio where depth is time: the newest role stands in front, an
 
 ## Layout, shape, motion
 - Container 1440px, gutter 64px (24px at ≤ 60rem, 16px at ≤ 40rem). Radius 4px for cards and tiles, pill for buttons. Hairline 1px rules, no shadows.
-- One filled primary button (ink); secondary is outline.
+- One filled primary button: ink, or coral on the graphite field, where ink would not show (light on hover). Secondary is outline.
 - Motion: `--ease-out cubic-bezier(0.16,1,0.3,1)`, durations 120/220/420ms. Hero heights in `svh`. Content visible by default; hidden-at-rest states only under a `.js` class.
 - Scroll: native. Anchors glide with `scroll-behavior: smooth`, only under `prefers-reduced-motion: no-preference`. The theme crossfades with a View Transition (220ms).
 - `prefers-reduced-motion`: no flight, the roles are a plain list, figures show their final value at once, bars are drawn, no reveal, no transitions on the Work stack.
@@ -62,6 +62,10 @@ An engineer's portfolio where depth is time: the newest role stands in front, an
 - As the stack settles, a coral pulse climbs it once, from the bottom layer up (420ms per plate, 120ms apart). Nothing loops, nothing follows the pointer and nothing moves at rest.
 - A stack is never closed in front of the visitor: one already on screen when the script arrives stays open and only pulses. With reduced motion, without scripts and in print it is open and still; forced colors have no pulse.
 - The drawing (diamond, guide, widest label) always fits its stage: the stack is sized from the stage width with container units, shrinks if it must, and is centred as one piece on one column.
+
+## The closing
+- Contact and the footer are one graphite field, edge to edge, in both themes; a hairline sets the footer apart. "Contact." is a small muted label. The question takes the width of the page, one line per half (`clamp(3.25rem, min(10vw, 16vh), 10rem)`), with its question mark in coral. The email grows with it, the button is coral and so are the focus rings.
+- The question rises into place the first time it is seen, once the page has stopped: each line comes up from under its own edge (700ms, 120ms apart). Timed, not tied to the scroll. One already on screen when the script arrives is never hidden. With reduced motion, without scripts and in print it is there and still.
 
 ## Say hi
 - A native `<dialog>`. It arrives from slightly behind (220ms in, 120ms out). Once sent, the form recedes toward the hero's vanishing point and the confirmation comes forward.
