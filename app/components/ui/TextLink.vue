@@ -1,10 +1,12 @@
 <script setup lang="ts">
 // An inline link. Attributes such as target, rel or class fall through to the anchor.
-defineProps<{ href: string }>()
+// `page` marks one of the site's own routes: it changes page without a reload, with the page transition.
+defineProps<{ href: string; page?: boolean }>()
 </script>
 
 <template>
-  <a :href="href" class="text-link"><slot /></a>
+  <NuxtLink v-if="page" :to="href" class="text-link"><slot /></NuxtLink>
+  <a v-else :href="href" class="text-link"><slot /></a>
 </template>
 
 <style scoped>

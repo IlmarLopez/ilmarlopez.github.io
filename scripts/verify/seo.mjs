@@ -5,14 +5,13 @@ import { assertEqual, assertOk, soft } from './lib/check.mjs'
 
 const ORIGIN = 'https://ilmarlopez.com'
 const TITLE = 'Ilmar Lopez, Senior Software Engineer'
-const DESCRIPTION = 'Ilmar Lopez, Senior Software Engineer at Stori. I build serverless APIs in Go and Python on AWS.'
+const DESCRIPTION = 'I build serverless APIs in Go and Python on AWS, at Stori.'
 const ALT = 'Ilmar Lopez, Senior Software Engineer at Stori'
 const CARD = `${ORIGIN}/og.png`
 
 const META = {
   'name=description': DESCRIPTION,
   'property=og:type': 'website',
-  'property=og:site_name': 'Ilmar Lopez',
   'property=og:title': TITLE,
   'property=og:description': DESCRIPTION,
   'property=og:url': `${ORIGIN}/`,
@@ -62,6 +61,22 @@ await main('seo', async (t, { base, open }) => {
     assertEqual(response.status, 200, `status of ${route}`)
     return { type: response.headers.get('content-type') ?? '', bytes: Buffer.from(await response.arrayBuffer()) }
   }
+
+  await t.check('a chat preview says the name once and the role once', async () => {
+    const site = await open({ javaScriptEnabled: false })
+    try {
+      for (const route of ['/', '/versions']) {
+        await site.goto(route)
+        const { meta } = await head(site.page)
+        // What a chat writes under the card: title, description and domain.
+        const written = `${meta['property=og:title'][0]} ${meta['property=og:description'][0]}`
+        assertEqual([written.match(/Ilmar Lopez/g)?.length, written.match(/Senior Software Engineer/g)?.length ?? 0], [1, route === '/' ? 1 : 0], `${route}: times said`)
+        assertEqual(await site.page.locator('meta[property="og:site_name"]').count(), 0, `${route}: site name`)
+      }
+    } finally {
+      await site.close()
+    }
+  })
 
   for (const javaScriptEnabled of [false, true]) {
     await t.check(`the home has one of each tag, ${javaScriptEnabled ? 'and keeps them after hydration' : 'without JavaScript'}`, async () => {
@@ -119,6 +134,25 @@ await main('seo', async (t, { base, open }) => {
     }
   })
 
+  await t.check('/versions says it is itself, and carries no person', async () => {
+    const site = await open({ javaScriptEnabled: false })
+    try {
+      await site.goto('/versions')
+      const found = await head(site.page)
+      const title = 'Versions, Ilmar Lopez'
+      const description = 'Every edition of this portfolio: Version 2, the current site, and Version 1, archived.'
+      const own = { ...META, 'name=description': description, 'property=og:title': title, 'property=og:description': description, 'property=og:url': `${ORIGIN}/versions`, 'name=twitter:title': title, 'name=twitter:description': description }
+      const s = soft()
+      s.equal(found.title, title, 'title')
+      s.equal(found.canonical, [`${ORIGIN}/versions`], 'canonical')
+      for (const [key, value] of Object.entries(own)) s.equal(found.meta[key], [value], key)
+      s.equal(found.people.length, 0, 'JSON-LD blocks')
+      s.done()
+    } finally {
+      await site.close()
+    }
+  })
+
   await t.check('the card is a 1200×630 PNG under 600 KB, and the photograph answers, both without metadata', async () => {
     const card = await load('/og.png')
     const photo = await load('/img/hero/me_v2.webp')
@@ -130,12 +164,12 @@ await main('seo', async (t, { base, open }) => {
     s.done()
   })
 
-  await t.check('the sitemap lists the canonical home, and robots.txt points to it', async () => {
+  await t.check('the sitemap lists the canonical addresses, and robots.txt points to it', async () => {
     const sitemap = await load('/sitemap.xml')
     const robots = await load('/robots.txt')
     const s = soft()
     s.ok(sitemap.type.includes('xml'), `sitemap content type: ${sitemap.type}`)
-    s.equal([...sitemap.bytes.toString().matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => match[1]), [`${ORIGIN}/`], 'locations')
+    s.equal([...sitemap.bytes.toString().matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => match[1]), [`${ORIGIN}/`, `${ORIGIN}/versions`], 'locations')
     const lines = robots.bytes.toString().split('\n').map((line) => line.trim())
     s.ok(lines.includes(`Sitemap: ${ORIGIN}/sitemap.xml`), 'robots.txt has no Sitemap line')
     s.ok(!lines.some((line) => /^disallow:\s*\S/i.test(line)), 'robots.txt blocks a path')

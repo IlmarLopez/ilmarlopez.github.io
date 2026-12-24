@@ -12,7 +12,7 @@ const links = [
 </script>
 
 <template>
-  <header class="sticky top-0 z-(--z-sticky-nav) border-b border-rule bg-paper">
+  <header class="site-nav sticky top-0 z-(--z-sticky-nav) border-b border-rule bg-paper">
     <div class="site-container flex min-h-(--space-2xl) items-center justify-between gap-(--space-lg)">
       <NuxtLink to="/" class="nav-link font-display text-lg font-bold tracking-(--tracking-display)">{{ profile.name }}</NuxtLink>
       <!-- `relative`: the line below is positioned against this element (plugins/nav.client.ts). -->

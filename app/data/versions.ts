@@ -9,12 +9,12 @@ export interface Version {
   id: string
   label: string
   status: 'current' | 'archived'
-  /** ISO date of publication, or `null` until Ilmar provides it. */
+  /** ISO 8601 date of publication (a month is enough), or `null` when it is not known. */
   date: string | null
   /** Only technologies that are in that edition's package.json (AC-24). */
   stack: readonly string[]
   url: string
-  /** Playwright capture at 1440×900, light theme. The v1 file comes from T-48 and the v2 file from T-75. */
+  /** Playwright capture at 1440×900, light theme. Both come from scripts/versions/capture.mjs. */
   screenshot: VersionScreenshot
 }
 
@@ -24,12 +24,11 @@ export const versions: readonly Version[] = [
     id: 'v2',
     label: 'Version 2',
     status: 'current',
-    // TODO(ilmar): publication date of v2 (Q9). T-75 sets it.
-    date: null,
+    date: '2026-12',
     stack: ['Nuxt 4', 'Tailwind CSS 4', 'TypeScript'],
     url: 'https://ilmarlopez.com',
     screenshot: {
-      src: '/img/versions/v2.png',
+      src: '/img/versions/v2.webp',
       width: 1440,
       height: 900,
       alt: 'Home page of version 2 of this portfolio, light theme.',
@@ -39,12 +38,12 @@ export const versions: readonly Version[] = [
     id: 'v1',
     label: 'Version 1',
     status: 'archived',
-    // TODO(ilmar): publication date of v1 (Q9). Only the tag date is known (v1.0.0, 2026-04-12), not when it went live.
+    // Not known: the tag v1.0.0 is from 2026-04-12, which is not when it went live, so none is shown.
     date: null,
     stack: ['Nuxt 3', 'Tailwind CSS 3'],
     url: 'https://v1.ilmarlopez.com',
     screenshot: {
-      src: '/img/versions/v1.png',
+      src: '/img/versions/v1.webp',
       width: 1440,
       height: 900,
       alt: 'Home page of version 1 of this portfolio, light theme.',

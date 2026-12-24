@@ -1,11 +1,7 @@
 <script setup lang="ts">
 import { profile } from '~/data/profile'
 
-// Two things wait for later tasks, and both are left out on purpose instead of shipping a dead end:
-// - "All versions" (/versions): the page is T-43. Nuxt crawls every link at build time, so a link to a page that
-//   does not exist fails `nuxt generate`. Add `<li><TextLink href="/versions">All versions</TextLink></li>` back
-//   with the page.
-// - The ⌘K hint (Q6) waits for the command palette (T-41) and for the Hallmark pass that designs it.
+// The ⌘K hint (Q6) waits for the command palette (T-41) and for the Hallmark pass that designs it.
 </script>
 
 <template>
@@ -14,6 +10,7 @@ import { profile } from '~/data/profile'
       <!-- `#top` is the browser's own "scroll to the top" fragment: it works on every page. -->
       <a href="#top" class="wordmark">{{ profile.name }}</a>
       <ul>
+        <li><TextLink href="/versions" page>All versions</TextLink></li>
         <li><TextLink href="https://v1.ilmarlopez.com">Version 1, archived</TextLink></li>
       </ul>
       <small>Version 2, 2026</small>
