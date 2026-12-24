@@ -1,4 +1,6 @@
+import type { YearMonth } from '~/data/experience'
 import type { Chart } from '~/utils/journey/chart'
+import { endYear } from '~/utils/tenure'
 
 /** Depth between two planes, in px. */
 export const STEP = 820
@@ -9,6 +11,8 @@ const NARROW = 640
 /** Time constant of the camera easing, in ms: the camera covers 63% of the way to the scroll in this long. */
 const EASE_MS = 90
 const FOCUSABLE = 'a[href], button'
+/** A year smaller than the name on a desktop (120px) is not a giant year: better none than a small one. */
+const MIN_YEAR = 120
 
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value))
 
@@ -44,6 +48,29 @@ export function mountFlight(journey: HTMLElement, chart: Chart, { landOnExperien
   const reach = planes.map((plane) => [...plane.querySelectorAll<HTMLElement>(FOCUSABLE)])
 
   chart.zeroFigures(firstRole)
+
+  // Written here and not at build time: the year of a role that is still running is the visitor's, today.
+  const years = [...journey.querySelectorAll<HTMLElement>('.years > i')].map((el) => ({ el, plane: Number(el.dataset.plane) }))
+  // In two halves, so a wide screen can set them in two rows.
+  for (const { el } of years) {
+    const year = String(endYear(el.dataset.to as YearMonth | 'now'))
+    el.dataset.head = year.slice(0, 2)
+    el.dataset.tail = year.slice(2)
+  }
+  // The year has to clear the tallest card with a year and the ruler (JourneyFlight's CSS). Their heights depend on
+  // the width, the fonts and the browser's font settings, so they are measured and not assumed.
+  const yearLayer = journey.querySelector<HTMLElement>('.years')
+  const ruler = journey.querySelector<HTMLElement>('.depth')
+  const dated = years.flatMap(({ plane }) => planes[plane] ?? [])
+  const room = new ResizeObserver(() => {
+    const first = years[0]?.el
+    if (!yearLayer || !ruler || !first) return
+    yearLayer.style.setProperty('--card-height', `${Math.max(...dated.map((card) => card.offsetHeight))}px`)
+    yearLayer.style.setProperty('--ruler-height', `${ruler.offsetHeight}px`)
+    yearLayer.toggleAttribute('data-cramped', parseFloat(getComputedStyle(first).fontSize) < MIN_YEAR)
+  })
+  // The layer is as big as the viewport: a change of height alone resizes it and nothing else.
+  for (const el of [yearLayer, ruler, ...dated]) if (el) room.observe(el)
 
   const metrics = () => ({
     run: journey.offsetHeight - pin.offsetHeight,
@@ -112,6 +139,12 @@ export function mountFlight(journey: HTMLElement, chart: Chart, { landOnExperien
       })
     })
     hero.toggleAttribute('data-passed', flown > 0.4)
+    // One year at a time: it is gone halfway to the next role, before that role's year starts to show.
+    for (const { el, plane } of years) {
+      const d = plane - flown
+      el.style.opacity = clamp(1 - Math.abs(d) * 2, 0, 1).toFixed(3)
+      el.style.transform = `translateY(${(clamp(d, -1, 1) * 16).toFixed(1)}px)`
+    }
     labels.forEach((label, i) => {
       label.toggleAttribute('data-on', i === near)
       label.toggleAttribute('data-past', i < near)
@@ -181,6 +214,7 @@ export function mountFlight(journey: HTMLElement, chart: Chart, { landOnExperien
   return () => {
     alive = false
     cancelAnimationFrame(frame)
+    room.disconnect()
     removeEventListener('scroll', follow)
     removeEventListener('resize', snap)
     document.removeEventListener('click', onClick)

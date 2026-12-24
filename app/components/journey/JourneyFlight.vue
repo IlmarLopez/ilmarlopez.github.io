@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import { experience } from '~/data/experience'
+
+// One year per dated role, on the plane of that role (the hero is plane 0). Education has no dates, so no year.
+const years = experience.flatMap((role, i) => (role.to ? [{ id: role.id, plane: i + 1, to: role.to }] : []))
 </script>
 
 <template>
@@ -11,6 +14,11 @@ import { experience } from '~/data/experience'
       <!-- The light behind the hero: a gradient that needs nothing, and over it, when the device can, the lines and the
            glow of plugins/scene.client.ts. -->
       <div class="scene" aria-hidden="true"><i class="glow" /></div>
+      <!-- The year the camera is at, behind the cards. Decoration: the cards already say their dates. The digits are
+           CSS generated content, so they are not text of the page. flight.ts writes them and fades them. -->
+      <div class="years" aria-hidden="true">
+        <i v-for="year in years" :key="year.id" :data-plane="year.plane" :data-to="year.to" />
+      </div>
       <div class="world">
         <div class="plane plane--hero" style="--i: 0">
           <div class="site-container"><HeroCopy /></div>
@@ -86,6 +94,78 @@ import { experience } from '~/data/experience'
 @keyframes scene-in {
   from {
     opacity: 0;
+  }
+}
+
+/* The years of the flight, in outline, behind the cards. There is room for them under the card on a tall screen and
+   beside it on a wide one. On anything smaller the card fills the screen, and there is none. */
+.years {
+  display: none;
+}
+
+@media (min-width: 48rem) and (min-height: 56rem) and (orientation: portrait), (min-width: 75rem) and (orientation: landscape) {
+  .flight .years {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    container-type: size;
+    pointer-events: none;
+  }
+}
+
+/* The paper fill is painted over the stroke, which hides the inner contours a variable font leaves in an outline.
+   It stands above the ruler, and on a tall screen it is only as tall as the room left under the card, which is
+   centred in the viewport. flight.ts measures --card-height and --ruler-height. */
+.years i {
+  position: absolute;
+  --floor: max(var(--space-2xl), var(--space-lg) + var(--ruler-height, 0px) + var(--space-xs));
+  left: var(--gutter);
+  bottom: var(--floor);
+  font-family: var(--font-display);
+  font-size: min(var(--text-year), (100cqh - var(--card-height, 30rem) - 2 * (var(--floor) + var(--space-md))) / 1.6);
+  font-style: normal;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 0.8;
+  letter-spacing: var(--tracking-h1);
+  white-space: nowrap;
+  color: var(--color-paper);
+  -webkit-text-stroke: 3px color-mix(in oklab, var(--color-ink) 22%, var(--color-paper));
+  paint-order: stroke fill;
+  opacity: 0;
+}
+
+.years i::before {
+  content: attr(data-head);
+}
+
+.years i::after {
+  content: attr(data-tail);
+}
+
+/* Beside the card the year takes two rows, as large as the room between the page margin and a 44rem card
+   (RoleCard) allows. */
+@media (orientation: landscape) {
+  .years i {
+    font-size: min((50cqw - 22rem - var(--gutter)) / 1.15, 42cqh);
+  }
+
+  .years i::before,
+  .years i::after {
+    display: block;
+  }
+}
+
+/* flight.ts sets it when the year would come out smaller than the name. */
+.years[data-cramped] {
+  visibility: hidden;
+}
+
+/* Forced colors paint the fill in the text color, which would turn the outlines into solid digits. */
+@media (forced-colors: active) {
+  .flight .years {
+    display: none;
   }
 }
 
