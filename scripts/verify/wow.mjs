@@ -97,6 +97,16 @@ const showStack = (page, share) =>
     window.scrollTo({ top: box.top + window.scrollY - window.innerHeight + box.height * part, behavior: 'instant' })
   }, share)
 
+/**
+ * For a page whose scripts are being held back: the whole document is in and laid out with its fonts. Until then
+ * what was scrolled into view can still be pushed out of it by the rest arriving.
+ */
+async function parsed(page) {
+  // Not "the footer is there": on a slow host it is in the document before the page has its full height.
+  await page.waitForFunction(() => document.readyState !== 'loading')
+  await page.evaluate(() => document.fonts.ready)
+}
+
 /** Loads the home and comes close enough for Work to wake, with its stack still out of view. */
 async function nearWork(open, options) {
   const site = await open(options)
@@ -516,7 +526,7 @@ await main('wow', async (t, { base, open }) => {
         await route.continue()
       })
       await site.page.goto(base, { waitUntil: 'commit' })
-      await site.page.locator('.wk-stage').first().waitFor({ state: 'attached' })
+      await parsed(site.page)
       await site.page.evaluate(() => document.querySelector('.wk-stage').scrollIntoView({ block: 'center', behavior: 'instant' }))
       release()
       s.equal(await eventually(async () => (await stack(site.page)).entrance, 'pulse', SETTLED), 'pulse', 'entrance')
@@ -763,7 +773,7 @@ await main('wow', async (t, { base, open }) => {
         await route.continue()
       })
       await site.page.goto(base, { waitUntil: 'commit' })
-      await site.page.locator('#contact .big').waitFor({ state: 'attached' })
+      await parsed(site.page)
       await showQuestion(site.page, 1)
       release()
       await site.page.waitForLoadState('networkidle')
