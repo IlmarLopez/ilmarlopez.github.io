@@ -85,7 +85,7 @@ Hasta el PR E, Lighthouse SEO queda bajo 95 por la meta descripción que falta (
 
 ### PR E: tarjeta al compartir y SEO
 
-Paso 0 aprobado por Ilmar el 2026-12-24: tarjeta grafito con el nombre (en vez de la captura del hero de T-46) y la foto `me_v2`, que también es la imagen del JSON-LD. `me.jpg` se conserva. La foto no se muestra en la página.
+Paso 0 aprobado por Ilmar el 2026-12-24: tarjeta grafito con el nombre (en vez de la captura del hero de T-46) y la foto `me_v2`, que también es la imagen del JSON-LD. `me.jpg` se conserva. La foto no se muestra en la página. Después de ver la vista en WhatsApp, Ilmar pidió no repetir: la tarjeta lleva solo nombre y foto, la descripción no dice nombre ni puesto y no hay `og:site_name`.
 
 - **AC-128.** El HTML de `/` trae descripción, canonical, Open Graph, Twitter y JSON-LD sin ejecutar JavaScript, una vez cada uno, y siguen tras hidratar.
 - **AC-129.** `og:image` responde 200, mide 1200×630 y pesa menos de 600 KB.

@@ -5,13 +5,14 @@ import { socials } from '~/data/socials'
 /** The canonical origin. `www` answers 301 to it, and the previews are copies of it. */
 export const SITE_URL = 'https://ilmarlopez.com'
 
-const DESCRIPTION = `${profile.name}, ${profile.jobTitle} at Stori. I build serverless APIs in Go and Python on AWS.`
+// A shared link shows this under the title, which already says the name and the role.
+const DESCRIPTION = 'I build serverless APIs in Go and Python on AWS, at Stori.'
 const CARD_ALT = `${profile.name}, ${profile.jobTitle} at Stori`
 
 /** What each route that can be shared says about itself. */
 export const PAGES = {
   '/': { title: `${profile.name}, ${profile.jobTitle}`, description: DESCRIPTION },
-  '/versions': { title: `Versions, ${profile.name}`, description: `Every edition of ilmarlopez.com: Version 2, the current site, and Version 1, archived.` },
+  '/versions': { title: `Versions, ${profile.name}`, description: 'Every edition of this portfolio: Version 2, the current site, and Version 1, archived.' },
 } as const
 
 const absolute = (path: string) => new URL(path, SITE_URL).href
@@ -45,7 +46,6 @@ export function shareHead(path: keyof typeof PAGES): Parameters<typeof useHead>[
     meta: [
       { name: 'description', content: description },
       { property: 'og:type', content: 'website' },
-      { property: 'og:site_name', content: profile.name },
       { property: 'og:title', content: title },
       { property: 'og:description', content: description },
       { property: 'og:url', content: url },

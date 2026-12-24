@@ -5,14 +5,13 @@ import { assertEqual, assertOk, soft } from './lib/check.mjs'
 
 const ORIGIN = 'https://ilmarlopez.com'
 const TITLE = 'Ilmar Lopez, Senior Software Engineer'
-const DESCRIPTION = 'Ilmar Lopez, Senior Software Engineer at Stori. I build serverless APIs in Go and Python on AWS.'
+const DESCRIPTION = 'I build serverless APIs in Go and Python on AWS, at Stori.'
 const ALT = 'Ilmar Lopez, Senior Software Engineer at Stori'
 const CARD = `${ORIGIN}/og.png`
 
 const META = {
   'name=description': DESCRIPTION,
   'property=og:type': 'website',
-  'property=og:site_name': 'Ilmar Lopez',
   'property=og:title': TITLE,
   'property=og:description': DESCRIPTION,
   'property=og:url': `${ORIGIN}/`,
@@ -62,6 +61,22 @@ await main('seo', async (t, { base, open }) => {
     assertEqual(response.status, 200, `status of ${route}`)
     return { type: response.headers.get('content-type') ?? '', bytes: Buffer.from(await response.arrayBuffer()) }
   }
+
+  await t.check('a chat preview says the name once and the role once', async () => {
+    const site = await open({ javaScriptEnabled: false })
+    try {
+      for (const route of ['/', '/versions']) {
+        await site.goto(route)
+        const { meta } = await head(site.page)
+        // What a chat writes under the card: title, description and domain.
+        const written = `${meta['property=og:title'][0]} ${meta['property=og:description'][0]}`
+        assertEqual([written.match(/Ilmar Lopez/g)?.length, written.match(/Senior Software Engineer/g)?.length ?? 0], [1, route === '/' ? 1 : 0], `${route}: times said`)
+        assertEqual(await site.page.locator('meta[property="og:site_name"]').count(), 0, `${route}: site name`)
+      }
+    } finally {
+      await site.close()
+    }
+  })
 
   for (const javaScriptEnabled of [false, true]) {
     await t.check(`the home has one of each tag, ${javaScriptEnabled ? 'and keeps them after hydration' : 'without JavaScript'}`, async () => {
@@ -125,7 +140,7 @@ await main('seo', async (t, { base, open }) => {
       await site.goto('/versions')
       const found = await head(site.page)
       const title = 'Versions, Ilmar Lopez'
-      const description = 'Every edition of ilmarlopez.com: Version 2, the current site, and Version 1, archived.'
+      const description = 'Every edition of this portfolio: Version 2, the current site, and Version 1, archived.'
       const own = { ...META, 'name=description': description, 'property=og:title': title, 'property=og:description': description, 'property=og:url': `${ORIGIN}/versions`, 'name=twitter:title': title, 'name=twitter:description': description }
       const s = soft()
       s.equal(found.title, title, 'title')
