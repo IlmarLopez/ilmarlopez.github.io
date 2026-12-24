@@ -25,7 +25,7 @@ An engineer's portfolio where depth is time: the newest role stands in front, an
 
 ## Type
 - Display: Rethink Sans. Body: Hanken Grotesk (Google Fonts; self-host via `@nuxt/fonts` in v2).
-- Scale: `--text-display: clamp(2.75rem, 6vw, 5.5rem)`, `--text-display-s: clamp(2.25rem, 4vw + 0.5rem, 3.75rem)`, `--text-section: clamp(2rem, 2.5vw + 1rem, 3.5rem)`, `--text-title: clamp(1.25rem, 0.75vw + 0.875rem, 1.625rem)`, `--text-lead: clamp(1.125rem, 0.35vw + 1rem, 1.375rem)`, base 1rem. Display tracking -0.02em; the `h1` uses -0.04em.
+- Scale: `--text-display: clamp(2.75rem, 11.875vw - 2rem, 7.5rem)` (3.25rem at ≤ 30rem), `--text-display-s: clamp(2.25rem, 4vw + 0.5rem, 3.75rem)`, `--text-section: clamp(2rem, 2.5vw + 1rem, 3.5rem)`, `--text-title: clamp(1.25rem, 0.75vw + 0.875rem, 1.625rem)`, `--text-lead: clamp(1.125rem, 0.35vw + 1rem, 1.375rem)`, base 1rem. Display tracking -0.02em; the `h1` uses -0.04em.
 - Labels and captions: body face, one size smaller, no caps and no tracking.
 
 ## Layout, shape, motion
@@ -37,16 +37,24 @@ An engineer's portfolio where depth is time: the newest role stands in front, an
 
 ## Signature: Depth is time (the flight)
 - Static first: the hero, then the roles as a plain list. With JS and no reduced motion, the `flight` class turns it into a scene: a `.journey` runway of 480svh with a sticky viewport, `perspective: 1100px` (900px at ≤ 40rem), origin 76% 34% (60% 36% on a phone).
-- Planes: the hero and the four roles, 820px apart in depth. Scroll sets `--x --y --z --o --po` on each plane. The camera dwells near each plane (easing over 0.22 to 0.78 of its slice) and eases toward the scroll with an exponential smoothing of about 90ms. Planes still ahead stay opaque so the nearer ones hide them and only their ink fades; passed planes fade as a whole.
+- Planes: the hero and the four roles, 820px apart in depth. Scroll sets `--x --y --z --o --po` on each plane. The camera dwells near each plane (easing over 0.22 to 0.78 of its slice) and eases toward the scroll with an exponential smoothing of about 90ms. Planes still ahead stay opaque so the nearer ones hide them and only their ink fades, except the first role, which keeps its full ink from the first frame; passed planes fade as a whole.
 - On load the roles arrive from depth (700ms, nearest first, 80ms apart) and the depth ruler comes in last.
 - Depth ruler at the bottom: a hairline with a coral fill, and the labels Now · Stori · Home & Media · California Web · UTT. The label of the role in front takes the ink; passed labels soften.
 - On a phone the cards behind the hero sit in the band between the nav and the hero text. The offset is solved from the perspective, so any screen height works.
 - Only the plane in front receives pointer and keyboard focus. Links of the planes behind stay in the page for screen readers.
+- The year: behind the cards, low on the left, the last year of the role in front in giant outline digits: aligned with the depth ruler; in two rows beside the card on a wide screen (from 75rem), in one row under it on a tall one (at most `--text-year`; from 48rem wide and 56rem high). The card leaving for the next role passes in front of it. Now's year for the role that is still running; none for the hero or UTT. One at a time, only opacity and a 16px rise, following the camera. Decoration (`aria-hidden`, generated content); not shown without room for it (it would come out under 120px), with forced colors, without JS or with reduced motion.
+
+## Signature, second layer: Profundidad (the space of the flight)
+- Behind the planes, a corridor of hairlines runs to the flight's vanishing point: rails, and a frame every 410px that comes forward as the camera moves. Ink at 20%, drawn on a 2D canvas. No WebGL and no library.
+- The pointer: lines within about 110px bend up to 18px aside and turn coral, a coral light at 12% follows with a 130ms delay, and the first card leans 3 degrees at most. The lean is gone by the time the card is in front. The system cursor does not change.
+- Lines never cross text: none within 16px of the name, the sentence, the buttons or the ruler, and they fade over the next 96px.
+- Nothing loops. It draws when the pointer, the scroll, the size or the theme change, and stops.
+- Fallback: a still gradient, coral high on the right and `--scene-soft-top` low on the left. It is always there, without JS too. It is all you see on touch (where it fades in once, 1.2s), with reduced motion, below 48rem, with data saver, or with fewer than 4 cores or 4GB. With a fine pointer and a weak device the card still leans.
 
 ## Role cards (drawing sheets)
 - A type-set monogram (St, HM, CW, UTT; the newest is filled), the name, the role, and a state: "Active" with the one coral dot on the page that means live, "Ended", or "Education". The name of the live role links to `https://www.storicard.com/` in a new tab; no other card links out.
-- Summary, then a readout: **Period** and **Duration**. Duration is a real figure computed from the dates, counting the first and the last month, and it counts up once when the plane arrives (700ms). Screen readers get the final value only.
-- Timeline: a small chart with a row per role on one shared scale (January 2017 to today), newest first. The role the card is about is in ink with its name in bold; the others are grey. A coral hairline marks today. One hairline per January; years labelled every second year (every third on a phone). Behind roles draw first, the card's own bar last.
+- Summary, then a readout: **Period** and **Duration**. Duration is a real figure computed from the dates, counting the first and the last month, and it counts up once when the plane arrives (700ms). The first card is the exception: it is complete in the first frame and does not count. Screen readers get the final value only.
+- Timeline: a small chart with a row per role on one shared scale (January 2017 to today), newest first. The role the card is about is in ink with its name in bold; the others are grey. A coral hairline marks today. One hairline per January; years labelled every second year (every third on a phone). Behind roles draw first, the card's own bar last; on the first card everything is drawn from the start.
 - UTT has no dates, so it has no readout and no chart.
 
 ## Selected work: stack inspector
@@ -68,5 +76,5 @@ Hero and Experience (the flight) · About · Selected work (4 public repos in th
 
 ## Guardrails
 - Run `node .agents/skills/hallmark/scripts/sloplint.mjs <files> --genre modern-minimal`; ship clean (0 FAIL, 0 REFLEX, 0 WARN; the one ANSWERED finding F4 keeps its stamp).
-- One scroll pattern per page (the flight). The page uses more motion primitives than Hallmark's recommended three; Ilmar accepted this when approving the `f/` prototype (git `faf6eca`).
+- One scroll pattern per page (the flight) and one pointer effect (Profundidad, in the hero only). The page uses more motion primitives than Hallmark's recommended three; Ilmar accepted this when approving the `f/` prototype (git `faf6eca`).
 - Tokens for all colours and fonts. Lighthouse ≥ 95 and JS budget per spec.

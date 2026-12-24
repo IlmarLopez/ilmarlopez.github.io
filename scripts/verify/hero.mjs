@@ -54,6 +54,45 @@ await main('hero', async (t, { open }) => {
     }
   })
 
+  await t.check('the name is the largest thing in the first frame, ends in coral and stays clear of the first card', async () => {
+    const s = soft()
+    // [width, height, font size]. 700 to 1024 px is where the card is closest to the name.
+    for (const [width, height, size] of [[1280, 800, '120px'], [390, 844, '52px'], [700, 900, null], [768, 1024, null], [1024, 768, null], [1920, 1080, '120px']]) {
+      const site = await open({ viewport: { width, height } })
+      try {
+        await site.goto('/')
+        const found = await site.page.evaluate(() => {
+          const h1 = document.querySelector('main h1')
+          const dot = h1.querySelector('.text-accent')
+          const card = document.querySelector('.card').getBoundingClientRect()
+          // The letters, not the boxes around them: each line's box is as wide as the heading.
+          const letters = document.createTreeWalker(h1, NodeFilter.SHOW_TEXT)
+          const lines = []
+          while (letters.nextNode()) {
+            const range = document.createRange()
+            range.selectNodeContents(letters.currentNode)
+            lines.push(...range.getClientRects())
+          }
+          const probe = document.body.appendChild(document.createElement('i'))
+          probe.style.color = 'var(--color-accent)'
+          const accent = getComputedStyle(probe).color
+          probe.remove()
+          return {
+            size: getComputedStyle(h1).fontSize,
+            dot: dot?.textContent,
+            coral: dot !== null && getComputedStyle(dot).color === accent,
+            touching: lines.some((line) => line.left < card.right && line.right > card.left && line.top < card.bottom && line.bottom > card.top),
+          }
+        })
+        if (size) s.equal(found.size, size, `${width}×${height}: size of the name`)
+        s.equal([found.dot, found.coral, found.touching], ['.', true, false], `${width}×${height}: [final dot, it is coral, the name touches the card]`)
+      } finally {
+        await site.close()
+      }
+    }
+    s.done()
+  })
+
   await t.check('Say hi is a mailto link and the primary action; View CV is the outlined one', async () => {
     const site = await open({ viewport: VIEWPORTS.desktop })
     try {

@@ -21,7 +21,7 @@ Estado: Paso 0 de la Fase 1 aprobado por Ilmar el 2026-12-22. Cada fase siguient
 
 - v1 intacto: `release/v1`, tag `v1.0.0`, `me_v1.jpg`, `gh-pages`, `v1.ilmarlopez.com` y su proyecto de Cloudflare Pages.
 - No se borran fotos ni ramas. No se escriben secretos en el repo.
-- Fase 2 (2026-12-22): `ilmarlopez.com`, `www` y `v1` responden con HTTPS desde Cloudflare Pages. Ilmar borró los sitios de Netlify; `netlify.toml` y su MCP salen del repo. Falta la prueba de correo.
+- Fase 2 (2026-12-22): `ilmarlopez.com`, `www` y `v1` responden con HTTPS desde Cloudflare Pages. Ilmar borró los sitios de Netlify; `netlify.toml` y su MCP salen del repo. Ilmar confirmó que el correo funciona.
 - Todo entra por `feat/*` desde `v2` con PR a `v2`; el paso a `main` lo aprueba Ilmar.
 
 ## Criterios de aceptación de la Fase 1
@@ -34,6 +34,35 @@ Estado: Paso 0 de la Fase 1 aprobado por Ilmar el 2026-12-22. Cada fase siguient
 - **AC-106.** `choreograph` y `animation-performance` están instaladas y fijadas al commit `82d613b` de `emilkowalski/skills`.
 - **AC-107.** v1 no cambia.
 - **AC-108.** `netlify.toml` y el servidor `netlify` de `.cursor/mcp.json` siguen presentes. *Cumplido en la Fase 1; ya no aplica tras la Fase 2.*
+
+## Criterios de aceptación de la Fase 3
+
+Paso 0 aprobado por Ilmar el 2026-12-22.
+
+### PR A: primer cuadro
+
+- **AC-109.** A 1280×800 el nombre mide 120 px (52 px a 390 px de ancho), termina en un punto coral y sus letras no tocan la primera tarjeta en ningún ancho de `verify:hero`. El texto del `h1` no cambia.
+- **AC-110.** *Dado* el vuelo en reposo, *cuando* se ve el primer cuadro, *entonces* la primera tarjeta está a tinta plena, con Period, Duration en su valor final y la gráfica dibujada. Las tarjetas de atrás conservan su atenuación y cuentan al llegar.
+
+### PR I: «Profundidad» en canvas 2D
+
+- **AC-111.** Con pocos núcleos, poca memoria, ahorro de datos, menos de 48 rem, puntero táctil, reduced-motion o sin JS, el código de las líneas no se pide y el hero se ve completo sobre su degradado.
+- **AC-112.** Con capacidad hay un solo lienzo, decorativo, que no captura el puntero y no pasa de 1.5 píxeles por px. No hay errores de consola.
+- **AC-113.** Ninguna línea pinta sobre el nombre, la frase, los botones ni la regla, en reposo o con el puntero encima, en claro y oscuro.
+- **AC-114.** La primera tarjeta se inclina 3° como máximo y queda plana al llegar al frente.
+- **AC-115.** En reposo no se pide ningún cuadro de animación. Si el código no llega, el hero queda completo y no hay excepciones.
+
+## Criterios de aceptación de la Fase 4
+
+### PR B: el año en el vuelo
+
+Paso 0 aprobado por Ilmar el 2026-12-22. Fase 3 aprobada ese mismo día.
+
+- **AC-116.** *Dado* el vuelo en reposo, *cuando* se ve el primer cuadro, *entonces* no se ve ningún año.
+- **AC-117.** Con cada rol al frente se ve, detrás de las tarjetas, el último año de ese rol: el actual del visitante en el rol en curso, después 2021 y 2017. Con UTT, que no tiene fechas, no se ve ninguno. Nunca se ven dos a la vez y solo cambian `opacity` y `transform`, siguiendo la cámara.
+- **AC-118.** El año es decorativo: no es texto de la página, no lo leen los lectores de pantalla, no recibe clics y no pisa la regla de profundidad. La tarjeta al frente no lo tapa: en pantalla apaisada va en dos renglones a su izquierda; en vertical, en uno debajo. Va alineado con la regla de profundidad. Durante el paso entre dos roles, la tarjeta que sale pasa por delante. No aparece sin JS, con reduced-motion, con colores forzados, en vertical por debajo de 48 rem de ancho o 56 rem de alto, ni en apaisado por debajo de 75 rem de ancho; tampoco cuando quedaría de menos de 120 px.
+
+Hasta el PR E, Lighthouse SEO queda bajo 95 por la meta descripción que falta (y, en la vista previa, por su `noindex`). Ilmar acepta solo esos dos fallos en los PR B a D, sin cambiar presupuestos.
 
 ## Pruebas
 

@@ -18,8 +18,8 @@ interface Strip {
 }
 
 export interface Chart {
-  /** Shows every figure as zero, ready to be counted up when the camera reaches its card. */
-  zeroFigures(): void
+  /** Shows every figure as zero, ready to be counted up when the camera reaches its card. `lead` keeps its value. */
+  zeroFigures(lead: Element): void
   /** Counts the figure of a card up from zero. It happens once per card. */
   countUp(card: Element): void
   destroy(): void
@@ -124,8 +124,11 @@ export function buildChart(root: HTMLElement, now: Date = new Date()): Chart {
   }
 
   return {
-    zeroFigures() {
-      figures.forEach((fig) => showFigure(fig, 0, 0))
+    zeroFigures(lead) {
+      figures.forEach((fig, card) => {
+        if (card === lead) fig.done = true
+        else showFigure(fig, 0, 0)
+      })
     },
     countUp(card) {
       const fig = figures.get(card)

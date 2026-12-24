@@ -137,12 +137,13 @@ const rows = experience.filter((role) => role.state !== 'education').length
   font-weight: 600;
 }
 
-/* In flight the bars are drawn when the role arrives, and the line for today lands last. */
-.flight .tenure :deep(.bar) {
+/* In flight the bars are drawn when the role arrives, and the line for today lands last. The first card
+   (`data-lead`) is drawn from the start. */
+.flight .plane:not([data-lead]) .tenure :deep(.bar) {
   transform: scaleX(0);
 }
 
-.flight .tenure :deep(.grid)::after {
+.flight .plane:not([data-lead]) .tenure :deep(.grid)::after {
   opacity: 0;
 }
 
