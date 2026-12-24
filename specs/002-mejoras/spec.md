@@ -62,6 +62,16 @@ Paso 0 aprobado por Ilmar el 2026-12-22. Fase 3 aprobada ese mismo día.
 - **AC-117.** Con cada rol al frente se ve, detrás de las tarjetas, el último año de ese rol: el actual del visitante en el rol en curso, después 2021 y 2017. Con UTT, que no tiene fechas, no se ve ninguno. Nunca se ven dos a la vez y solo cambian `opacity` y `transform`, siguiendo la cámara.
 - **AC-118.** El año es decorativo: no es texto de la página, no lo leen los lectores de pantalla, no recibe clics y no pisa la regla de profundidad. La tarjeta al frente no lo tapa: en pantalla apaisada va en dos renglones a su izquierda; en vertical, en uno debajo. Va alineado con la regla de profundidad. Durante el paso entre dos roles, la tarjeta que sale pasa por delante. No aparece sin JS, con reduced-motion, con colores forzados, en vertical por debajo de 48 rem de ancho o 56 rem de alto, ni en apaisado por debajo de 75 rem de ancho; tampoco cuando quedaría de menos de 120 px.
 
+### PR C: el pulso por capas en Work
+
+Paso 0 aprobado por Ilmar el 2026-12-23 (apertura M-10 y M-11 más el pulso M-21).
+
+- **AC-119.** La pila se abre y pasa el pulso una vez al verse por primera vez, y otra por cada proyecto elegido. Elegir otro a la mitad la reinicia en la pila nueva, sin saltos ni dos a la vez.
+- **AC-120.** El pulso sube de la base a la cima, en coral, en claro y oscuro, y solo cambian `opacity` y `transform`.
+- **AC-121.** Sin JS, con reduced-motion, en impresión o si el script no llega, la pila se ve abierta y quieta. Con colores forzados no hay pulso.
+- **AC-122.** La pila nunca se cierra a la vista, tampoco al abrir la página en `/#work`.
+- **AC-123.** Las etiquetas siguen sin recortarse (AC-28), no hay dependencias nuevas y se cumplen los presupuestos de rendimiento.
+
 Hasta el PR E, Lighthouse SEO queda bajo 95 por la meta descripción que falta (y, en la vista previa, por su `noindex`). Ilmar acepta solo esos dos fallos en los PR B a D, sin cambiar presupuestos.
 
 ## Pruebas

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { StackEntrance } from './WorkStack.vue'
 import { projects } from '~/data/projects'
 
 // The only stateful piece of the home. Without scripts (or when the bundle never starts and the boot script takes
@@ -24,7 +25,39 @@ function isMoveKey(key: string): key is MoveKey {
   return Object.hasOwn(MOVES, key)
 }
 
+// The entrance of the stack on screen (WorkStack). It plays the first time 40% of the stack is in view and again
+// for every project picked. Until this component is mounted, the stacks are simply open.
+const view = useTemplateRef<HTMLElement>('view')
+const entrance = ref<StackEntrance>()
+let watcher: IntersectionObserver | undefined
+
+onMounted(() => {
+  // All the panels share one grid cell, so the first stack stands for any of them.
+  const stage = view.value?.querySelector('.wk-stage')
+  if (!stage) return
+  watcher = new IntersectionObserver(
+    ([entry]) => {
+      if (!entry) return
+      // It only closes while nobody can see it: one that is already on screen stays open and just pulses.
+      if (!entry.isIntersecting) entrance.value = 'closed'
+      else if (entry.intersectionRatio >= 0.39) {
+        entrance.value = entrance.value === 'closed' ? 'play' : 'pulse'
+        watcher?.disconnect()
+      }
+    },
+    { threshold: [0, 0.4] },
+  )
+  watcher.observe(stage)
+})
+
+onUnmounted(() => watcher?.disconnect())
+
 function select(index: number, focus = false) {
+  // A stack that is still closed, out of view, keeps waiting for the visitor to reach it.
+  if (index !== active.value && entrance.value !== 'closed') {
+    entrance.value = 'play'
+    watcher?.disconnect()
+  }
   active.value = index
   if (focus) tabs.value?.[index]?.focus()
 }
@@ -61,7 +94,7 @@ const number = (index: number) => String(index + 1).padStart(2, '0')
       </li>
     </ul>
 
-    <div class="wk-view">
+    <div ref="view" class="wk-view">
       <div
         v-for="(project, index) in projects"
         :id="`wk-p${index}`"
@@ -71,7 +104,7 @@ const number = (index: number) => String(index + 1).padStart(2, '0')
         :aria-labelledby="`wk-t${index}`"
         :data-active="index === active ? '' : undefined"
       >
-        <WorkStack :layers="project.layers" />
+        <WorkStack :layers="project.layers" :entrance="index === active ? entrance : undefined" />
         <div class="wk-detail">
           <h3>{{ project.name }}</h3>
           <p>{{ project.summary }}</p>

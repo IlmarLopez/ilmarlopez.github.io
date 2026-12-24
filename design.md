@@ -58,7 +58,9 @@ An engineer's portfolio where depth is time: the newest role stands in front, an
 - UTT has no dates, so it has no readout and no chart.
 
 ## Selected work: stack inspector
-- Pick a project and its layers pull apart in 3D (700ms, 60ms stagger, labels fade in after 300ms). Labels are billboards beside each layer, with a dashed guide.
+- The layers pull apart in 3D the first time 40% of the stack is in view, and again for each project picked (700ms, 60ms stagger, labels fade in after 300ms). Labels are billboards beside each layer, with a dashed guide.
+- As the stack settles, a coral pulse climbs it once, from the bottom layer up (420ms per plate, 120ms apart). Nothing loops, nothing follows the pointer and nothing moves at rest.
+- A stack is never closed in front of the visitor: one already on screen when the script arrives stays open and only pulses. With reduced motion, without scripts and in print it is open and still; forced colors have no pulse.
 - The drawing (diamond, guide, widest label) always fits its stage: the stack is sized from the stage width with container units, shrinks if it must, and is centred as one piece on one column.
 
 ## Say hi
@@ -76,5 +78,5 @@ Hero and Experience (the flight) · About · Selected work (4 public repos in th
 
 ## Guardrails
 - Run `node .agents/skills/hallmark/scripts/sloplint.mjs <files> --genre modern-minimal`; ship clean (0 FAIL, 0 REFLEX, 0 WARN; the one ANSWERED finding F4 keeps its stamp).
-- One scroll pattern per page (the flight) and one pointer effect (Profundidad, in the hero only). The page uses more motion primitives than Hallmark's recommended three; Ilmar accepted this when approving the `f/` prototype (git `faf6eca`).
+- One scroll-driven pattern per page (the flight) and one pointer effect (Profundidad, in the hero only). The Work stack and its pulse are timed, not tied to the scroll: they only start when the stack comes into view. The page uses more motion primitives than Hallmark's recommended three; Ilmar accepted this when approving the `f/` prototype (git `faf6eca`).
 - Tokens for all colours and fonts. Lighthouse ≥ 95 and JS budget per spec.

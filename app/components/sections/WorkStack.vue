@@ -1,12 +1,16 @@
 <script setup lang="ts">
 // A decorative stack of plates seen from above, one per layer, bottom layer first. Each plate has a label
 // anchored to its right corner. The meaning is in the project text next to it, so the whole drawing is hidden
-// from assistive technology. It is drawn open: the collapsed state and the way it opens are T-55.
-defineProps<{ layers: readonly string[] }>()
+// from assistive technology. It is drawn open: WorkInspector decides when it waits closed and when it plays.
+
+/** `closed` waits out of view; `play` opens and then pulses; `pulse` is for a stack already on screen. */
+export type StackEntrance = 'closed' | 'play' | 'pulse'
+
+defineProps<{ layers: readonly string[]; entrance?: StackEntrance }>()
 </script>
 
 <template>
-  <div class="wk-stage" aria-hidden="true">
+  <div class="wk-stage" :data-entrance="entrance" aria-hidden="true">
     <div class="wk-stack">
       <div
         v-for="(layer, index) in layers"
@@ -59,6 +63,70 @@ defineProps<{ layers: readonly string[] }>()
 
 .plate--top i {
   background: var(--scene-soft-top);
+}
+
+/* The entrance (M-10, M-11 and M-21). Without `data-entrance` the stack is open and still, which is also what
+   reduced motion, print and a page without scripts show. The layers pull apart bottom first, the labels fade in,
+   and as the stack settles a coral pulse climbs it once, layer by layer. Only transform and opacity change. */
+.plate i::after {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--rule-hair));
+  border: 2px solid var(--color-accent);
+  border-radius: inherit;
+  background: color-mix(in oklab, var(--color-accent) 22%, transparent);
+  opacity: 0;
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .wk-stage[data-entrance='closed'] .plate {
+    transform: translateZ(calc(var(--i) * 6px));
+  }
+
+  .wk-stage[data-entrance='closed'] .tag {
+    opacity: 0;
+  }
+
+  .wk-stage[data-entrance='play'] .plate {
+    animation: open var(--dur-stack) var(--ease-out) calc(var(--i) * 60ms) backwards;
+  }
+
+  .wk-stage[data-entrance='play'] .tag {
+    animation: label var(--dur-long) var(--ease-out) 300ms backwards;
+  }
+
+  .wk-stage[data-entrance='play'] .plate i::after {
+    animation: pulse var(--dur-long) var(--ease-out) calc(600ms + var(--i) * 120ms);
+  }
+
+  .wk-stage[data-entrance='pulse'] .plate i::after {
+    animation: pulse var(--dur-long) var(--ease-out) calc(var(--i) * 120ms);
+  }
+}
+
+/* Forced colors would turn the pulse into a solid block of the text color. */
+@media (forced-colors: active) {
+  .plate i::after {
+    display: none;
+  }
+}
+
+@keyframes open {
+  from {
+    transform: translateZ(calc(var(--i) * 6px));
+  }
+}
+
+@keyframes label {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes pulse {
+  35% {
+    opacity: 1;
+  }
 }
 
 /* The label hangs from the plate's right corner (spec B7), upright to the viewer, with a dashed guide back to it. */
