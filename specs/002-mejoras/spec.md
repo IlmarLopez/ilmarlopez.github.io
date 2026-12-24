@@ -85,13 +85,23 @@ Hasta el PR E, Lighthouse SEO queda bajo 95 por la meta descripción que falta (
 
 ### PR E: tarjeta al compartir y SEO
 
-Paso 0 aprobado por Ilmar el 2026-12-24: tarjeta grafito con el nombre (en vez de la captura del hero de T-46) y la foto `me_v2`, que también es la imagen del JSON-LD. `me.jpg` se conserva. La foto no se muestra en la página.
+Paso 0 aprobado por Ilmar el 2026-12-24: tarjeta grafito con el nombre (en vez de la captura del hero de T-46) y la foto `me_v2`, que también es la imagen del JSON-LD. `me.jpg` se conserva. La foto no se muestra en la página. Después de ver la vista en WhatsApp, Ilmar pidió no repetir: la tarjeta lleva solo nombre y foto, la descripción no dice nombre ni puesto y no hay `og:site_name`.
 
 - **AC-128.** El HTML de `/` trae descripción, canonical, Open Graph, Twitter y JSON-LD sin ejecutar JavaScript, una vez cada uno, y siguen tras hidratar.
 - **AC-129.** `og:image` responde 200, mide 1200×630 y pesa menos de 600 KB.
 - **AC-130.** El JSON-LD es válido y coincide con lo que dice la página. La tarjeta y la foto no llevan metadatos.
 - **AC-131.** `sitemap.xml` y `robots.txt` responden 200; `robots.txt` apunta al sitemap. La 404 no lleva el canonical ni los datos de la home.
 - **AC-132.** Lighthouse SEO de 95 o más en local, sin cambios visibles en la página, dependencias nuevas ni JavaScript añadido.
+
+### PR F: `/versions` y 404
+
+Paso 0 aprobado por Ilmar el 2026-12-24, con libertad en el diseño. v1 no se toca: solo se enlaza y se le toma una captura. v2 se muestra con «December 2026»; v1 sin fecha.
+
+- **AC-133.** `/versions` se genera con su contenido, con v2 primero, cada captura en WebP y con texto alternativo.
+- **AC-134.** Una dirección inexistente responde 404 con la página propia y `noindex`.
+- **AC-135.** Desde ambas páginas la nav lleva a las secciones del inicio; al volver, el vuelo, la pila de Work y el cierre funcionan.
+- **AC-136.** `/versions` tiene título, descripción y canonical propios, sin JSON-LD, y está en el sitemap. El pie enlaza «All versions».
+- **AC-137.** Contraste AA en claro y oscuro, nada cortado desde 320 px, Lighthouse de 95 o más y todo quieto con reduced-motion.
 
 ## Pruebas
 

@@ -119,9 +119,10 @@ Alcance de componente bajo el `design.md` bloqueado. Cada tarea es una propuesta
   Verifica: `sloplint` con 0 FAIL, 0 REFLEX y 0 WARN; capturas a 375 y 1440 px en claro y oscuro; **aprobación de Ilmar**.
   Depende de: T-14.
 
-- [ ] **T-19 · `/versions` y 404** · 60 min · [A+I] · RF-15, RF-16
+- [x] **T-19 · `/versions` y 404** · 60 min · [A+I] · RF-15, RF-16
   Referencia en `design/hallmark/e/versions/` y `e/404/`.
   Verifica: igual que T-18.
+  Avance (2026-12-24, PR F de la spec 002): diseñado con bocetos aprobados en el PR F de la spec 002 (no en `design/hallmark/e/`).
   Depende de: T-18.
 
 - [ ] **T-20 · Paleta ⌘K, skip link y menú de CV** · 60 min · [A+I] · RF-13, RF-11, RF-02
@@ -297,27 +298,31 @@ Alcance de componente bajo el `design.md` bloqueado. Cada tarea es una propuesta
 
 ## M5 · Páginas, SEO y operaciones (PR `feat/pages-seo` → `v2`)
 
-- [ ] **T-43 · `/versions`** · 60 min · [A] · RF-15, AC-11, AC-01
+- [x] **T-43 · `/versions`** · 60 min · [A] · RF-15, AC-11, AC-01
   Página y `VersionEntry` según el diseño de T-19, con v2 (current) y v1 (archived) desde `versions.ts`.
   Verifica: orden inverso, un solo `h1`, el enlace de v1 apunta a `https://v1.ilmarlopez.com`, `dist/versions/index.html` tiene contenido. Añade `/versions` a `scripts/verify/lib/routes.mjs` para que `verify:a11y` la audite.
   Al terminar: devolver «All versions» (`/versions`) al `SiteFooter.vue`; el comentario del archivo lo dice. Hoy no está porque Nuxt falla al generar si enlaza a una página que no existe (T-32).
+  Avance (2026-12-24, PR F de la spec 002): hecho.
   Depende de: T-19, T-42.
 
-- [ ] **T-44 · Página 404** · 45 min · [A] · RF-16, AC-10, AC-01
+- [x] **T-44 · Página 404** · 45 min · [A] · RF-16, AC-10, AC-01
   `error.vue` según T-19, `prerenderErrorPages` y `noindex`.
   Verifica: `dist/404.html` contiene el texto de la página; en la preview `curl -I` a una URL inexistente devuelve 404. Añade `/404.html` a `scripts/verify/lib/routes.mjs` para que `verify:a11y` la audite en claro y oscuro.
+  Avance (2026-12-24, PR F de la spec 002): hecho.
   Depende de: T-19.
 
-- [ ] **T-45 · Metadatos por ruta y JSON-LD** · 60 min · [A] · RF-18, RNF-06, AC-16
+- [x] **T-45 · Metadatos por ruta y JSON-LD** · 60 min · [A] · RF-18, RNF-06, AC-16
   `useSeoMeta`/`useHead` con `title`, `description`, canonical, Open Graph y Twitter; `utils/seo.ts` para el JSON-LD `Person` (`worksFor` con solo `name`).
   Verifica: el HTML de cada ruta trae las etiquetas; el JSON-LD se parsea y contiene `jobTitle` y `worksFor.name`.
   Avance (2026-12-24, PR E de la spec 002): hecho para `/` (`utils/seo.ts`, `verify:seo`). Faltan `/versions` y 404, con el PR F.
+  Completada en el PR F: `/versions` con sus metadatos y en el sitemap.
   Depende de: T-43, T-44.
 
-- [ ] **T-46 · Imagen OG, sitemap y robots** · 45 min · [A] · RF-18, RNF-06, AC-16
+- [x] **T-46 · Imagen OG, sitemap y robots** · 45 min · [A] · RF-18, RNF-06, AC-16
   `public/og.png` (1200×630, captura del hero con Playwright en claro), `public/sitemap.xml` con 2 URLs y `robots.txt` con la línea `Sitemap`.
   Verifica: la imagen mide 1200×630; `og:image`, `sitemap.xml` y `robots.txt` responden 200 en la preview.
   Avance (2026-12-24, PR E de la spec 002): `og.png` (tarjeta con foto, `scripts/og/card.mjs`), `sitemap.xml` con `/` y `robots.txt`. Falta añadir `/versions` al sitemap.
+  Completada en el PR F: `/versions` con sus metadatos y en el sitemap.
   Depende de: T-45.
 
 - [ ] **T-47 · Cabeceras y redirección del CV** · 30 min · [A] · RNF-10, RF-11, AC-25, AC-08
@@ -325,9 +330,10 @@ Alcance de componente bajo el `design.md` bloqueado. Cada tarea es una propuesta
   Verifica: `curl -I` en la preview muestra las cabeceras; `/files/cv-en.pdf` devuelve 301 con `location` al archivo nuevo, que devuelve 200 `application/pdf`; la clave de Web3Forms no aparece en el repo.
   Depende de: T-42.
 
-- [ ] **T-48 · Captura de v1 para `/versions`** · 30 min · [A] · RV-05, AC-11
+- [x] **T-48 · Captura de v1 para `/versions`** · 30 min · [A] · RV-05, AC-11
   Captura con Playwright de v1 (1440×900, claro) en `public/img/versions/v1.png`, servida con `<NuxtImg>`; las dimensiones se registran en `versions.ts`. La captura de v2 va en T-75.
   Verifica: dimensiones y `alt` presentes; la imagen sale en AVIF o WebP.
+  Avance (2026-12-24, PR F de la spec 002): hecho, en WebP, junto con la captura de v2 (`scripts/versions/capture.mjs`).
   Depende de: T-43.
 
 - [ ] **T-49 · PR `feat/pages-seo` → `v2`** · 30 min · [A] · AC-01

@@ -5,8 +5,15 @@ import { socials } from '~/data/socials'
 /** The canonical origin. `www` answers 301 to it, and the previews are copies of it. */
 export const SITE_URL = 'https://ilmarlopez.com'
 
-const DESCRIPTION = `${profile.name}, ${profile.jobTitle} at Stori. I build serverless APIs in Go and Python on AWS.`
+// A shared link shows this under the title, which already says the name and the role.
+const DESCRIPTION = 'I build serverless APIs in Go and Python on AWS, at Stori.'
 const CARD_ALT = `${profile.name}, ${profile.jobTitle} at Stori`
+
+/** What each route that can be shared says about itself. */
+export const PAGES = {
+  '/': { title: `${profile.name}, ${profile.jobTitle}`, description: DESCRIPTION },
+  '/versions': { title: `Versions, ${profile.name}`, description: 'Every edition of this portfolio: Version 2, the current site, and Version 1, archived.' },
+} as const
 
 const absolute = (path: string) => new URL(path, SITE_URL).href
 
@@ -29,19 +36,18 @@ function person() {
   }
 }
 
-/** The head a shared or indexed page needs (RF-18): description, canonical, Open Graph, Twitter and the person. */
-export function shareHead(path: string): Parameters<typeof useHead>[0] {
+/** The head a shared or indexed page needs (RF-18): description, canonical, Open Graph and Twitter; the home adds the person. */
+export function shareHead(path: keyof typeof PAGES): Parameters<typeof useHead>[0] {
   const url = absolute(path)
-  const title = `${profile.name}, ${profile.jobTitle}`
+  const { title, description } = PAGES[path]
   const image = absolute('/og.png')
   return {
     link: [{ rel: 'canonical', href: url }],
     meta: [
-      { name: 'description', content: DESCRIPTION },
+      { name: 'description', content: description },
       { property: 'og:type', content: 'website' },
-      { property: 'og:site_name', content: profile.name },
       { property: 'og:title', content: title },
-      { property: 'og:description', content: DESCRIPTION },
+      { property: 'og:description', content: description },
       { property: 'og:url', content: url },
       { property: 'og:image', content: image },
       { property: 'og:image:type', content: 'image/png' },
@@ -50,10 +56,10 @@ export function shareHead(path: string): Parameters<typeof useHead>[0] {
       { property: 'og:image:alt', content: CARD_ALT },
       { name: 'twitter:card', content: 'summary_large_image' },
       { name: 'twitter:title', content: title },
-      { name: 'twitter:description', content: DESCRIPTION },
+      { name: 'twitter:description', content: description },
       { name: 'twitter:image', content: image },
       { name: 'twitter:image:alt', content: CARD_ALT },
     ],
-    script: [{ type: 'application/ld+json', innerHTML: JSON.stringify(person()) }],
+    script: path === '/' ? [{ type: 'application/ld+json', innerHTML: JSON.stringify(person()) }] : [],
   }
 }

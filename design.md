@@ -67,6 +67,12 @@ An engineer's portfolio where depth is time: the newest role stands in front, an
 - Contact and the footer are one graphite field, edge to edge, in both themes; a hairline sets the footer apart. "Contact." is a small muted label. The question takes the width of the page, one line per half (`clamp(3.25rem, min(10vw, 16vh), 10rem)`), with its question mark in coral. The email grows with it, the button is coral and so are the focus rings.
 - The question rises into place the first time it is seen, once the page has stopped: each line comes up from under its own edge (700ms, 120ms apart). Timed, not tied to the scroll. One already on screen when the script arrives is never hidden. With reduced motion, without scripts and in print it is there and still.
 
+## Versions and 404 (spec 002, PR F)
+- `/versions`: "Versions." and one line, then each edition newest first: its capture as a plate with two sheets behind (the current one's back sheet in coral), and beside it the status, the name, the stack and one link, with its number giant and outlined behind, like the year of the flight. The plate comes up from depth as it is scrolled to (scroll timeline, `transform` only); that is the page's one scroll pattern. The links keep their coral line at rest.
+- 404: five planes of "404" standing up and to the right, the deepest outlined in coral and the front one solid. They open once (700ms, 60ms apart) and, with a mouse, lean after the pointer. One sentence, one line under it and "Back home".
+- Between routes the old page fades out (120ms) and the new one fades up 8px (220ms) while the nav holds.
+- With reduced motion all of it is still. With forced colors the numbers and the back planes are gone.
+
 ## Say hi
 - A native `<dialog>`. It arrives from slightly behind (220ms in, 120ms out). Once sent, the form recedes toward the hero's vanishing point and the confirmation comes forward.
 - A coral progress line along the top edge while the request is in flight. Fields have a visible label, a reserved helper line that the error replaces, and a 52px control; the focus ring is ink. No Cancel button: the close control and Esc do it. Errors keep the data and offer the `mailto`.
