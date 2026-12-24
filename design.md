@@ -87,6 +87,12 @@ The visitor picks one with three 12px dots (24px targets) beside the theme switc
 - A coral progress line along the top edge while the request is in flight. Fields have a visible label, a reserved helper line that the error replaces, and a 52px control; the focus ring is ink. No Cancel button: the close control and Esc do it. Errors keep the data and offer the `mailto`.
 - On a phone it is a sheet from the bottom edge that rides above the keyboard (`--kb` and `--vvh` come from `visualViewport`).
 
+## Command palette (spec 002, PR H)
+- ⌘K or Ctrl+K opens and closes it on every page. A native modal `<dialog>`, 35rem wide, 12vh from the top: a search field over a list in three groups (Navigate, Actions, Links). The selected command has the accent bar on its left and the second paper behind it. Nothing in it is animated (M-13), and a theme or color chosen there changes at once.
+- A command that has a link on the page follows that link, so it behaves as the link does.
+- The footer says "Commands ⌘K" ("Ctrl K" away from Apple systems) where there is a mouse and a script; clicking it opens the palette.
+- **Skip link:** "Skip to content", the first Tab stop on every page, an ink pill at the top left that is out of sight until focused.
+
 ## Sections
 Hero and Experience (the flight) · About · Selected work (4 public repos in the stack inspector) · Tools (Languages, Frontend, Cloud, Practice) · Contact (Say hi dialog → Web3Forms, `me@ilmarlopez.com`, CV) · Footer (All versions, Version 1 archived).
 

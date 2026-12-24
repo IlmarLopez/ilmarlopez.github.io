@@ -113,6 +113,17 @@ Paso 0 aprobado por Ilmar el 2026-12-24, con los colores propuestos (la spec sol
 - **AC-141.** Sin JS la página es coral y los puntos no aparecen.
 - **AC-142.** Las líneas del hero toman el color nuevo sin mover el puntero; desde 320 px caben el nombre, los puntos (objetivos de 24 px) y el interruptor; con colores forzados no hay puntos. Sin dependencias nuevas y dentro de los presupuestos de rendimiento.
 
+### PR H: paleta de comandos
+
+Paso 0 aprobado por Ilmar el 2026-12-24, con dos agregados: las paletas de color como comandos y el «Skip to content» que la spec 001 pedía (RF-02) y faltaba.
+
+- **AC-143.** ⌘K y Ctrl+K abren y cierran la paleta en el inicio, `/versions` y 404; Esc y un clic fuera la cierran y el foco vuelve a donde estaba. Sobre «Say hi» el atajo no hace nada: Ctrl+K sigue siendo del campo de texto.
+- **AC-144.** Escribir filtra, las flechas dan la vuelta, Enter y el clic ejecutan, cada comando hace lo suyo y, sin resultados, lo dice.
+- **AC-145.** Combobox y listbox con `aria-activedescendant`; axe no encuentra fallos graves.
+- **AC-146.** El código no se pide hasta el primer uso, el JavaScript inicial sigue en 120 KB o menos y nada se anima.
+- **AC-147.** La pista del pie solo aparece con puntero fino y JavaScript.
+- **AC-148.** El primer Tab muestra «Skip to content» y lleva al contenido, también sin JavaScript.
+
 ## Pruebas
 
 `npm run typecheck && npm run generate && npm run verify`. `verify:redirects` comprueba además el contenido de `dist/_redirects` y `dist/_headers`. El comportamiento de las cabeceras en un host real se comprueba con `curl -I` sobre la vista previa.
