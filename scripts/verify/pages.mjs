@@ -1,6 +1,9 @@
 // AC-133 to AC-137: /versions, the 404 page and the change from one route to another.
+import fs from 'node:fs'
+import path from 'node:path'
 import { eventually, main } from './lib/browser.mjs'
 import { assertEqual, soft } from './lib/check.mjs'
+import { DIST } from './lib/serve.mjs'
 
 const UNKNOWN = ['/nope', '/a/b/c', '/versions/nope']
 const WIDTHS = [320, 360, 768, 1280, 1920]
@@ -38,6 +41,13 @@ const planes = (page) =>
   )
 
 await main('pages', async (t, { base, open }) => {
+  await t.check('/versions answers at that very address, with no redirect', async () => {
+    const response = await fetch(new URL('versions', base), { redirect: 'manual' })
+    assertEqual(response.status, 200, 'status of /versions')
+    // The local server would serve either layout: a static host redirects the folder one to /versions/.
+    if (!process.env.VERIFY_BASE) assertEqual([fs.existsSync(path.join(DIST, 'versions.html')), fs.existsSync(path.join(DIST, 'versions/index.html'))], [true, false], 'versions.html and no versions/index.html')
+  })
+
   await t.check('/versions lists both versions, newest first, without JavaScript', async () => {
     const site = await open({ javaScriptEnabled: false })
     try {

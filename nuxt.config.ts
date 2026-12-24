@@ -48,7 +48,9 @@ export default defineNuxtConfig({
   prerender: { crawlLinks: true, routes: ['/', '/versions'] },
   // A plain static build for any host, in dist/. Redirects and headers live in public/_redirects and
   // public/_headers, so verify:redirects tests the same files the host reads.
-  nitro: { preset: 'static', output: { publicDir: 'dist' } },
+  // `versions.html`, not `versions/index.html`: for the second the host answers /versions with a redirect to
+  // /versions/, and the canonical address, the sitemap and the links say /versions.
+  nitro: { preset: 'static', output: { publicDir: 'dist' }, prerender: { autoSubfolderIndex: false } },
   // `NUXT_PUBLIC_WEB3FORMS_KEY` fills this at build time. The key never lives in the code.
   runtimeConfig: { public: { web3formsKey: '' } },
 
