@@ -28,7 +28,7 @@ function person() {
     jobTitle: profile.jobTitle,
     worksFor: employer && { '@type': 'Organization', name: employer.short },
     url: absolute('/'),
-    image: absolute('/img/hero/me_v2.webp'),
+    image: absolute('/img/hero/me_v3.webp'),
     sameAs: socials.map((social) => social.href),
     email: profile.email,
     knowsLanguage: ['es', 'en'],

@@ -83,45 +83,267 @@ await main('sections', async (t, { open, base }) => {
     }
   })
 
-  await t.check('About is as in design/hallmark/f/: the heading on the left, the two paragraphs on the right, no image', async () => {
-    for (const [label, viewport, columns] of [['desktop', VIEWPORTS.desktop, true], ['phone', VIEWPORTS.phone, false]]) {
-      const site = await open({ viewport })
+  const ABOUT = [
+    'I’m a Senior Software Engineer at Stori, a Mexican fintech, where I’ve worked across product and platform teams, from customer-facing features to architecture and finance integrations. I design and build APIs and serverless services in Go and Python on AWS.',
+    'Before Stori I was a full stack developer and technical lead building educational platforms. I aspire to create impactful contributions.',
+  ]
+
+  await t.check('AC-149: About without JS has the words, the bold ones, and the plain photograph beside them', async () => {
+    for (const [label, width, columns] of [['desktop', 1280, true], ['phone', 390, false], ['narrowest', 320, false]]) {
+      const site = await open({ viewport: { width, height: 800 }, javaScriptEnabled: false })
       try {
         await site.goto('/')
+        await site.page.locator('#about img').scrollIntoViewIfNeeded()
+        await sleep(300)
         const found = await site.page.evaluate(() => {
-          const box = (el) => {
-            const r = el.getBoundingClientRect()
-            return { left: Math.round(r.left), top: Math.round(r.top + scrollY), bottom: Math.round(r.bottom + scrollY) }
-          }
           const about = document.getElementById('about')
-          const heading = document.getElementById('about-h')
-          const paragraphs = [...about.querySelectorAll('p')]
+          const box = (el) => el.getBoundingClientRect()
+          const image = about.querySelector('img')
           return {
-            heading: heading.textContent?.trim(),
-            paragraphs: paragraphs.map((p) => p.textContent?.trim().slice(0, 40)),
-            images: about.querySelectorAll('img, picture, svg, video').length,
-            headingBox: box(heading),
-            firstBox: box(paragraphs[0]),
+            heading: document.getElementById('about-h').textContent.trim(),
+            paragraphs: [...about.querySelectorAll('p')].map((p) => p.textContent.trim()),
+            bold: [...about.querySelectorAll('strong')].map((el) => el.textContent),
+            image: [image.getAttribute('src'), image.getAttribute('width'), image.getAttribute('height'), image.getAttribute('loading'), image.complete && image.naturalWidth, getComputedStyle(image).opacity],
+            alt: image.alt,
+            canvas: getComputedStyle(about.querySelector('canvas')).opacity,
+            button: about.querySelector('[data-portrait-toggle]').getClientRects().length,
+            text: { left: box(about.querySelector('p')).left, right: box(about.querySelector('p')).right, bottom: box(about.querySelector('p:last-of-type')).bottom },
+            head: box(document.getElementById('about-h')).left,
+            portrait: { left: box(image).left, top: box(image).top },
+            overflow: document.documentElement.scrollWidth - innerWidth,
           }
         })
         const s = soft()
         s.equal(found.heading, 'About.', `${label}: heading`)
-        s.equal(found.paragraphs.length, 2, `${label}: paragraph count`)
-        s.ok(found.paragraphs[0]?.startsWith('I’m a Senior Software Engineer'), `${label}: the first paragraph is the statement ("${found.paragraphs[0]}")`)
-        s.ok(found.paragraphs[1]?.startsWith('Before Stori'), `${label}: the second paragraph follows ("${found.paragraphs[1]}")`)
-        s.equal(found.images, 0, `${label}: the section holds no image`)
-        if (columns) {
-          s.ok(found.firstBox.left > found.headingBox.left + 200, `${label}: the text sits in the right column (heading x ${found.headingBox.left}, text x ${found.firstBox.left})`)
-          s.ok(Math.abs(found.firstBox.top - found.headingBox.top) < 12, `${label}: heading and text start on the same line`)
-        } else {
-          s.equal(found.firstBox.left, found.headingBox.left, `${label}: stacked, same left edge`)
-          s.ok(found.firstBox.top >= found.headingBox.bottom, `${label}: the text is under the heading`)
-        }
-        s.equal(site.problems, [], `${label}: console problems`)
+        s.equal(found.paragraphs, ABOUT, `${label}: the two paragraphs`)
+        s.equal(found.bold, ['Senior Software Engineer at Stori', 'APIs and serverless services in Go and Python on AWS'], `${label}: the bold words`)
+        s.equal(found.image, ['/img/hero/me_v3-cut.webp', '800', '1000', 'lazy', 800, '1'], `${label}: the photograph`)
+        s.ok(found.alt.length > 10, `${label}: the photograph has a text alternative`)
+        s.equal([found.canvas, found.button], ['0', 0], `${label}: nothing drawn and no button`)
+        s.equal(found.text.left, found.head, `${label}: the words start under the heading`)
+        if (columns) s.ok(found.portrait.left >= found.text.right, `${label}: the portrait is beside the words`)
+        else s.ok(found.portrait.top >= found.text.bottom, `${label}: the portrait is under the words`)
+        s.equal(found.overflow, 0, `${label}: horizontal overflow`)
+        // With scripts off the browser drops the ones it had started to preload; anything else is a problem.
+        s.equal(site.problems.filter((line) => !/request failed: .*\.js$/.test(line)), [], `${label}: console problems`)
         s.done()
       } finally {
         await site.close()
       }
+    }
+  })
+
+  /** The check reads the canvas back over and over, which the browser remarks on. */
+  const own = (site) => site.problems.filter((line) => !line.includes('willReadFrequently'))
+  /** How much of the canvas is painted, on a sparse sample. */
+  const painted = (page) =>
+    page.evaluate(() => {
+      const c = document.querySelector('.portrait canvas')
+      const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data
+      let n = 0
+      for (let i = 3; i < d.length; i += 4 * 101) if (d[i] > 40) n++
+      return n
+    })
+  /** Red minus blue around a point of the canvas: high on skin, near zero on letters written in ink. */
+  const warmth = (page, x = 0.5, y = 0.45) =>
+    page.evaluate(
+      ([x, y]) => {
+        const c = document.querySelector('.portrait canvas')
+        const d = c.getContext('2d').getImageData(Math.round(c.width * x) - 20, Math.round(c.height * y) - 20, 40, 40).data
+        let sum = 0
+        let n = 0
+        for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 20) [sum, n] = [sum + d[i] - d[i + 2], n + 1]
+        return n ? Math.round(sum / n) : 0
+      },
+      [x, y],
+    )
+  const ready = (page) => page.waitForSelector('.portrait[data-ready]', { timeout: 8000 })
+  /** Puts About a little under the window: near enough to be prepared, not yet seen. */
+  const approach = (page) => page.evaluate(() => scrollTo({ top: scrollY + document.getElementById('about').getBoundingClientRect().top - innerHeight - 100, behavior: 'instant' }))
+  const arrive = (page) => page.evaluate(() => document.getElementById('about').scrollIntoView({ behavior: 'instant' }))
+
+  await t.check('AC-150: the portrait is written once, when it is first seen, and never blanked after', async () => {
+    const site = await open({ viewport: VIEWPORTS.desktop })
+    try {
+      await site.goto('/')
+      const s = soft()
+      s.equal(await site.page.locator('.portrait[data-ready]').count(), 0, 'nothing is drawn at the top of the page')
+      await approach(site.page)
+      await ready(site.page)
+      s.equal(await painted(site.page), 0, 'before it is seen it waits unwritten')
+      await arrive(site.page)
+      await sleep(350)
+      const halfway = await painted(site.page)
+      await site.page.waitForSelector('.portrait[data-written]', { timeout: 5000 })
+      const whole = await painted(site.page)
+      s.ok(halfway > 0 && halfway < whole, `written from the top down: ${halfway} on the way, ${whole} at the end`)
+      await site.page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }))
+      await sleep(300)
+      await arrive(site.page)
+      // Time enough to start over, if it were going to.
+      await sleep(250)
+      s.equal(await painted(site.page), whole, 'coming back finds it whole')
+      s.equal(await site.page.locator('.portrait img').evaluate((el) => getComputedStyle(el).opacity), '0', 'the photograph gave way to the drawing')
+      s.equal(own(site), [], 'console problems')
+      s.done()
+    } finally {
+      await site.close()
+    }
+  })
+
+  await t.check('AC-150: a portrait already on screen is shown whole, and reduced motion writes nothing', async () => {
+    for (const [label, reducedMotion, place] of [['landing on About', 'no-preference', arrive], ['reduced motion', 'reduce', approach]]) {
+      const site = await open({ viewport: VIEWPORTS.desktop, reducedMotion })
+      try {
+        await site.goto('/')
+        await place(site.page)
+        await ready(site.page)
+        const s = soft()
+        const first = await painted(site.page)
+        await arrive(site.page)
+        await sleep(500)
+        s.ok(first > 0, `${label}: it is there as soon as it is ready (${first})`)
+        s.equal(await painted(site.page), first, `${label}: nothing is added after`)
+        s.done()
+      } finally {
+        await site.close()
+      }
+    }
+  })
+
+  await t.check('AC-151: a lens shows the photograph under the pointer, and the button shows it whole, by mouse and by key', async () => {
+    const site = await open({ viewport: VIEWPORTS.desktop })
+    try {
+      await site.goto('/')
+      await arrive(site.page)
+      await ready(site.page)
+      await site.page.waitForSelector('.portrait[data-written]', { timeout: 5000 })
+      const s = soft()
+      s.ok((await warmth(site.page)) < 15, `drawn in ink (warmth ${await warmth(site.page)})`)
+      const box = await site.page.locator('.portrait .art').boundingBox()
+      await site.page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.45)
+      await sleep(600)
+      s.ok((await warmth(site.page)) > 30, `photograph under the pointer (warmth ${await warmth(site.page)})`)
+      s.ok((await warmth(site.page, 0.5, 0.75)) < 15, 'and only there')
+      await site.page.mouse.move(2, 2)
+      await sleep(600)
+      s.ok((await warmth(site.page)) < 15, 'the lens leaves with the pointer')
+
+      const button = site.page.locator('[data-portrait-toggle]')
+      s.equal(await button.textContent(), 'Show the photo', 'label')
+      await button.click()
+      await sleep(900)
+      s.ok((await warmth(site.page, 0.5, 0.45)) > 30 && (await warmth(site.page, 0.5, 0.7)) > 15, 'the whole photograph')
+      s.equal(await button.textContent(), 'Show the code portrait', 'label when shown')
+      await button.focus()
+      await site.page.keyboard.press('Enter')
+      s.ok((await warmth(site.page)) < 15, 'by key it is instant')
+      s.equal(await button.textContent(), 'Show the photo', 'label again')
+      s.equal(own(site), [], 'console problems')
+      s.done()
+    } finally {
+      await site.close()
+    }
+  })
+
+  await t.check('AC-151: on a touch screen, a tap shows the whole photograph and another brings the code back', async () => {
+    const site = await open({ viewport: VIEWPORTS.phone, touch: true })
+    try {
+      await site.goto('/')
+      await arrive(site.page)
+      await ready(site.page)
+      await site.page.locator('.portrait').scrollIntoViewIfNeeded()
+      await site.page.waitForSelector('.portrait[data-written]', { timeout: 5000 })
+      const s = soft()
+      const art = site.page.locator('.portrait .art')
+      await art.tap()
+      await sleep(900)
+      s.ok((await warmth(site.page)) > 30 && (await warmth(site.page, 0.5, 0.7)) > 15, `tapped: the photograph (warmth ${await warmth(site.page)})`)
+      await art.tap()
+      await sleep(900)
+      s.ok((await warmth(site.page)) < 15, `tapped again: the code (warmth ${await warmth(site.page)})`)
+      s.done()
+    } finally {
+      await site.close()
+    }
+  })
+
+  await t.check('AC-152: the outline follows the palette and the ink follows the theme', async () => {
+    const site = await open({ viewport: VIEWPORTS.desktop, colorScheme: 'light' })
+    try {
+      await site.goto('/')
+      await arrive(site.page)
+      await ready(site.page)
+      await site.page.waitForSelector('.portrait[data-written]', { timeout: 5000 })
+      /** Strongly colored pixels and pale ones: the outline is the first, dark-page letters the second. */
+      const read = () =>
+        site.page.evaluate(() => {
+          const c = document.querySelector('.portrait canvas')
+          const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data
+          let [red, violet, pale, dim] = [0, 0, 0, 0]
+          for (let i = 0; i < d.length; i += 4 * 3) {
+            if (d[i + 3] < 120) continue
+            const [r, g, b] = [d[i], d[i + 1], d[i + 2]]
+            if (r > 180 && r - g > 80 && r - b > 80) red++
+            else if (b > 180 && b - g > 60) violet++
+            else if (r > 180 && g > 180) pale++
+            else if (r < 90 && g < 90) dim++
+          }
+          return { red, violet, pale, dim }
+        })
+      const s = soft()
+      const coral = await read()
+      s.ok(coral.red > 200 && coral.violet < 20 && coral.dim > coral.pale, `coral on light: ${JSON.stringify(coral)}`)
+      await site.page.evaluate(() => (document.documentElement.dataset.palette = 'aurora'))
+      const aurora = await read()
+      s.ok(aurora.violet > 200 && aurora.red < 20, `aurora: ${JSON.stringify(aurora)}`)
+      await site.page.evaluate(() => (document.documentElement.dataset.theme = 'dark'))
+      const dark = await read()
+      s.ok(dark.pale > dark.dim, `dark page, pale ink: ${JSON.stringify(dark)}`)
+      // Far from the screen the change waits, and is there on the way back.
+      await site.page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }))
+      await sleep(200)
+      await site.page.evaluate(() => (document.documentElement.dataset.palette = 'coral'))
+      await arrive(site.page)
+      await sleep(300)
+      const back = await read()
+      s.ok(back.red > 200 && back.violet < 20, `back in coral: ${JSON.stringify(back)}`)
+      s.done()
+    } finally {
+      await site.close()
+    }
+  })
+
+  await t.check('AC-149: on paper, with forced colors, or with no canvas, the photograph is what shows', async () => {
+    const visible = (page) => page.evaluate(() => [getComputedStyle(document.querySelector('.portrait img')).opacity, getComputedStyle(document.querySelector('.portrait canvas')).display])
+    const site = await open({ viewport: VIEWPORTS.desktop })
+    try {
+      await site.goto('/')
+      await arrive(site.page)
+      await ready(site.page)
+      const s = soft()
+      await site.page.emulateMedia({ media: 'print' })
+      s.equal(await visible(site.page), ['1', 'none'], 'print')
+      await site.page.emulateMedia({ media: 'screen', forcedColors: 'active' })
+      s.equal(await visible(site.page), ['1', 'none'], 'forced colors')
+      s.done()
+    } finally {
+      await site.close()
+    }
+    const bare = await open({ viewport: VIEWPORTS.desktop })
+    try {
+      await bare.page.addInitScript(() => {
+        const real = HTMLCanvasElement.prototype.getContext
+        HTMLCanvasElement.prototype.getContext = function (...args) {
+          return this.closest('.portrait') ? null : real.apply(this, args)
+        }
+      })
+      await bare.goto('/')
+      await arrive(bare.page)
+      await sleep(1200)
+      assertEqual((await visible(bare.page))[0], '1', 'no canvas: the photograph stays')
+    } finally {
+      await bare.close()
     }
   })
 

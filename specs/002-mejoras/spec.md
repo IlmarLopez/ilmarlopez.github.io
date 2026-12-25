@@ -124,6 +124,16 @@ Paso 0 aprobado por Ilmar el 2026-12-24, con dos agregados: las paletas de color
 - **AC-147.** La pista del pie y la tecla ⌘K de la nav (agregada el mismo día, a petición de Ilmar, para que se descubra) solo aparecen con puntero fino y JavaScript; la de la nav desde 40 rem, sin chocar con nada.
 - **AC-148.** El primer Tab muestra «Skip to content» y lleva al contenido, también sin JavaScript.
 
+### PR I: About con retrato de código
+
+Ilmar eligió sobre prototipos, el 2026-12-24: el retrato escrito con líneas de código, la foto de la oficina (playera negra) y el texto «ligero», con las mismas palabras y orden y dos frases en negritas. La tarjeta al compartir y la imagen del JSON-LD pasan a esta foto, en lugar de la `me_v2` del PR E.
+
+- **AC-149.** Sin JavaScript, al imprimir, con colores forzados y sin canvas se ve la foto completa y quieta; titular y texto a la izquierda y retrato a la derecha, apilados en 60 rem o menos, sin scroll horizontal desde 320 px.
+- **AC-150.** El retrato se escribe una sola vez, al llegar a verse; uno que ya estaba a la vista, o con reduced-motion, está completo desde el principio.
+- **AC-151.** Puntero y dedo abren una lente sobre la foto; clic, toque y botón la muestran entera y vuelven al código. Con teclado no hay animación, y apoyar el dedo para hacer scroll no abre la lente.
+- **AC-152.** El retrato se repinta con el tema y la paleta, también si cambian mientras está fuera de la vista.
+- **AC-153.** Foto diferida con medidas explícitas, código del dibujo pedido solo al acercarse, sin dependencias nuevas y dentro de los presupuestos de rendimiento.
+
 ## Pruebas
 
 `npm run typecheck && npm run generate && npm run verify`. `verify:redirects` comprueba además el contenido de `dist/_redirects` y `dist/_headers`. El comportamiento de las cabeceras en un host real se comprueba con `curl -I` sobre la vista previa.

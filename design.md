@@ -66,6 +66,12 @@ The visitor picks one with three 12px dots (24px targets) beside the theme switc
 - Timeline: a small chart with a row per role on one shared scale (January 2017 to today), newest first. The role the card is about is in ink with its name in bold; the others are grey. A coral hairline marks today. One hairline per January; years labelled every second year (every third on a phone). Behind roles draw first, the card's own bar last; on the first card everything is drawn from the start.
 - UTT has no dates, so it has no readout and no chart.
 
+## About: the code portrait (spec 002, PR I)
+- Heading and copy on the left, the portrait on the right, centred on each other; stacked at ≤ 60rem. The copy is light (`--color-ink-2`, up to 1.5rem) with the role and what gets built in bold ink. A small underlined "Show the photo" under it.
+- The portrait is the cut-out photograph written with lines of sample Go and Python: the letters are windows onto a toned copy in the ink of the theme, with a thin outline in the accent. No frame, card or caption; shoulders and base fade out, so no rectangle shows.
+- It is written from the top down the first time it is seen (1.8s). A mouse, or a finger moving across it, opens a round lens onto the photograph; a click, a tap or the button shows it whole.
+- The page ships the plain photograph and the drawing is added over it. With reduced motion it is complete at once; without scripts, in print and with forced colors the photograph is what shows.
+
 ## Selected work: stack inspector
 - The layers pull apart in 3D the first time 40% of the stack is in view, and again for each project picked (700ms, 60ms stagger, labels fade in after 300ms). Labels are billboards beside each layer, with a dashed guide.
 - As the stack settles, a coral pulse climbs it once, from the bottom layer up (420ms per plate, 120ms apart). Nothing loops, nothing follows the pointer and nothing moves at rest.
@@ -98,7 +104,7 @@ Hero and Experience (the flight) · About · Selected work (4 public repos in th
 
 ## Content rules
 - No internal Stori projects; use public GitHub repos only.
-- Socials: GitHub, LinkedIn, DEV, CodePen. Photo `/img/hero/me.jpg`. CV `/files/Ilmar-Lopez-CV.pdf` (PDF, 1 page), opened in a new tab; the old `/files/cv-en.pdf` redirects to it.
+- Socials: GitHub, LinkedIn, DEV, CodePen. Photo `/img/hero/me_v3-cut.webp` (About and the share card) and `me_v3.webp` (search data), both without the room behind. CV `/files/Ilmar-Lopez-CV.pdf` (PDF, 1 page), opened in a new tab; the old `/files/cv-en.pdf` redirects to it.
 - Never invent metrics, clients or links; use `TODO(ilmar): ...`.
 
 ## Guardrails

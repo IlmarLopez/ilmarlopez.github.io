@@ -1,8 +1,9 @@
 <script setup lang="ts">
 // The shell every home section shares: a hairline above, a heading in the left column and the content in the
 // right one. `stacked` puts the content under the heading instead (Work needs the full width). `closing` is the end
-// of the page: the graphite field edge to edge, with the heading as a small label over the content.
-withDefaults(defineProps<{ id: string; headingId: string; title: string; layout?: 'split' | 'stacked' | 'closing' }>(), {
+// of the page: the graphite field edge to edge, with the heading as a small label over the content. `aside` stacks
+// heading and content in the left half and gives the right half to the `aside` slot (the portrait of About).
+withDefaults(defineProps<{ id: string; headingId: string; title: string; layout?: 'split' | 'stacked' | 'closing' | 'aside' }>(), {
   layout: 'split',
 })
 </script>
@@ -12,6 +13,7 @@ withDefaults(defineProps<{ id: string; headingId: string; title: string; layout?
     <div class="site-container layout" :class="layout">
       <h2 :id="headingId" class="heading">{{ title }}</h2>
       <div class="body"><slot /></div>
+      <div v-if="layout === 'aside'" class="beside"><slot name="aside" /></div>
     </div>
   </section>
 </template>
@@ -105,6 +107,27 @@ withDefaults(defineProps<{ id: string; headingId: string; title: string; layout?
   margin-bottom: var(--space-2xl);
 }
 
+/* Two halves: the words, and what stands beside them, which is tall, so the section needs less air of its own. */
+.aside {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  /* The two empty rows keep heading and content together, halfway down what stands beside them. */
+  grid-template-areas: '. beside' 'heading beside' 'body beside' '. beside';
+  grid-template-rows: 1fr auto auto 1fr;
+  row-gap: var(--space-lg);
+}
+
+.aside .heading { grid-area: heading; }
+.aside .body { grid-area: body; }
+
+.beside {
+  grid-area: beside;
+  display: grid;
+}
+
+.section:has(.aside) {
+  padding-block: var(--space-2xl);
+}
+
 /* The closing field runs into the footer, which has the same background. Coral rings read better on it. */
 .field {
   padding-block: var(--space-2xl);
@@ -132,8 +155,15 @@ withDefaults(defineProps<{ id: string; headingId: string; title: string; layout?
 }
 
 @media (max-width: 60rem) {
-  .layout {
+  .layout,
+  .aside {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .aside {
+    grid-template-areas: 'heading' 'body' 'beside';
+    grid-template-rows: auto;
+    row-gap: var(--gap-columns);
   }
 }
 </style>
