@@ -1,6 +1,6 @@
 # Motion (spec 001, section 5)
 
-Part of [spec 001](spec.md). Durations and easings are the tokens in [`tokens.css`](../../app/assets/css/tokens.css); the look of each moment is in [`design.md`](../../design.md). Acceptance: AC-05, AC-18 and AC-21 in the spec, and the motion criteria of [spec 002](../002-enhancements/spec.md).
+Part of [spec 001](spec.md). Durations and easings are the tokens in [`tokens.css`](../../app/assets/css/tokens.css); the look of each moment is in [`design.md`](../../design.md). Acceptance: AC-05, AC-18 and AC-21 in the spec, and the motion criteria of [spec 002](../002-features/spec.md).
 
 Choreography is decided with Emil Kowalski's skills (`emil-design-eng`). If they clash with the Hallmark Floor, the Floor wins.
 

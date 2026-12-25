@@ -1,6 +1,6 @@
 # Versioning
 
-Any visitor can see every edition of the portfolio; the latest one is at `ilmarlopez.com`. The requirements are RV-01 to RV-08 in [spec 001](../specs/001-portfolio-v2/spec.md). This is the current process, on Cloudflare Pages.
+Any visitor can see every edition of the portfolio; the latest one is at `ilmarlopez.com`. The requirements are RV-01 to RV-08 in [spec 001](../specs/001-site/spec.md). This is the current process, on Cloudflare Pages.
 
 ## Current state
 

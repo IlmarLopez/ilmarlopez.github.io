@@ -2,7 +2,7 @@
 
 Measured results, open items and the findings still in force. Dates are when each result was measured or recorded. Raw output goes to `.tmp/`, which is not committed. 1 KB is 1000 bytes, as in DevTools.
 
-Links: [spec](./spec.md) · [motion](./motion.md) · [plan](./plan.md) · [tasks](./tasks.md) · [spec 002](../002-enhancements/spec.md)
+Links: [spec](./spec.md) · [motion](./animations.md) · [plan](./plan.md) · [tasks](./tasks.md) · [spec 002](../002-features/spec.md)
 
 ## 1. Open items
 
