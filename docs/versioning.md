@@ -1,36 +1,36 @@
-# Versionado
+# Versioning
 
-Cualquier visitante puede ver cada edición del portafolio; la más reciente está en `ilmarlopez.com`. Los requisitos son RV-01 a RV-08 de la spec 001; esto es el proceso vigente, con Cloudflare Pages (spec 002).
+Any visitor can see every edition of the portfolio; the latest one is at `ilmarlopez.com`. The requirements are RV-01 to RV-08 in [spec 001](../specs/001-portfolio-v2/spec.md). This is the current process, on Cloudflare Pages.
 
-## Estado actual
+## Current state
 
-| Versión | Código | Dirección |
+| Version | Code | Address |
 |---|---|---|
-| v2, actual | `main` | `ilmarlopez.com` y `www.ilmarlopez.com` |
-| v1, archivada | `release/v1`, tag `v1.0.0` | `v1.ilmarlopez.com` |
+| v2, current | `main` | `ilmarlopez.com` and `www.ilmarlopez.com` |
+| v1, archived | `release/v1`, tag `v1.0.0` | `v1.ilmarlopez.com` |
 
-Hay un proyecto de Cloudflare Pages por cada dirección. El tag `v2.0.0` marca el lanzamiento de v2 (2026-11-24); `main` ha seguido avanzando desde entonces.
+There is one Cloudflare Pages project per address. The tag `v2.0.0` marks the launch of v2 (2026-11-24); `main` has moved on since.
 
-## Reglas
+## Rules
 
-- Nada entra directo a `main`: `feat/*` desde `v2`, PR a `v2`, y PR de `v2` a `main`.
-- `release/*` y los tags son de solo lectura. Sin `push --force` ni reescritura de historial.
-- Los tags los crea Ilmar.
-- Las versiones archivadas no se actualizan: su `/versions` muestra solo las que existían entonces.
+- Nothing goes straight into `main`: `feat/*` from `v2`, a pull request to `v2`, and a pull request from `v2` to `main`.
+- `release/*` and tags are read-only. No `push --force` and no history rewriting.
+- Ilmar creates the tags.
+- Archived versions are not updated: their `/versions` lists only the ones that existed then.
 
-## Publicar una v3
+## Publishing a v3
 
-1. Ilmar crea un tag en `main` con el estado final de v2 (por ejemplo `v2.1.0`; `v2.0.0` ya existe y apunta al lanzamiento).
-2. Crear la rama `release/v2` desde ese tag.
-3. En Cloudflare Pages, crear un proyecto para `release/v2` con los mismos ajustes que el de v2 (comando `npm run generate`, carpeta `dist`, versión de Node de `.nvmrc` y la variable `NUXT_PUBLIC_WEB3FORMS_KEY`).
-4. Añadirle el dominio `v2.ilmarlopez.com` y comprobar que responde con HTTPS.
-5. En `app/data/versions.ts`, dar de alta v3 como `current` y pasar v2 a `archived` con `https://v2.ilmarlopez.com`.
-6. Generar la captura de v3 con `npm run generate && node scripts/versions/capture.mjs`. El script toma la de v2 del sitio recién construido: hay que ajustarlo para que la conserve y capture v3.
-7. PR a `v2` (o a la rama de trabajo de v3), y después a `main`.
-8. Ilmar crea el tag `v3.0.0`.
+1. Ilmar tags the final state of v2 on `main` (for example `v2.1.0`; `v2.0.0` exists and points at the launch).
+2. Create the branch `release/v2` from that tag.
+3. In Cloudflare Pages, create a project for `release/v2` with the same settings as the v2 one (command `npm run generate`, folder `dist`, the Node version in `.nvmrc` and the variable `NUXT_PUBLIC_WEB3FORMS_KEY`).
+4. Add the domain `v2.ilmarlopez.com` to it and check that it answers over HTTPS.
+5. In `app/data/versions.ts`, add v3 as `current` and turn v2 into `archived` with `https://v2.ilmarlopez.com`.
+6. Generate the capture of v3 with `npm run generate && node scripts/versions/capture.mjs`. The script takes v2's capture from the freshly built site: change it so that it keeps that one and captures v3.
+7. Pull request to `v2` (or to the v3 working branch), then to `main`.
+8. Ilmar creates the tag `v3.0.0`.
 
-Los pasos 3 y 4 se hacen en el panel de Cloudflare; sus ajustes actuales no están en el repo, así que conviene compararlos con los del proyecto de v2 antes de crear el nuevo.
+Steps 3 and 4 are done in the Cloudflare dashboard. Those settings are not in the repo, so compare them with the v2 project before creating the new one.
 
-## Variables de entorno
+## Environment variables
 
-`NUXT_PUBLIC_WEB3FORMS_KEY` se define en cada proyecto de Cloudflare Pages (producción y previews). El sitio es estático: la clave tiene que estar presente al compilar. `.env.example` la lista vacía.
+`NUXT_PUBLIC_WEB3FORMS_KEY` is set on each Cloudflare Pages project (production and previews). The site is static, so the key has to be present at build time. `.env.example` lists it empty.
