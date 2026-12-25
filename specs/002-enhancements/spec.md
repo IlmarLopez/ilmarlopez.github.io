@@ -18,8 +18,8 @@ Everything added to the site after the v2 launch ([spec 001](../001-portfolio-v2
 
 ## Limits
 
-- v1 is never changed: `release/v1`, tag `v1.0.0`, `me_v1.jpg`, `gh-pages`, `v1.ilmarlopez.com` and its Cloudflare Pages project.
-- No photos or branches are deleted. No secrets in the repo.
+- v1 is never changed: `release/v1`, tag `v1.0.0`, `gh-pages`, `v1.ilmarlopez.com` and its Cloudflare Pages project. One exception, approved by Ilmar on 2026-12-24: the two photos on `release/v1` lost their location and other metadata (`38b07f9`).
+- No photos or branches are deleted without Ilmar asking for it. On 2026-12-24 Ilmar did: merged branches and unused photos were removed. No secrets in the repo.
 - Everything goes `feat/*` from `v2`, pull request to `v2`. Ilmar approves the move to `main`.
 
 ## Phase 1: preparation
