@@ -4,7 +4,7 @@
 
 **Reading it:** `[x]` done, `[ ]` pending (with the reason), struck through means it no longer applies. "PR A" to "PR I" are the deliveries of spec 002. Since 2026-12-22 the site is hosted on Cloudflare Pages, not Netlify.
 
-**Links:** [spec](./spec.md) · [motion](./motion.md) · [plan](./plan.md) · [evidence](./evidence.md) · [spec 002](../002-enhancements/spec.md)
+**Links:** [spec](./spec.md) · [motion](./animations.md) · [plan](./plan.md) · [evidence](./measurements.md) · [spec 002](../002-features/spec.md)
 
 ## M0 · Setup and foundations
 
@@ -110,7 +110,7 @@
 
 ## M6 · Motion
 
-The motion table is in [motion.md](./motion.md). GSAP only if the CSS stack had failed (Q4); no Lenis (Q5).
+The motion table is in [animations.md](./animations.md). GSAP only if the CSS stack had failed (Q4); no Lenis (Q5).
 
 - [x] **T-50 · Confirm the motion table** · AC-18
   The table was updated with each PR, up to M-25.
@@ -155,7 +155,7 @@ The motion table is in [motion.md](./motion.md). GSAP only if the CSS stack had 
 - **T-67 · ~~Visual fidelity against the reference~~** · AC-17
   `design/hallmark/f/` left the tree and the design kept evolving.
 - [x] **T-68 · Lighthouse and JS budget** · AC-12, AC-13, RNF-01, RNF-02, RNF-03
-  Measured on production rather than a preview; numbers in [evidence.md](./evidence.md).
+  Measured on production rather than a preview; numbers in [measurements.md](./measurements.md).
 - **T-69 · ~~`impeccable detect` (optional)~~** · AC-19
   It was optional and was not run.
 - [x] **T-70 · Content audit** · AC-24, AC-25, RF-19

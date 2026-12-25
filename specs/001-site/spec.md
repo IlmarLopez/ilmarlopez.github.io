@@ -4,7 +4,7 @@
 |---|---|
 | Status | Approved by Ilmar (Phase 1, 2026-11-24). v2 is launched. This text describes the site as it is on 2026-12-24 |
 | Visual source of truth | [`design.md`](../../design.md) with [`tokens.css`](../../app/assets/css/tokens.css) and [`base.css`](../../app/assets/css/base.css) ("Depth Is Time") |
-| Related | [motion](motion.md) · [plan](plan.md) · [tasks](tasks.md) · [evidence](evidence.md) · [spec 002](../002-enhancements/spec.md) (features added after launch) |
+| Related | [motion](animations.md) · [plan](plan.md) · [tasks](tasks.md) · [evidence](measurements.md) · [spec 002](../002-features/spec.md) (features added after launch) |
 | Site language | English |
 
 **Precedence.** For anything visual, `design.md` and the tokens win over this spec, and the conflict is recorded in section 10. Where spec 002 disagrees with this one, 002 is newer and wins. The Hallmark Floor is not negotiable.
@@ -115,7 +115,7 @@ The hero and Experience form one journey (`.journey`).
 - Heading "About." with two paragraphs from `app/data/profile.ts`, two phrases in bold, keeping "I aspire to create impactful contributions."
 - The words are on the left and the **code portrait** on the right; stacked at ≤ 60rem.
 - The photo is `me_v3-cut.webp` (800×1000, no background, no metadata) with `width`, `height` and `loading="lazy"`.
-- The portrait's behavior is specified by AC-149 to AC-153 and AC-157 in [spec 002](../002-enhancements/spec.md).
+- The portrait's behavior is specified by AC-149 to AC-153 and AC-157 in [spec 002](../002-features/spec.md).
 
 ### RF-06 Experience
 
@@ -267,7 +267,7 @@ The `--dur-*` and `--ease-*` tokens: micro 120 ms, short 220 ms, long 420 ms, st
 
 Motion exists to orient, give feedback or show a relationship. It is CSS and plain DOM code, moves only `transform` and `opacity` (the exceptions are listed), never blocks input, and reduces to less and softer under reduced motion, with all content visible without JS.
 
-The principles, the table of every animation (M-01 to M-25) and the review process are in **[motion.md](motion.md)**. It is part of this spec.
+The principles, the table of every animation (M-01 to M-25) and the review process are in **[animations.md](animations.md)**. It is part of this spec.
 
 ---
 
@@ -410,7 +410,7 @@ Performance is measured on a preview (see O-1 for SEO).
 **Fidelity, motion and tools**
 
 - **AC-17 (O-5).** *Given* the site under `npm run dev`, *when* `/hallmark audit app/` and `node .agents/skills/hallmark/scripts/sloplint.mjs app --render --url http://localhost:3000/` run, *then* there are 0 FAIL, 0 REFLEX and 0 WARN (or each REFLEX is justified in writing). **Not met today** (T-66). The pixel comparison against the `f/` prototype is superseded: the prototype left the tree and the design moved on (T-67).
-- **AC-18 (section 5).** *Given* a finished change, *when* `/review-animations` runs, *then* no finding is left open and each M-xx row was checked against [the table](motion.md#table).
+- **AC-18 (section 5).** *Given* a finished change, *when* `/review-animations` runs, *then* no finding is left open and each M-xx row was checked against [the table](animations.md#table).
 - **AC-19 (optional).** *Given* `dist`, *when* `npx impeccable detect dist` runs (CLI only; no skill or hooks), *then* findings are resolved or ignored with a reason. Never run (T-69).
 - **AC-20 (RF-17, RNF-08).** *Given* Chromium, *when* navigating `/` ↔ `/versions`, *then* a View Transition fires and the nav does not crossfade. Without support, navigation is instant with no console errors.
 - **AC-21 (RF-20).** *Given* a desktop without reduced motion, *when* the wheel scrolls, *then* scroll is native (no Lenis) and the flight camera follows with no noticeable lag (INP does not get worse); dialogs scroll their content without dragging the page; nav links leave the heading visible under the sticky nav; "Experience" goes to the first role; and when the glide from a click on Work, Tools or Contact stops, that heading gets a coral line as wide as the word that fades by itself (M-20).

@@ -1,7 +1,7 @@
 # Plan 001: ilmarlopez.com v2
 
 Status: **approved by Ilmar on 2026-11-24 (Phase 2)** and updated that day after the `f/` prototype was approved. v2 is launched; this is how work on it is run.
-[Spec](spec.md) · [Motion](motion.md) · [Tasks](tasks.md) · [Evidence](evidence.md)
+[Spec](spec.md) · [Motion](animations.md) · [Tasks](tasks.md) · [Evidence](measurements.md)
 
 ## 1. What this plan fixes
 
@@ -38,7 +38,7 @@ Every branch starts from `v2` and its PR targets `v2`. **`main`, `release/*` and
 | M7 | `feat/quality` | Performance, accessibility and fidelity criteria met |
 | M8 | `feat/launch` (T-73 to T-75), then `v2` → `main` (T-76) | Ilmar approves the launch checklist |
 
-The `feat/pages-seo`, `feat/motion` and `feat/quality` branches were never created: that work arrived through the PRs of [spec 002](../002-enhancements/spec.md).
+The `feat/pages-seo`, `feat/motion` and `feat/quality` branches were never created: that work arrived through the PRs of [spec 002](../002-features/spec.md).
 
 Rules:
 
@@ -90,7 +90,7 @@ Rules:
 ## 6. Verification and evidence
 
 - **Harness (T-11).** `scripts/verify/` with Playwright and axe. `npm run verify` runs every suite; each also runs alone as `verify:<name>`. The flight, card and stack criteria (AC-26 to AC-28) are covered by `verify:journey`, `verify:wow` and `verify:sections`. There is no `verify:keyboard` yet (T-64).
-- **Evidence.** Results and decisions go in [`evidence.md`](evidence.md); raw JSON (Lighthouse, traces) goes in `.tmp/`, which is not committed.
+- **Evidence.** Results and decisions go in [`measurements.md`](measurements.md); raw JSON (Lighthouse, traces) goes in `.tmp/`, which is not committed.
 - **How to measure** (spec 6):
   - Mobile Lighthouse with default throttling, **median of 5 runs** on a preview.
   - Initial JS: gzip sum of the scripts requested before any scroll or interaction.
