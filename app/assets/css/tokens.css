@@ -57,6 +57,8 @@
   /* Shape. No shadows anywhere. */
   --radius-card: 4px;
   --radius-pill: 999px;
+  /* The "Say hi" conversation: its sheet and its bubbles. */
+  --radius-bubble: 20px;
 
   /* Easing */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);

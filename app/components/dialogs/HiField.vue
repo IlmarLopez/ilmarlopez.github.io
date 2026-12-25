@@ -1,18 +1,19 @@
 <script setup lang="ts">
-// One field of the "Say hi" form: a visible label, the control, and a helper line that is always there (so
-// showing an error does not move what is below) and that the error replaces. The control's own attributes
+// One exchange of the "Say hi" dialog: the question (the label), the answer (the control), and a line under it that
+// is always there (so showing an error does not move what is below) and that the error fills. The control's own attributes
 // (autocomplete, type, rows, readonly...) arrive as attributes and go to it.
 defineOptions({ inheritAttrs: false })
 
 const model = defineModel<string>({ required: true })
 
-defineProps<{ id: string; label: string; help: string; invalid: boolean; multiline?: boolean }>()
+defineProps<{ id: string; help: string; invalid: boolean; multiline?: boolean }>()
 defineEmits<{ blur: [] }>()
 </script>
 
 <template>
   <div class="field" :data-invalid="invalid || undefined">
-    <label :for="id">{{ label }}</label>
+    <label :for="id"><slot name="label" /></label>
+    <slot name="before" />
     <textarea
       v-if="multiline"
       :id="id"
@@ -42,20 +43,29 @@ defineEmits<{ blur: [] }>()
 <style scoped>
 .field {
   display: grid;
-  align-content: start;
-  gap: var(--space-2xs);
+  gap: var(--space-xs);
+}
+
+label,
+input,
+textarea {
+  border-radius: var(--radius-bubble);
 }
 
 label {
-  font-size: var(--text-sm);
-  font-weight: 500;
-  color: var(--color-ink-2);
+  justify-self: start;
+  max-width: 88%;
+  padding: var(--space-xs) var(--space-md);
+  background: var(--color-paper-3);
+  border-bottom-left-radius: var(--radius-card);
+  color: var(--color-ink);
 }
 
-/* A line tall, empty or not: the layout is the same whether or not the field has a problem. */
+/* Only a problem is said here. A line tall, empty or not: the layout is the same whether or not the field has a problem. */
 .help {
   min-height: 1lh;
-  margin: 0;
+  margin: calc(-1 * var(--space-2xs)) 0 0;
+  text-align: right;
   font-size: var(--text-sm);
   color: var(--color-muted);
 }
@@ -66,13 +76,14 @@ label {
 
 input,
 textarea {
-  width: 100%;
+  justify-self: end;
+  width: 86%;
   box-sizing: border-box;
-  min-height: 52px;
+  min-height: 48px;
   padding: 0 var(--space-md);
-  border: var(--rule-hair) solid var(--color-muted);
-  border-radius: var(--radius-card);
-  background: var(--color-paper);
+  border: var(--rule-hair) solid color-mix(in oklab, var(--color-accent) 50%, var(--color-muted));
+  border-bottom-right-radius: var(--radius-card);
+  background: var(--color-paper-2);
   color: var(--color-ink);
   font: inherit;
   font-size: var(--text-md);
@@ -84,18 +95,25 @@ textarea {
     border-color var(--dur-micro) var(--ease-out);
 }
 
+/* As tall as what is written, where the browser can; it scrolls after a few lines. */
 textarea {
-  min-height: 7rem;
+  field-sizing: content;
+  min-height: 4.5rem;
+  max-height: 10rem;
   padding-block: var(--space-sm);
   line-height: 1.5;
-  resize: vertical;
+  resize: none;
 }
 
-@media (hover: hover) {
-  input:hover,
-  textarea:hover {
-    background: var(--color-paper-2);
-  }
+::placeholder {
+  color: var(--color-muted);
+}
+
+/* An answer that is written takes the accent. */
+input:not(:placeholder-shown),
+textarea:not(:placeholder-shown) {
+  background: color-mix(in oklab, var(--color-accent) 14%, var(--color-paper-2));
+  border-color: var(--color-accent);
 }
 
 input:focus-visible,
@@ -105,8 +123,8 @@ textarea:focus-visible {
 }
 
 /* More specific than the focus rule on purpose: a field with a problem keeps its red border while it has focus. */
-input[aria-invalid='true'],
-textarea[aria-invalid='true'] {
+.field input[aria-invalid='true'],
+.field textarea[aria-invalid='true'] {
   border-color: var(--hi-error);
 }
 
