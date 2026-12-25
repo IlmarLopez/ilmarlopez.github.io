@@ -104,7 +104,7 @@ Hero and Experience (the flight) · About · Selected work (4 public repos in th
 
 ## Content rules
 - No internal Stori projects; use public GitHub repos only.
-- Socials: GitHub, LinkedIn, DEV, CodePen. Photo `/img/hero/me_v3-cut.webp` (About and the share card) and `me_v3.webp` (search data), both without the room behind. CV `/files/Ilmar-Lopez-CV.pdf` (PDF, 1 page), opened in a new tab; the old `/files/cv-en.pdf` redirects to it.
+- Socials: GitHub, LinkedIn, DEV, CodePen. Photo `/img/hero/me_v3-cut.webp` (About, whose code portrait is also the share card) and `me_v3.webp` (search data), both without the room behind. CV `/files/Ilmar-Lopez-CV.pdf` (PDF, 1 page), opened in a new tab; the old `/files/cv-en.pdf` redirects to it.
 - Never invent metrics, clients or links; use `TODO(ilmar): ...`.
 
 ## Guardrails
