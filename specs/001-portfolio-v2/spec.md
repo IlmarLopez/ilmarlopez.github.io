@@ -49,7 +49,7 @@ A one-page portfolio (plus `/versions` and a 404) of an engineer, which shows th
 - CMS, blog, interface i18n (English only), server functions, forms with our own backend.
 - Active analytics in 2.0 (Q7).
 - Employers' projects, systems or internal tools (private code).
-- WhatsApp, Facebook and Twitch (removed since v1).
+- Facebook and Twitch (removed since v1). WhatsApp was too, and is back by username in spec 002.
 - A shader or WebGL background (`design.md` allows one "wow" effect per section).
 - A visual direction other than the one in `design.md`.
 - Changing `release/v1` or any tag.
@@ -419,7 +419,7 @@ Performance is measured on a preview (see O-1 for SEO).
 
 - **AC-22 (RV-01 to RV-04).** *Given* the launch, *when* verified, *then* `git rev-parse v1.0.0^{commit}` equals `origin/release/v1`; `https://v1.ilmarlopez.com` serves the `release/v1` build; MX and TXT records from `dig` are identical before and after; `ilmarlopez.com` resolves to the host (Cloudflare Pages) with valid HTTPS; and GitHub Pages is disabled (`gh api repos/IlmarLopez/ilmarlopez.github.io/pages` returns 404). **The last part is open** (RV-04).
 - **AC-23 (RV-07).** *Given* the history, *when* reviewed, *then* nothing was committed directly to `main` or `release/*`, the agent created no tags, `.github/workflows/cd.yml` does not exist and the kept assets of section 0 are present.
-- **AC-24 (RF-19, RNF-09).** *Given* `dist`, *when* searched with `rg`, *then* there is no Countly, `axios`, `api.ilmarlopez.com`, WhatsApp, Facebook or Twitch; no employers' internal projects; only verified public repos; no invented metrics, clients or testimonials; and the "This portfolio" card and `versions.ts` name only technologies in `package.json`.
+- **AC-24 (RF-19, RNF-09).** *Given* `dist`, *when* searched with `rg`, *then* there is no Countly, `axios`, `api.ilmarlopez.com`, Facebook or Twitch, and no phone number (WhatsApp is linked by username, spec 002); no employers' internal projects; only verified public repos; no invented metrics, clients or testimonials; and the "This portfolio" card and `versions.ts` name only technologies in `package.json`.
 - **AC-25 (RNF-10, RV-08).** *Given* the repo and `dist`, *when* inspected, *then* `public/_headers` has the immutable cache for `/_nuxt/*`, and the Web3Forms key is not in the repo, only in the Cloudflare Pages variables.
 
 ---

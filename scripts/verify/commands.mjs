@@ -9,13 +9,14 @@ const EMAIL = 'me@ilmarlopez.com'
 const LABELS = [
   'Top', 'Experience', 'Work', 'Tools', 'Contact', 'All versions',
   'Say hi', 'View CV', 'Copy email', 'Toggle theme', 'Coral accent', 'Aurora accent', 'Lima accent',
-  'GitHub', 'LinkedIn', 'DEV', 'CodePen', 'Version 1, archived',
+  'GitHub', 'LinkedIn', 'WhatsApp', 'DEV', 'CodePen', 'Version 1, archived',
 ]
 const EXTERNAL = {
   GitHub: 'https://github.com/IlmarLopez',
   LinkedIn: 'https://www.linkedin.com/in/ilmarlopez',
   DEV: 'https://dev.to/ilmarlopez',
   CodePen: 'https://codepen.io/ilmarlopez',
+  WhatsApp: 'https://wa.me/ilmarlopez',
   'Version 1, archived': 'https://v1.ilmarlopez.com/',
 }
 
