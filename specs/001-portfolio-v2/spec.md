@@ -14,7 +14,7 @@
 ## 0. Current state
 
 - v2 is live at `ilmarlopez.com` and `www.ilmarlopez.com`, built from `main` on Cloudflare Pages (since 2026-12-22). The tag `v2.0.0` dates from 2026-11-24.
-- v1 is live at `v1.ilmarlopez.com`, built from `release/v1` (tag `v1.0.0`, commit `1c0814b`). It is never changed.
+- v1 is live at `v1.ilmarlopez.com`, built from `release/v1`. It is not changed, with one exception Ilmar approved on 2026-12-24: commit `38b07f9` removed the location and other metadata from its two photos. The tag `v1.0.0` stays at `1c0814b`.
 - Work goes `feat/*` → `v2` → `main`. Ilmar approves merges to `main`.
 - Stack: Nuxt 4.7.0 and Tailwind CSS 4.3.5, static output. Motion is CSS plus plain DOM code in client plugins, with a 2D canvas for the hero lines and the About portrait. GSAP and Lenis are not installed.
 - Kept assets: `public/files/Ilmar-Lopez-CV.pdf` and `public/favicon.ico`. The two original photos (`me.jpg`, `me_v1.jpg`) left `main` and `v2` on 2026-12-24: unused, and they carried the location where they were taken.
