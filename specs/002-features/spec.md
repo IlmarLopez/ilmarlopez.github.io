@@ -1,15 +1,15 @@
-# Spec 002: portfolio enhancements
+# Spec 002: features after the launch
 
-Everything added to the site after the v2 launch ([spec 001](../001-portfolio-v2/spec.md)). Delivered and live. Each feature had its own plan, approved by Ilmar before the repo was edited; the dates below are those approvals.
+Everything added to the site after the v2 launch ([spec 001](../001-site/spec.md)). Delivered and live. Each feature had its own plan, approved by Ilmar before the repo was edited; the dates below are those approvals.
 
 ## Scope
 
-| Phase | What it delivered |
+| Area | What it delivered |
 |---|---|
-| 1 | Preparation: a static build for any host and the project skills cleaned up |
-| 2 | Move to Cloudflare Pages (free plan) |
-| 3 | A stronger first frame (PR A) and the depth canvas behind the hero (PR I) |
-| 4 | The year in the flight, the Work pulse, the full-width closing, share card and SEO, `/versions` and 404, color palettes, command palette, About code portrait |
+| Preparation | A static build for any host and the project skills cleaned up |
+| Hosting | Move to Cloudflare Pages (free plan) |
+| Hero | A stronger first frame and the depth canvas behind it |
+| Features | The year in the flight, the Work pulse, the full-width closing, share card and SEO, `/versions` and 404, color palettes, command palette, About code portrait, Contact as a sentence, WhatsApp |
 
 ## Changes to the base rules
 
@@ -22,7 +22,7 @@ Everything added to the site after the v2 launch ([spec 001](../001-portfolio-v2
 - No photos or branches are deleted without Ilmar asking for it. On 2026-12-24 Ilmar did: merged branches and unused photos were removed. No secrets in the repo.
 - Everything goes `feat/*` from `v2`, pull request to `v2`. Ilmar approves the move to `main`.
 
-## Phase 1: preparation
+## Preparation
 
 - **AC-101.** `npm run generate` puts the static site in `dist/`.
 - **AC-102.** `/files/cv-en.pdf` answers 301 to `/files/Ilmar-Lopez-CV.pdf`, with the rule in `public/_redirects`.
@@ -31,22 +31,22 @@ Everything added to the site after the v2 launch ([spec 001](../001-portfolio-v2
 - **AC-105.** The 16 `netlify-*` skills and their entries in `skills-lock.json` are gone; the other skills are unchanged.
 - **AC-106.** `choreograph` and `animation-performance` are installed, pinned to commit `82d613b` of `emilkowalski/skills`.
 - **AC-107.** v1 does not change.
-- **AC-108.** Superseded by phase 2: it kept `netlify.toml` and the Netlify MCP server in place until the move.
+- **AC-108.** Superseded by the move in Hosting: it kept `netlify.toml` and the Netlify MCP server in place until the move.
 
-## Phase 2: hosting
+## Hosting
 
 Done on 2026-12-22: `ilmarlopez.com`, `www` and `v1` answer over HTTPS from Cloudflare Pages, `netlify.toml` and the Netlify MCP server left the repo, and Ilmar confirmed that email works. Ilmar manages DNS and the account.
 
-## Phase 3: first frame and depth canvas
+## Hero
 
 Approved 2026-12-22.
 
-### PR A: first frame
+### First frame
 
 - **AC-109.** At 1280×800 the name is 120 px tall (52 px at 390 px wide), ends in a coral dot, and its letters never touch the first card at any width of `verify:hero`. The text of the `h1` does not change.
 - **AC-110.** With the flight at rest, the first card is at full ink in the first frame, with Period, Duration at its final value and the chart drawn. The cards behind keep their dimming and count when they arrive.
 
-### PR I: depth canvas
+### Depth canvas
 
 - **AC-111.** With few cores, little memory, data saver, less than 48rem, a touch pointer, reduced motion or no JavaScript, the code for the lines is not requested and the hero is complete over its gradient.
 - **AC-112.** A capable device gets one decorative canvas that does not catch the pointer and draws at most 1.5 canvas pixels per CSS pixel. No console errors.
@@ -54,9 +54,9 @@ Approved 2026-12-22.
 - **AC-114.** The first card tilts 3° at most and is flat once it reaches the front.
 - **AC-115.** At rest no animation frame is requested. If the code does not arrive, the hero is still complete and nothing throws.
 
-## Phase 4
+## Features
 
-### The year in the flight (PR B)
+### The year in the flight
 
 Approved 2026-12-22.
 
@@ -64,7 +64,7 @@ Approved 2026-12-22.
 - **AC-117.** With a role at the front, its last year shows behind the cards: the visitor's current year for the current role, then 2021 and 2017. UTT has no dates, so it has none. Two never show at once, and only `opacity` and `transform` change, following the camera.
 - **AC-118.** The year is decoration: it is not page text, screen readers skip it, it takes no clicks and it does not cross the depth ruler. The front card does not cover it: in landscape it sits to the card's left on two lines, in portrait below it on one. It lines up with the depth ruler. Between two roles, the leaving card passes in front. It does not show without JavaScript, with reduced motion, with forced colors, in portrait under 48rem wide or 56rem tall, in landscape under 75rem wide, or when it would be less than 120 px.
 
-### The Work pulse (PR C)
+### The Work pulse
 
 Approved 2026-12-23: the opening motion (M-10, M-11) plus the pulse (M-21).
 
@@ -74,7 +74,7 @@ Approved 2026-12-23: the opening motion (M-10, M-11) plus the pulse (M-21).
 - **AC-122.** The stack never closes in view, also when the page opens at `/#work`.
 - **AC-123.** Labels are never clipped (AC-28), there are no new dependencies and the performance budgets hold.
 
-### Full-width closing (PR D)
+### Full-width closing
 
 Approved 2026-12-23, with an animated entrance (M-22).
 
@@ -83,7 +83,7 @@ Approved 2026-12-23, with an animated entrance (M-22).
 - **AC-126.** The question rises line by line once, when it is seen and the page is still, and only `transform` changes. Without JavaScript, with reduced motion or in print it is still; it is never hidden while already in view.
 - **AC-127.** "Say hi", the CV, the nav's arrival mark and the performance budgets are unchanged.
 
-### Share card and SEO (PR E)
+### Share card and SEO
 
 Approved 2026-12-24. The card is graphite with name and photo only, instead of the hero capture that T-46 described. The description names neither the person nor the job, and there is no `og:site_name`, so a chat preview does not repeat itself. `me.jpg` is kept. The photo is now the one chosen for About.
 
@@ -93,7 +93,7 @@ Approved 2026-12-24. The card is graphite with name and photo only, instead of t
 - **AC-131.** `sitemap.xml` and `robots.txt` answer 200; `robots.txt` points at the sitemap. The 404 page has neither the canonical nor the home page's data.
 - **AC-132.** Lighthouse SEO of 95 or more locally, with no visible change, no new dependencies and no added JavaScript.
 
-### `/versions` and 404 (PR F)
+### `/versions` and 404
 
 Approved 2026-12-24. v1 is only linked and photographed. v2 shows "December 2026"; v1 has no date.
 
@@ -103,7 +103,7 @@ Approved 2026-12-24. v1 is only linked and photographed. v2 shows "December 2026
 - **AC-136.** `/versions` has its own title, description and canonical, no JSON-LD, and is in the sitemap. The footer links "All versions".
 - **AC-137.** AA contrast in light and dark, nothing clipped from 320 px, Lighthouse of 95 or more, and everything still with reduced motion.
 
-### Color palettes and circular reveal (PR G)
+### Color palettes and circular reveal
 
 Approved 2026-12-24. Aurora is violet with a turquoise glow; lima is lime green with a yellow one.
 
@@ -113,7 +113,7 @@ Approved 2026-12-24. Aurora is violet with a turquoise glow; lima is lime green 
 - **AC-141.** Without JavaScript the page is coral and the dots are not there.
 - **AC-142.** The hero lines take the new color without the pointer moving; from 320 px the name, the dots (24 px targets) and the theme switch fit; with forced colors there are no dots. No new dependencies, within the performance budgets.
 
-### Command palette and skip link (PR H)
+### Command palette and skip link
 
 Approved 2026-12-24, adding the palettes as commands and the "Skip to content" link that RF-02 asked for.
 
@@ -124,7 +124,7 @@ Approved 2026-12-24, adding the palettes as commands and the "Skip to content" l
 - **AC-147.** The footer hint and the nav key only show with a fine pointer and JavaScript; the nav one from 40rem, without overlapping anything. It sits between the section links and the color dots, as a magnifier and a key cap, parted from the settings by a rule.
 - **AC-148.** The first Tab shows "Skip to content" and it leads to the content, also without JavaScript.
 
-### About code portrait (PR I)
+### About code portrait
 
 Chosen by Ilmar on prototypes, 2026-12-24: the portrait written with lines of code, the office photo, and light copy with the same words and two bold phrases. The share card and the JSON-LD image use the same photo.
 
@@ -146,7 +146,7 @@ Approved 2026-12-24, chosen on prototypes. It replaces the "Say hi" button of Co
 - **AC-162.** Without JavaScript, without the sending key and in print, the section is the question, the email and "Say hi". A build with the key shows the sentence from the first paint.
 - **AC-163.** No new dependencies, the sending code is requested only when something is sent, and the performance budgets hold.
 
-## WhatsApp
+### WhatsApp
 
 A link to `wa.me/ilmarlopez`, by username so that no phone number is published: with the other links, in the command palette, and as a second button under the sentence.
 

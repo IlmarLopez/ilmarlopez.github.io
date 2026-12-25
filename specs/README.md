@@ -4,12 +4,12 @@ What the site must do, how it is built and what was measured. Visual rules live 
 
 | Document | Content |
 |---|---|
-| [001 · spec](001-portfolio-v2/spec.md) | Requirements and acceptance criteria of the v2 site |
-| [001 · motion](001-portfolio-v2/motion.md) | Every animation: trigger, timing and reduced-motion behavior |
-| [001 · plan](001-portfolio-v2/plan.md) | Branches, approval points and definition of done |
-| [001 · tasks](001-portfolio-v2/tasks.md) | Each task and whether it was done |
-| [001 · evidence](001-portfolio-v2/evidence.md) | Measurements and what is still untested |
-| [002 · spec](002-enhancements/spec.md) | Features added after the launch, with their acceptance criteria |
+| [001 · spec](001-site/spec.md) | Requirements and acceptance criteria of the v2 site |
+| [001 · animations](001-site/animations.md) | Every animation: trigger, timing and reduced-motion behavior |
+| [001 · plan](001-site/plan.md) | Branches, approval points and definition of done |
+| [001 · tasks](001-site/tasks.md) | Each task and whether it was done |
+| [001 · measurements](001-site/measurements.md) | Measurements and what is still untested |
+| [002 · spec](002-features/spec.md) | Features added after the launch, with their acceptance criteria |
 
 Where 002 and 001 disagree, 002 is newer and wins.
 
@@ -29,6 +29,6 @@ Code, checks and commit messages cite these, so a number is never reused or chan
 | `RF-`, `RNF-` | Functional and non-functional requirement | 001 spec |
 | `RV-` | Versioning requirement | 001 spec |
 | `AC-` | Acceptance criterion (001 below 100, 002 from 101) | both specs |
-| `M-` | Animation | 001 motion |
+| `M-` | Animation | 001 animations |
 | `T-` | Task | 001 tasks |
 | `Q` | Question decided by Ilmar | 001 spec |
