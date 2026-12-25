@@ -25,3 +25,12 @@ export function useCommandPalette() {
 
   return { state, toggle }
 }
+
+/** The keys that open the palette, as the visitor's keyboard names them. The server's HTML says ⌘K until mounted. */
+export function useCommandKeys() {
+  const keys = ref('⌘K')
+  onMounted(() => {
+    if (!/Mac|iPhone|iPad/.test(navigator.platform)) keys.value = 'Ctrl K'
+  })
+  return keys
+}

@@ -3,6 +3,10 @@ import { profile } from '~/data/profile'
 
 // Plain anchors: on the home page they scroll in place, and from /versions or the 404 page they load the
 // home page at that section. The targets arrive with the sections (T-26 onwards).
+// A key in the nav suggests the command palette (Q6): with a mouse, a script and room for it.
+const { toggle } = useCommandPalette()
+const keys = useCommandKeys()
+
 const links = [
   { label: 'Experience', href: '/#experience' },
   { label: 'Work', href: '/#work' },
@@ -24,6 +28,17 @@ const links = [
           </li>
           <li><PaletteSwitch /></li>
           <li><ThemeSwitch /></li>
+          <li class="nav-commands">
+            <button
+              type="button"
+              class="cursor-pointer rounded-pill whitespace-nowrap border border-rule bg-transparent px-(--space-sm) py-(--space-xs) text-sm text-ink-2 transition-[background-color,scale] duration-(--dur-micro) ease-out hover:bg-paper-2 active:scale-97"
+              title="Commands"
+              aria-keyshortcuts="Meta+K Control+K"
+              @click="toggle($event.currentTarget as HTMLElement)"
+            >
+              <span class="visually-hidden">Commands </span><kbd>{{ keys }}</kbd>
+            </button>
+          </li>
         </ul>
         <!-- The coral line under the link of the section on screen. The script gives it a place (--nx, --ny) and a width (--nw). -->
         <span class="nav-ind max-md:hidden" aria-hidden="true"></span>
@@ -33,6 +48,26 @@ const links = [
 </template>
 
 <style scoped>
+.nav-commands {
+  display: none;
+}
+
+/* From 40rem: in a narrower window the name, the dots and the theme switch already fill the row. */
+@media (min-width: 40rem) and (hover: hover) and (pointer: fine) {
+  :global(.js .site-nav .nav-commands) {
+    display: list-item;
+  }
+}
+
+/* Wide enough for "Ctrl K", so the links do not move when the name of the keys changes. */
+.nav-commands button {
+  min-width: 4.25rem;
+}
+
+.nav-commands kbd {
+  font-family: var(--font-body);
+}
+
 /* A coral line grows under the link on hover and focus. */
 .nav-link {
   text-decoration: none;

@@ -222,8 +222,8 @@ await main('commands', async (t, { open }) => {
       assertEqual(await settled(() => site.page.evaluate(() => location.pathname), '/versions'), '/versions', 'path after "All versions"')
       await run(site.page, 'Top')
       assertEqual(await settled(() => site.page.evaluate(() => [location.pathname, Math.round(scrollY)]), ['/', 0]), ['/', 0], 'path and scrollY after "Top" from /versions')
-      // Leaving /versions cuts off a capture that was still on its way: not a problem of the page.
-      assertEqual(site.problems.filter((line) => !/^request failed: .*\/_ipx\//.test(line)), [], 'console problems')
+      // Leaving /versions cuts off a capture or its payload that was still on its way: not a problem of the page.
+      assertEqual(site.problems.filter((line) => !/^request failed: .*(\/_ipx\/|\/_payload\.json)/.test(line)), [], 'console problems')
     } finally {
       await site.close()
     }
@@ -377,12 +377,56 @@ await main('commands', async (t, { open }) => {
     })
   }
 
-  await t.check('AC-147 on a touch screen and without JavaScript the footer offers no shortcut', async () => {
+  for (const [system, keys] of [['MacIntel', '⌘K'], ['Win32', 'Ctrl K']]) {
+    await t.check(`AC-147 on ${system} the nav has a "${keys}" key on every page, which opens the palette`, async () => {
+      const site = await open({ initScripts: [{ fn: (platform) => Object.defineProperty(Navigator.prototype, 'platform', { configurable: true, get: () => platform }), arg: system }] })
+      try {
+        const s = soft()
+        for (const route of ROUTES) {
+          await site.goto(route)
+          const key = site.page.locator('.site-nav .nav-commands button')
+          s.equal([await key.isVisible(), await eventually(() => key.locator('kbd').textContent(), keys), await key.getAttribute('title')], [true, keys, 'Commands'], `${route}: shown, the keys and the tooltip`)
+          await key.click()
+          await site.page.waitForSelector('.cmdk[open]')
+          await site.page.keyboard.press('Escape')
+          s.equal(await eventually(() => site.page.evaluate(() => Boolean(document.activeElement?.closest('.nav-commands'))), true), true, `${route}: the focus is back on the key`)
+        }
+        s.done()
+      } finally {
+        await site.close()
+      }
+    })
+  }
+
+  await t.check('AC-147 the key in the nav keeps its width, and fits beside the rest from 640 px', async () => {
+    const found = {}
+    for (const [width, system] of [[640, 'Win32'], [961, 'Win32'], [1280, 'Win32'], [1280, 'MacIntel'], [639, 'Win32']]) {
+      const site = await open({ viewport: { width, height: 800 }, initScripts: [{ fn: (platform) => Object.defineProperty(Navigator.prototype, 'platform', { configurable: true, get: () => platform }), arg: system }] })
+      try {
+        await site.goto('/')
+        found[`${width} ${system}`] = await site.page.evaluate(() => {
+          const boxes = [...document.querySelectorAll('.site-nav a, .site-nav button')].filter((el) => el.offsetParent).map((el) => el.getBoundingClientRect())
+          const key = document.querySelector('.nav-commands button').getBoundingClientRect()
+          return {
+            overlaps: boxes.some((a, i) => boxes.slice(i + 1).some((b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom && b.top < a.bottom)),
+            outside: boxes.some((box) => box.left < 0 || box.right > document.documentElement.clientWidth),
+            width: Math.round(key.width),
+          }
+        })
+      } finally {
+        await site.close()
+      }
+    }
+    const fits = { overlaps: false, outside: false, width: 68 }
+    assertEqual(found, { '640 Win32': fits, '961 Win32': fits, '1280 Win32': fits, '1280 MacIntel': fits, '639 Win32': { ...fits, width: 0 } }, 'by width and system')
+  })
+
+  await t.check('AC-147 on a touch screen and without JavaScript neither the footer nor the nav offers the shortcut', async () => {
     for (const options of [{ viewport: VIEWPORTS.phone, touch: true }, { viewport: VIEWPORTS.tablet, touch: true }, { javaScriptEnabled: false }]) {
       const site = await open(options)
       try {
         await site.goto('/')
-        assertEqual(await site.page.locator('footer .commands').isVisible(), false, JSON.stringify(options))
+        assertEqual([await site.page.locator('footer .commands').isVisible(), await site.page.locator('.nav-commands').isVisible()], [false, false], `footer, nav: ${JSON.stringify(options)}`)
       } finally {
         await site.close()
       }

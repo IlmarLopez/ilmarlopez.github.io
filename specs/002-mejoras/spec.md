@@ -121,7 +121,7 @@ Paso 0 aprobado por Ilmar el 2026-12-24, con dos agregados: las paletas de color
 - **AC-144.** Escribir filtra, las flechas dan la vuelta, Enter y el clic ejecutan, cada comando hace lo suyo y, sin resultados, lo dice.
 - **AC-145.** Combobox y listbox con `aria-activedescendant`; axe no encuentra fallos graves.
 - **AC-146.** El código no se pide hasta el primer uso, el JavaScript inicial sigue en 120 KB o menos y nada se anima.
-- **AC-147.** La pista del pie solo aparece con puntero fino y JavaScript.
+- **AC-147.** La pista del pie y la tecla ⌘K de la nav (agregada el mismo día, a petición de Ilmar, para que se descubra) solo aparecen con puntero fino y JavaScript; la de la nav desde 40 rem, sin chocar con nada.
 - **AC-148.** El primer Tab muestra «Skip to content» y lleva al contenido, también sin JavaScript.
 
 ## Pruebas

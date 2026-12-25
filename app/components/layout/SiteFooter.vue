@@ -4,10 +4,7 @@ import { profile } from '~/data/profile'
 // The hint for the command palette (Q6): only with a mouse and a script. It names the keys of the visitor's system
 // and opens the palette when clicked.
 const { toggle } = useCommandPalette()
-const keys = ref('⌘K')
-onMounted(() => {
-  if (!/Mac|iPhone|iPad/.test(navigator.platform)) keys.value = 'Ctrl K'
-})
+const keys = useCommandKeys()
 </script>
 
 <template>
