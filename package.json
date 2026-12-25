@@ -13,6 +13,7 @@
     "verify:theme": "node scripts/verify/theme.mjs",
     "verify:palette": "node scripts/verify/palette.mjs",
     "verify:nav": "node scripts/verify/nav.mjs",
+    "verify:commands": "node scripts/verify/commands.mjs",
     "verify:hero": "node scripts/verify/hero.mjs",
     "verify:journey": "node scripts/verify/journey.mjs",
     "verify:scene": "node scripts/verify/scene.mjs",
