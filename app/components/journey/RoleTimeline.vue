@@ -110,6 +110,7 @@ const rows = experience.filter((role) => role.state !== 'education').length
 .tenure :deep(.axis) {
   grid-column: 2;
   position: relative;
+  container-type: inline-size;
   height: var(--row);
   border-top: var(--rule-hair) solid var(--color-ink);
 }
@@ -135,6 +136,13 @@ const rows = experience.filter((role) => role.state !== 'education').length
   right: 0;
   color: var(--color-ink);
   font-weight: 600;
+}
+
+/* With very large text a phone's axis has room for the first year and "Now" only. */
+@container (max-width: 9em) {
+  .tenure :deep(.year ~ .year.y3) {
+    display: none;
+  }
 }
 
 /* In flight the bars are drawn when the role arrives, and the line for today lands last. The first card
@@ -174,6 +182,28 @@ const rows = experience.filter((role) => role.state !== 'education').length
 
   .tenure :deep(.year.y3) {
     display: block;
+  }
+}
+
+/* Forced colors paint every background as the canvas, which would erase the chart. System colors are kept:
+   the role of the card in the text color, the others and the year lines in grey, today in the highlight. */
+@media (forced-colors: active) {
+  .tenure :deep(.bar) {
+    background: GrayText;
+  }
+
+  .tenure :deep(.row[data-self] .bar) {
+    background: CanvasText;
+  }
+
+  /* The year lines are a gradient, which forced colors drop unless the box opts out. */
+  .tenure :deep(.grid) {
+    forced-color-adjust: none;
+    background: repeating-linear-gradient(90deg, GrayText 0 var(--rule-hair), transparent var(--rule-hair) var(--yr, 10%));
+  }
+
+  .tenure :deep(.grid)::after {
+    background: Highlight;
   }
 }
 

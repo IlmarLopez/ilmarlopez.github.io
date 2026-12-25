@@ -303,7 +303,12 @@ kbd {
 }
 
 @media (forced-colors: active) {
+  .option:not([aria-selected='true']) {
+    border-left-color: Canvas;
+  }
+
   .option[aria-selected='true'] {
+    border-left-color: Highlight;
     outline: 2px solid Highlight;
     outline-offset: -2px;
   }
