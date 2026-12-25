@@ -14,10 +14,10 @@
 ## 0. Current state
 
 - v2 is live at `ilmarlopez.com` and `www.ilmarlopez.com`, built from `main` on Cloudflare Pages (since 2026-12-22). The tag `v2.0.0` dates from 2026-11-24.
-- v1 is live at `v1.ilmarlopez.com`, built from `release/v1` (tag `v1.0.0`, commit `1c0814b`). It is never changed.
+- v1 is live at `v1.ilmarlopez.com`, built from `release/v1`. It is not changed, with one exception Ilmar approved on 2026-12-24: commit `38b07f9` removed the location and other metadata from its two photos. The tag `v1.0.0` stays at `1c0814b`.
 - Work goes `feat/*` → `v2` → `main`. Ilmar approves merges to `main`.
 - Stack: Nuxt 4.7.0 and Tailwind CSS 4.3.5, static output. Motion is CSS plus plain DOM code in client plugins, with a 2D canvas for the hero lines and the About portrait. GSAP and Lenis are not installed.
-- Kept assets: `public/img/hero/me.jpg`, `public/img/hero/me_v1.jpg`, `public/files/Ilmar-Lopez-CV.pdf` and `public/favicon.ico`.
+- Kept assets: `public/files/Ilmar-Lopez-CV.pdf` and `public/favicon.ico`. The two original photos (`me.jpg`, `me_v1.jpg`) left `main` and `v2` on 2026-12-24: unused, and they carried the location where they were taken.
 
 **Specified here but not built** (details in [tasks](tasks.md)):
 
@@ -278,7 +278,7 @@ The principles, the table of every animation (M-01 to M-25) and the review proce
 | **RNF-01** | Mobile Lighthouse ≥ 95 in the 4 categories on `/` and `/versions` | O-1 |
 | **RNF-02** | LCP < 1.5 s, CLS < 0.05, INP < 200 ms. "4G" means Lighthouse's default mobile throttling (simulated Slow 4G), stricter than real 4G | O-2 |
 | **RNF-03** | Initial JS of `/` ≤ 120 KB gzip. Work, dialog and palette chunks are not requested before their trigger | O-3 |
-| **RNF-04** | Images in AVIF/WebP with explicit `width` and `height`. `me.jpg` (5.3 MB, 4896×6528) is never served at original size. `<NuxtImg>` variants are generated at build (IPX) | AC-14 |
+| **RNF-04** | Images in AVIF/WebP with explicit `width` and `height`. No photo is published at its camera size or with camera metadata | AC-14 |
 | **RNF-05** | WCAG 2.2 AA: contrast; focus visible and not hidden by the sticky nav (2.4.11); targets ≥ 24×24 (2.5.8); one `h1` per page; the flight has a text alternative (roles are DOM text, the ruler is `aria-hidden`); focus only on the front plane; `NuxtRouteAnnouncer` on client navigation | AC-15 |
 | **RNF-06** | SEO: meta, Open Graph, JSON-LD, sitemap and robots | AC-16 |
 | **RNF-07** | Works without JS: content readable, critical actions degrade to links | AC-02 |
@@ -418,7 +418,7 @@ Performance is measured on a preview (see O-1 for SEO).
 **Versioning, repo and content**
 
 - **AC-22 (RV-01 to RV-04).** *Given* the launch, *when* verified, *then* `git rev-parse v1.0.0^{commit}` equals `origin/release/v1`; `https://v1.ilmarlopez.com` serves the `release/v1` build; MX and TXT records from `dig` are identical before and after; `ilmarlopez.com` resolves to the host (Cloudflare Pages) with valid HTTPS; and GitHub Pages is disabled (`gh api repos/IlmarLopez/ilmarlopez.github.io/pages` returns 404). **The last part is open** (RV-04).
-- **AC-23 (RV-07).** *Given* the history, *when* reviewed, *then* nothing was committed directly to `main` or `release/*`, the agent created no tags, `.github/workflows/cd.yml` does not exist and the 4 kept assets are present.
+- **AC-23 (RV-07).** *Given* the history, *when* reviewed, *then* nothing was committed directly to `main` or `release/*`, the agent created no tags, `.github/workflows/cd.yml` does not exist and the kept assets of section 0 are present.
 - **AC-24 (RF-19, RNF-09).** *Given* `dist`, *when* searched with `rg`, *then* there is no Countly, `axios`, `api.ilmarlopez.com`, WhatsApp, Facebook or Twitch; no employers' internal projects; only verified public repos; no invented metrics, clients or testimonials; and the "This portfolio" card and `versions.ts` name only technologies in `package.json`.
 - **AC-25 (RNF-10, RV-08).** *Given* the repo and `dist`, *when* inspected, *then* `public/_headers` has the immutable cache for `/_nuxt/*`, and the Web3Forms key is not in the repo, only in the Cloudflare Pages variables.
 
