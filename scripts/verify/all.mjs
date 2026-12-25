@@ -6,7 +6,7 @@ import { spawn } from 'node:child_process'
 import os from 'node:os'
 import { fileURLToPath } from 'node:url'
 
-const SUITES = ['selftest', 'theme', 'palette', 'nav', 'commands', 'hero', 'journey', 'scene', 'wow', 'sections', 'anchors', 'dialog', 'layout', 'nojs', 'reduced', 'a11y', 'seo', 'pages', 'js', 'redirects']
+const SUITES = ['selftest', 'theme', 'palette', 'nav', 'commands', 'hero', 'journey', 'scene', 'wow', 'sections', 'contact', 'anchors', 'dialog', 'layout', 'nojs', 'reduced', 'a11y', 'seo', 'pages', 'js', 'redirects']
 
 const jobs = Math.max(1, Math.floor(Number(process.env.VERIFY_JOBS)) || Math.ceil(os.availableParallelism() / 2))
 
