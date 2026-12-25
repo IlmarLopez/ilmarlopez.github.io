@@ -68,7 +68,7 @@ The visitor picks one with three 12px dots (24px targets) beside the theme switc
 ## About: the code portrait (spec 002, PR I)
 - Heading and copy on the left, the portrait on the right, centred on each other; stacked at ≤ 60rem. The copy is light (`--color-ink-2`, up to 1.5rem) with the role and what gets built in bold ink. A small underlined "Show the photo" under it.
 - The portrait is the cut-out photograph written with lines of sample Go and Python: the letters are windows onto a toned copy in the ink of the theme, with a thin outline in the accent. No frame, card or caption; shoulders and base fade out, so no rectangle shows.
-- It is written from the top down the first time it is seen (1.8s). A mouse, or a finger moving across it, opens a round lens onto the face; a click, a tap or the button shows it whole. Only the face, hair to chin, becomes the photograph, fading into the drawing: the outline and the shoulders stay written.
+- It is written from the top down the first time it is seen (1.8s). A mouse, or a finger moving across it, opens a round lens onto the photograph; a click, a tap or the button shows it. On a light page only the face, hair to chin, becomes the photograph, fading into the drawing, so the outline and the shoulders stay written; on a dark page the whole photograph shows.
 - The page ships the plain photograph and the drawing is added over it. With reduced motion it is complete at once; without scripts, in print and with forced colors the photograph is what shows.
 
 ## Selected work: stack inspector
@@ -95,7 +95,7 @@ The visitor picks one with three 12px dots (24px targets) beside the theme switc
 ## Command palette (spec 002, PR H)
 - ⌘K or Ctrl+K opens and closes it on every page. A native modal `<dialog>`, 35rem wide, 12vh from the top: a search field over a list in three groups (Navigate, Actions, Links). The selected command has the accent bar on its left and the second paper behind it. Nothing in it is animated (M-13), and a theme or color chosen there changes at once.
 - A command that has a link on the page follows that link, so it behaves as the link does.
-- It is suggested in two places, only where there is a mouse and a script: a small "⌘K" key in the nav beside the theme switch (from 40rem, named "Commands" in its tooltip) and "Commands ⌘K" in the footer. "Ctrl K" away from Apple systems; clicking either opens the palette.
+- It is suggested in two places, only where there is a mouse and a script: a magnifier with a small "⌘K" key cap in the nav, after the section links and parted from the color dots and theme switch by a thin rule (from 40rem, no pill, named "Commands" in its tooltip) and "Commands ⌘K" in the footer. "Ctrl K" away from Apple systems; clicking either opens the palette.
 - **Skip link:** "Skip to content", the first Tab stop on every page, an ink pill at the top left that is out of sight until focused.
 
 ## Sections

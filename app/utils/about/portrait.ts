@@ -1,8 +1,8 @@
 /**
  * M-25: the portrait of About, written with lines of code. The page ships the plain cut-out photograph; this draws
  * over it. The letters are windows onto a toned, sharpened copy of the photograph, so the face keeps its detail,
- * and the outline is in the accent. A round lens shows the real face under the pointer, and a click or the button
- * shows it whole; the outline and the shoulders stay written.
+ * and the outline is in the accent. A round lens shows the photograph under the pointer, and a click or the button
+ * shows it: whole on a dark page; on a light one only the face, so the outline and the shoulders stay written.
  *
  * Plain DOM code: AboutSection never hydrates. What does not depend on the colors (the letters, the tones, the
  * outline) is made once per size, so a change of theme or palette only repaints.
@@ -135,9 +135,10 @@ export async function mountPortrait(figure: HTMLElement): Promise<() => void> {
   const still = matchMedia('(prefers-reduced-motion: reduce)')
   const system = matchMedia('(prefers-color-scheme: dark)')
 
-  let parts: { width: number; height: number; face: Canvas; tones: Awaited<ReturnType<typeof measure>>; glyphs: Canvas; rim: Canvas } | null = null
+  let parts: { width: number; height: number; photo: Canvas; face: Canvas; tones: Awaited<ReturnType<typeof measure>>; glyphs: Canvas; rim: Canvas } | null = null
   let painted: Canvas | null = null
   let accent = ''
+  let dark = false
   let shown = 1
   let started = 0
   let frame = 0
@@ -170,7 +171,7 @@ export async function mountPortrait(figure: HTMLElement): Promise<() => void> {
     const rim = outline(image!, width * dpr, height * dpr, 2.5 * dpr)
     const face = faded(image!, width * dpr, height * dpr, FACE.solid, FACE)
     if (gone) return false
-    parts = { width, height, face, tones, glyphs, rim }
+    parts = { width, height, photo, face, tones, glyphs, rim }
     surface!.width = width * dpr
     surface!.height = height * dpr
     return true
@@ -187,7 +188,7 @@ export async function mountPortrait(figure: HTMLElement): Promise<() => void> {
     one.fillRect(0, 0, 1, 1)
     const [r, g, b] = one.getImageData(0, 0, 1, 1).data as unknown as [number, number, number]
     // Light ink means a dark page: then the light of the photograph is what gets written.
-    const dark = r + g + b > 382
+    dark = r + g + b > 382
 
     const [tone, toneContext] = canvas(tones.width, tones.height)
     const pixels = toneContext.createImageData(tones.width, tones.height)
@@ -252,8 +253,12 @@ export async function mountPortrait(figure: HTMLElement): Promise<() => void> {
       screen!.beginPath()
       screen!.arc(lens.x * scale, lens.y * scale, lens.r * scale, 0, 2 * Math.PI)
       screen!.clip()
-      // Over the drawing, not instead of it: what the face does not cover stays written.
-      screen!.drawImage(parts.face, 0, 0)
+      // The lens is the photograph. Grown past a lens on a light page, it is the face laid over the drawing.
+      if (!dark && (full || lens.r > radius() + 1)) screen!.drawImage(parts.face, 0, 0)
+      else {
+        screen!.clearRect(0, 0, surface!.width, surface!.height)
+        screen!.drawImage(parts.photo, 0, 0)
+      }
       screen!.restore()
     }
     if (shown > 0 && shown < 1) {

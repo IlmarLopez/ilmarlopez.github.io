@@ -268,8 +268,8 @@ await main('sections', async (t, { open, base }) => {
     }
   })
 
-  await t.check('AC-157: the face turns into the photograph; the shoulders and the outline stay written', async () => {
-    const site = await open({ viewport: VIEWPORTS.desktop })
+  await t.check('AC-157: the lens is the photograph; shown whole, a light page keeps the code around the face and a dark one does not', async () => {
+    const site = await open({ viewport: VIEWPORTS.desktop, colorScheme: 'light' })
     try {
       await site.goto('/')
       await site.page.evaluate(() => (document.documentElement.dataset.palette = 'aurora'))
@@ -287,20 +287,35 @@ await main('sections', async (t, { open, base }) => {
           for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 120 && d[i + 2] > 180 && d[i + 2] - d[i + 1] > 60) violet++
           return { chest, violet }
         })
+      const button = site.page.locator('[data-portrait-toggle]')
       const s = soft()
       const code = await read()
       const box = await site.page.locator('.portrait .art').boundingBox()
       await site.page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.86)
       await sleep(600)
-      s.ok((await read()).chest === code.chest, 'the lens changes nothing on the shoulders')
+      s.ok((await read()).chest !== code.chest, 'the lens shows the photograph on the shoulders too')
       await site.page.mouse.move(2, 2)
       await sleep(600)
-      await site.page.locator('[data-portrait-toggle]').click()
+      await button.click()
       await sleep(900)
-      const shown = await read()
-      s.ok((await warmth(site.page)) > 30, `the face is the photograph (warmth ${await warmth(site.page)})`)
-      s.ok(shown.chest === code.chest, 'the shoulders are still the code')
-      s.ok(code.violet > 500 && shown.violet > code.violet * 0.8, `the outline stays: ${code.violet} before, ${shown.violet} after`)
+      const light = await read()
+      s.ok((await warmth(site.page)) > 30, `light: the face is the photograph (warmth ${await warmth(site.page)})`)
+      s.ok(light.chest === code.chest, 'light: the shoulders are still the code')
+      s.ok(code.violet > 500 && light.violet > code.violet * 0.8, `light: the outline stays: ${code.violet} before, ${light.violet} after`)
+      // On the way back the circle is still the face, not the whole photograph.
+      await button.click()
+      await sleep(60)
+      s.ok((await read()).chest === code.chest, 'light: closing does not flash the photograph')
+      await sleep(900)
+      await button.click()
+      await sleep(900)
+      await site.page.evaluate(() => (document.documentElement.dataset.theme = 'dark'))
+      await sleep(400)
+      const dark = await read()
+      s.ok((await warmth(site.page)) > 30 && dark.violet < 50, `dark: the whole photograph, no outline (${dark.violet})`)
+      await site.page.evaluate(() => (document.documentElement.dataset.theme = 'light'))
+      await sleep(400)
+      s.ok((await read()).chest === code.chest, 'back on a light page: the code is around the face again')
       s.done()
     } finally {
       await site.close()

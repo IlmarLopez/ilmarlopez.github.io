@@ -121,7 +121,7 @@ Paso 0 aprobado por Ilmar el 2026-12-24, con dos agregados: las paletas de color
 - **AC-144.** Escribir filtra, las flechas dan la vuelta, Enter y el clic ejecutan, cada comando hace lo suyo y, sin resultados, lo dice.
 - **AC-145.** Combobox y listbox con `aria-activedescendant`; axe no encuentra fallos graves.
 - **AC-146.** El código no se pide hasta el primer uso, el JavaScript inicial sigue en 120 KB o menos y nada se anima.
-- **AC-147.** La pista del pie y la tecla ⌘K de la nav (agregada el mismo día, a petición de Ilmar, para que se descubra) solo aparecen con puntero fino y JavaScript; la de la nav desde 40 rem, sin chocar con nada.
+- **AC-147.** La pista del pie y la tecla ⌘K de la nav (agregada el mismo día, a petición de Ilmar, para que se descubra) solo aparecen con puntero fino y JavaScript; la de la nav desde 40 rem, sin chocar con nada. Desde el 2026-12-24 (a petición de Ilmar) va entre los enlaces y los puntos de color, con lupa y tecla, separada de los ajustes por una línea.
 - **AC-148.** El primer Tab muestra «Skip to content» y lleva al contenido, también sin JavaScript.
 
 ### PR I: About con retrato de código
@@ -130,7 +130,7 @@ Ilmar eligió sobre prototipos, el 2026-12-24: el retrato escrito con líneas de
 
 - **AC-149.** Sin JavaScript, al imprimir, con colores forzados y sin canvas se ve la foto completa y quieta; titular y texto a la izquierda y retrato a la derecha, apilados en 60 rem o menos, sin scroll horizontal desde 320 px.
 - **AC-150.** El retrato se escribe una sola vez, al llegar a verse; uno que ya estaba a la vista, o con reduced-motion, está completo desde el principio.
-- **AC-151.** Puntero y dedo abren una lente sobre la cara; clic, toque y botón la muestran entera y vuelven al código (lo que se revela lo define AC-157). Con teclado no hay animación, y apoyar el dedo para hacer scroll no abre la lente.
+- **AC-151.** Puntero y dedo abren una lente sobre la foto; clic, toque y botón la muestran entera y vuelven al código (lo que se revela lo define AC-157). Con teclado no hay animación, y apoyar el dedo para hacer scroll no abre la lente.
 - **AC-152.** El retrato se repinta con el tema y la paleta, también si cambian mientras está fuera de la vista.
 - **AC-153.** Foto diferida con medidas explícitas, código del dibujo pedido solo al acercarse, sin dependencias nuevas y dentro de los presupuestos de rendimiento.
 
@@ -144,9 +144,9 @@ Aprobado por Ilmar el 2026-12-24.
 
 ## Vista de la foto en About (2026-12-24)
 
-La foto entera con su óvalo dejaba la playera gris y la cabeza suelta. Ahora solo la cara pasa a ser foto.
+En claro, la foto entera con su óvalo dejaba la playera gris y la cabeza suelta: ahí solo la cara pasa a ser foto.
 
-- **AC-157.** Al abrir la lente o pulsar el botón, la cara (del cabello a la barbilla) es la fotografía y se funde con el dibujo; el contorno y los hombros siguen en código. Sin JavaScript, en impresión y con colores forzados se ve la fotografía recortada, como antes.
+- **AC-157.** La lente muestra la fotografía en cualquier punto del retrato. Al pulsar el botón o hacer clic: en claro, solo la cara (del cabello a la barbilla) pasa a ser foto y el contorno y los hombros siguen en código; en oscuro se ve la fotografía completa. Cambiar de tema con la foto abierta cambia de una vista a la otra. (Ajustado el 2026-12-24 a petición de Ilmar.)
 
 ## Pruebas
 

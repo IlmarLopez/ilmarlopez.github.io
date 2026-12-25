@@ -411,13 +411,22 @@ await main('commands', async (t, { open }) => {
             overlaps: boxes.some((a, i) => boxes.slice(i + 1).some((b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom && b.top < a.bottom)),
             outside: boxes.some((box) => box.left < 0 || box.right > document.documentElement.clientWidth),
             width: Math.round(key.width),
+            // Among the links: after the last one shown, before the color dots.
+            order: key.width === 0 || (() => {
+              const link = [...document.querySelectorAll('.site-nav li a')].filter((el) => el.offsetParent).at(-1)?.getBoundingClientRect()
+              const dots = document.querySelector('.site-nav .nav-commands + li').getBoundingClientRect()
+              return (!link || link.right < key.left) && key.right < dots.left
+            })(),
+            start: Math.round(key.left),
           }
         })
       } finally {
         await site.close()
       }
     }
-    const fits = { overlaps: false, outside: false, width: 68 }
+    assertEqual(found['1280 Win32'].start, found['1280 MacIntel'].start, 'the bar does not move with the name of the keys')
+    for (const each of Object.values(found)) delete each.start
+    const fits = { overlaps: false, outside: false, width: 88, order: true }
     assertEqual(found, { '640 Win32': fits, '961 Win32': fits, '1280 Win32': fits, '1280 MacIntel': fits, '639 Win32': { ...fits, width: 0 } }, 'by width and system')
   })
 
