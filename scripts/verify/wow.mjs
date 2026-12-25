@@ -679,13 +679,16 @@ await main('wow', async (t, { base, open }) => {
     s.done()
   })
 
-  await t.check('on the field every text has AA contrast, at rest and under the pointer, and focus rings are coral', async () => {
+  await t.check('on the field every text has AA contrast, at rest and under the pointer, and focus rings take the accent, in every palette', async () => {
     const s = soft()
-    for (const colorScheme of ['light', 'dark']) {
+    for (const [colorScheme, palette] of ['light', 'dark'].flatMap((scheme) => ['coral', 'aurora', 'lima'].map((name) => [scheme, name]))) {
       const site = await open({ colorScheme, reducedMotion: 'reduce' })
       try {
         await site.goto('/')
+        await site.page.evaluate((name) => (document.documentElement.dataset.palette = name), palette)
         await site.page.locator('#contact').scrollIntoViewIfNeeded()
+        // Past the button's color transition, or the old palette is what gets measured.
+        await site.page.waitForTimeout(250)
         const ratios = () =>
           site.page.evaluate(() => {
             const pen = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
@@ -710,11 +713,11 @@ await main('wow', async (t, { base, open }) => {
             }
           })
         const check = (found, state) => {
-          s.ok(found.text >= 4.5 && found.label >= 4.5 && found.button >= 3, `${colorScheme}, ${state}: ${JSON.stringify(found)}`)
+          s.ok(found.text >= 4.5 && found.label >= 4.5 && found.button >= 3, `${palette} ${colorScheme}, ${state}: ${JSON.stringify(found)}`)
         }
         check(await ratios(), 'at rest')
         await site.page.locator('#contact .actions a').hover()
-        await site.page.waitForTimeout(100)
+        await site.page.waitForTimeout(250)
         check(await ratios(), 'hovering the button')
         const rings = await site.page.evaluate(() => {
           const accent = document.createElement('i')
@@ -728,7 +731,7 @@ await main('wow', async (t, { base, open }) => {
             return style.outlineStyle !== 'none' && style.outlineColor === wanted
           })
         })
-        s.equal(rings, Array(7).fill(true), `${colorScheme}: focus rings`)
+        s.equal(rings, Array(7).fill(true), `${palette} ${colorScheme}: focus rings`)
       } finally {
         await site.close()
       }
