@@ -61,7 +61,7 @@ async function fill(page, values) {
 /** Everything in Contact that reaches past a side of the window, and every blank that hides part of its text. */
 const clipped = (page) =>
   page.evaluate(() => {
-    const past = [...document.querySelectorAll('#contact :is(h2, .ask, .sentence, .blank, .send, .status, .mail, .copy, .socials, .done)')]
+    const past = [...document.querySelectorAll('#contact :is(h2, .ask, .sentence, .blank, .send, .wa, .status, .mail, .copy, .socials, .done)')]
       .filter((el) => el.getClientRects().length)
       .filter((el) => el.getBoundingClientRect().left < -0.5 || el.getBoundingClientRect().right > innerWidth + 0.5)
       .map((el) => `past the edge: ${el.className}`)
@@ -179,7 +179,7 @@ await main('contact', async (t, { base, open }) => {
         await page.keyboard.press('Tab')
         stops.push(await page.evaluate(() => document.activeElement.getAttribute('aria-label') ?? document.activeElement.textContent.trim()))
       }
-      s.equal(stops, ['What you want to build', 'Your email', '3 blanks left', EMAIL, 'Copy'], 'Tab order after the name')
+      s.equal(stops, ['What you want to build', 'Your email', '3 blanks left', 'Send on WhatsApp', EMAIL], 'Tab order after the name')
       await page.focus(blank('name'))
       await page.keyboard.type(PERSON.name)
       await page.keyboard.press('Enter')
@@ -322,6 +322,28 @@ await main('contact', async (t, { base, open }) => {
       } finally {
         await site.close()
       }
+    }
+    s.done()
+  })
+
+  await t.check('AC-164 "Send on WhatsApp" opens the chat with the blanks written, and sends nothing else', async () => {
+    const s = soft()
+    const site = await contact(open, base)
+    try {
+      await show(site.page)
+      const link = site.page.locator('#contact .wa')
+      const text = async () => new URL(await link.getAttribute('href')).searchParams.get('text')
+      s.equal((await link.getAttribute('href')).split('?')[0], 'https://wa.me/ilmarlopez', 'address')
+      s.equal(await text(), 'Hi Ilmar', 'nothing written')
+      await fill(site.page, { message: 'an app & a “site”?' })
+      s.equal(await text(), 'Hi Ilmar. I want to build an app & a “site”?.', 'only what to build')
+      await fill(site.page, { name: 'Ana', message: 'an app.' })
+      s.equal(await text(), 'Hi Ilmar, I’m Ana. I want to build an app.', 'name and what to build')
+      s.equal(await link.getAttribute('target'), '_blank', 'opens aside')
+      s.equal(site.mock.calls.length, 0, 'nothing sent by email')
+      s.equal(await site.page.locator('#contact .socials a[href="https://wa.me/ilmarlopez"]').count(), 1, 'also with the links')
+    } finally {
+      await site.close()
     }
     s.done()
   })

@@ -733,13 +733,14 @@ await main('wow', async (t, { base, open }) => {
           document.body.append(accent)
           const wanted = getComputedStyle(accent).color
           accent.remove()
-          return [...document.querySelectorAll('#contact a')].map((el) => {
+          // The WhatsApp button belongs to the sentence, which this plain section does not show.
+          return [...document.querySelectorAll('#contact a:not(.wa)')].map((el) => {
             el.focus({ focusVisible: true })
             const style = getComputedStyle(el)
             return style.outlineStyle !== 'none' && style.outlineColor === wanted
           })
         })
-        s.equal(rings, Array(7).fill(true), `${palette} ${colorScheme}: focus rings`)
+        s.equal(rings, Array(8).fill(true), `${palette} ${colorScheme}: focus rings`)
       } finally {
         await site.close()
       }
