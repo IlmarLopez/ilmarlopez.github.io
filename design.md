@@ -95,7 +95,7 @@ The visitor picks one with three 12px dots (24px targets) beside the theme switc
 ## Command palette (spec 002, PR H)
 - ⌘K or Ctrl+K opens and closes it on every page. A native modal `<dialog>`, 35rem wide, 12vh from the top: a search field over a list in three groups (Navigate, Actions, Links). The selected command has the accent bar on its left and the second paper behind it. Nothing in it is animated (M-13), and a theme or color chosen there changes at once.
 - A command that has a link on the page follows that link, so it behaves as the link does.
-- It is suggested in two places, only where there is a mouse and a script: a small "⌘K" key in the nav beside the theme switch (from 40rem, named "Commands" in its tooltip) and "Commands ⌘K" in the footer. "Ctrl K" away from Apple systems; clicking either opens the palette.
+- It is suggested in two places, only where there is a mouse and a script: a magnifier with a small "⌘K" key cap in the nav, after the section links and parted from the color dots and theme switch by a thin rule (from 40rem, no pill, named "Commands" in its tooltip) and "Commands ⌘K" in the footer. "Ctrl K" away from Apple systems; clicking either opens the palette.
 - **Skip link:** "Skip to content", the first Tab stop on every page, an ink pill at the top left that is out of sight until focused.
 
 ## Sections

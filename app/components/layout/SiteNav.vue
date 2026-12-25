@@ -3,7 +3,7 @@ import { profile } from '~/data/profile'
 
 // Plain anchors: on the home page they scroll in place, and from /versions or the 404 page they load the
 // home page at that section. The targets arrive with the sections (T-26 onwards).
-// A key in the nav suggests the command palette (Q6): with a mouse, a script and room for it.
+// A magnifier and a key cap among the links suggest the command palette (Q6): with a mouse, a script and room.
 const { toggle } = useCommandPalette()
 const keys = useCommandKeys()
 
@@ -26,19 +26,20 @@ const links = [
           <li v-for="link in links" :key="link.href" class="max-md:hidden">
             <a :href="link.href" class="nav-link">{{ link.label }}</a>
           </li>
-          <li><PaletteSwitch /></li>
-          <li><ThemeSwitch /></li>
           <li class="nav-commands">
             <button
               type="button"
-              class="cursor-pointer rounded-pill whitespace-nowrap border border-rule bg-transparent px-(--space-sm) py-(--space-xs) text-sm text-ink-2 transition-[background-color,scale] duration-(--dur-micro) ease-out hover:bg-paper-2 active:scale-97"
+              class="nav-key cursor-pointer whitespace-nowrap transition-[color,scale] duration-(--dur-micro) ease-out active:scale-97"
               title="Commands"
               aria-keyshortcuts="Meta+K Control+K"
               @click="toggle($event.currentTarget as HTMLElement)"
             >
+              <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6" /><path d="m10.6 10.6 3.4 3.4" /></svg>
               <span class="visually-hidden">Commands </span><kbd>{{ keys }}</kbd>
             </button>
           </li>
+          <li><PaletteSwitch /></li>
+          <li><ThemeSwitch /></li>
         </ul>
         <!-- The coral line under the link of the section on screen. The script gives it a place (--nx, --ny) and a width (--nw). -->
         <span class="nav-ind max-md:hidden" aria-hidden="true"></span>
@@ -48,8 +49,11 @@ const links = [
 </template>
 
 <style scoped>
+/* Among the links, because it goes places as they do; a rule parts it from the color and theme controls. */
 .nav-commands {
   display: none;
+  padding-right: var(--space-lg);
+  border-right: 1px solid var(--color-rule);
 }
 
 /* From 40rem: in a narrower window the name, the dots and the theme switch already fill the row. */
@@ -59,13 +63,42 @@ const links = [
   }
 }
 
-/* Wide enough for "Ctrl K", so the links do not move when the name of the keys changes. */
-.nav-commands button {
-  min-width: 4.25rem;
+.nav-key {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding-block: var(--space-xs);
+  color: var(--color-ink-2);
 }
 
-.nav-commands kbd {
+.nav-key svg {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+}
+
+/* Wide enough for "Ctrl K", so the links do not move when the name of the keys changes. */
+.nav-key kbd {
+  min-width: 4rem;
+  padding: var(--space-3xs) var(--space-xs);
+  border: 1px solid var(--color-rule);
+  border-bottom-width: 2px;
+  border-radius: var(--radius-card);
   font-family: var(--font-body);
+  font-size: var(--text-xs);
+  text-align: center;
+}
+
+@media (hover: hover) {
+  .nav-key:hover {
+    color: var(--color-ink);
+  }
+
+  .nav-key:hover kbd {
+    border-color: var(--color-muted);
+  }
 }
 
 /* A coral line grows under the link on hover and focus. */
