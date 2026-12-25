@@ -146,6 +146,12 @@ Approved 2026-12-24, chosen on prototypes. It replaces the "Say hi" button of Co
 - **AC-162.** Without JavaScript, without the sending key and in print, the section is the question, the email and "Say hi". A build with the key shows the sentence from the first paint.
 - **AC-163.** No new dependencies, the sending code is requested only when something is sent, and the performance budgets hold.
 
+## WhatsApp
+
+A link to `wa.me/ilmarlopez`, by username so that no phone number is published: with the other links, in the command palette, and as a second button under the sentence.
+
+- **AC-164.** "Send on WhatsApp" opens the chat with the name and what is to be built already written, with whichever of the two is filled. It sends nothing by email and needs no address.
+
 ### Forced colors and large text
 
 Approved 2026-12-24.

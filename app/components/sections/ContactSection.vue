@@ -29,6 +29,8 @@ const canSend = useRuntimeConfig().public.web3formsKey.trim().length > 0
         <input class="hp" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">
         <div class="row">
           <button type="button" class="send" data-empty>3 blanks left</button>
+          <!-- A link, so it opens with no pop-up to block. plugins/contact.client.ts writes what is in the blanks into it. -->
+          <a class="wa" :href="`${profile.whatsapp}?text=${encodeURIComponent('Hi Ilmar')}`" target="_blank" rel="noopener">Send on WhatsApp</a>
           <p id="say-status" class="status" role="status">Press Enter to send</p>
         </div>
       </div>
@@ -76,6 +78,13 @@ const canSend = useRuntimeConfig().public.web3formsKey.trim().length > 0
 .line,
 .line > span {
   display: block;
+}
+
+/* The question changes size between screen and print. Reduced motion gives everything a short transition, which
+   would leave the screen size until the next frame is drawn. */
+.big,
+.big * {
+  transition-property: none;
 }
 
 .mark {
@@ -283,7 +292,8 @@ const canSend = useRuntimeConfig().public.web3formsKey.trim().length > 0
 
 .send,
 .again,
-.copy {
+.copy,
+.wa {
   cursor: pointer;
   border: var(--rule-hair) solid color-mix(in oklab, var(--color-field-ink) 30%, transparent);
   border-radius: var(--radius-pill);
@@ -310,7 +320,18 @@ const canSend = useRuntimeConfig().public.web3formsKey.trim().length > 0
   color: var(--color-field-ink);
 }
 
-.send:active {
+.wa {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--space-2xl);
+  padding-inline: var(--space-xl);
+  text-decoration: none;
+  transition: border-color var(--dur-micro) var(--ease-out), scale var(--dur-micro) var(--ease-out);
+}
+
+.send:active,
+.wa:active {
   scale: 0.97;
 }
 
@@ -322,7 +343,8 @@ const canSend = useRuntimeConfig().public.web3formsKey.trim().length > 0
   }
 
   .again:hover,
-  .copy:hover {
+  .copy:hover,
+  .wa:hover {
     border-color: var(--color-field-ink);
   }
 }
@@ -384,7 +406,8 @@ const canSend = useRuntimeConfig().public.web3formsKey.trim().length > 0
 }
 
 @media (max-width: 40rem) {
-  .send {
+  .send,
+  .wa {
     width: 100%;
   }
 }

@@ -8,6 +8,8 @@ export interface Profile {
   /** The words of `about` set in bold: what a reader should leave with. */
   aboutStrong: readonly string[]
   email: string
+  /** By username, so that no phone number is published. */
+  whatsapp: string
   /** The closing question, one entry per line. */
   contactPrompt: readonly [string, string]
 }
@@ -22,5 +24,6 @@ export const profile: Profile = {
   ],
   aboutStrong: ['Senior Software Engineer at Stori', 'APIs and serverless services in Go and Python on AWS'],
   email: 'me@ilmarlopez.com',
+  whatsapp: 'https://wa.me/ilmarlopez',
   contactPrompt: ['Have something', 'to build?'],
 }

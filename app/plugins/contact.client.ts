@@ -53,8 +53,18 @@ function fit(blank: Blank) {
   requestAnimationFrame(() => settle(blank))
 }
 
+/** The WhatsApp link says what the blanks say so far. The visitor's address is not needed there. */
+function write(form: HTMLFormElement) {
+  const value = (name: HiField) => form.querySelector<Blank>(`[name="${name}"]`)!.value.trim()
+  const name = value('name')
+  const idea = value('message').replace(/[\s.!…]+$/, '')
+  const text = [name ? `Hi Ilmar, I’m ${name}.` : 'Hi Ilmar', idea && `I want to build ${idea}.`].filter(Boolean)
+  form.querySelector<HTMLAnchorElement>('.wa')!.href = `${profile.whatsapp}?text=${encodeURIComponent(text.join(name ? ' ' : '. '))}`
+}
+
 function refresh(form: HTMLFormElement) {
   blanks(form).forEach(fit)
+  write(form)
   const button = form.querySelector<HTMLButtonElement>('.send')!
   if (form.dataset.state === 'sending') return
   const left = blanks(form).filter((blank) => problemOf(fieldOf(blank), blank.value) !== null).length
