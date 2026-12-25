@@ -68,7 +68,7 @@ The visitor picks one with three 12px dots (24px targets) beside the theme switc
 ## About: the code portrait (spec 002, PR I)
 - Heading and copy on the left, the portrait on the right, centred on each other; stacked at ≤ 60rem. The copy is light (`--color-ink-2`, up to 1.5rem) with the role and what gets built in bold ink. A small underlined "Show the photo" under it.
 - The portrait is the cut-out photograph written with lines of sample Go and Python: the letters are windows onto a toned copy in the ink of the theme, with a thin outline in the accent. No frame, card or caption; shoulders and base fade out, so no rectangle shows.
-- It is written from the top down the first time it is seen (1.8s). A mouse, or a finger moving across it, opens a round lens onto the face; a click, a tap or the button shows it whole. Only the face, hair to chin, becomes the photograph, fading into the drawing: the outline and the shoulders stay written.
+- It is written from the top down the first time it is seen (1.8s). A mouse, or a finger moving across it, opens a round lens onto the photograph; a click, a tap or the button shows it. On a light page only the face, hair to chin, becomes the photograph, fading into the drawing, so the outline and the shoulders stay written; on a dark page the whole photograph shows.
 - The page ships the plain photograph and the drawing is added over it. With reduced motion it is complete at once; without scripts, in print and with forced colors the photograph is what shows.
 
 ## Selected work: stack inspector
