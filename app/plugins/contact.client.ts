@@ -6,6 +6,7 @@
  */
 import { profile } from '~/data/profile'
 import { problemMessage, problemOf, type HiField } from '~/utils/hi/validate'
+import { whatsappHref } from '~/utils/hi/whatsapp'
 
 type Blank = HTMLInputElement | HTMLTextAreaElement
 
@@ -57,8 +58,7 @@ function write(form: HTMLFormElement) {
   const value = (name: HiField) => form.querySelector<Blank>(`[name="${name}"]`)!.value.trim()
   const name = value('name')
   const idea = value('message').replace(/[\s.!…]+$/, '')
-  const text = [name ? `Hi Ilmar, I’m ${name}.` : 'Hi Ilmar', idea && `I want to build ${idea}.`].filter(Boolean)
-  form.querySelector<HTMLAnchorElement>('.wa')!.href = `${profile.whatsapp}?text=${encodeURIComponent(text.join(name ? ' ' : '. '))}`
+  form.querySelector<HTMLAnchorElement>('.wa')!.href = whatsappHref(name, idea && `I want to build ${idea}.`)
 }
 
 function say(form: HTMLFormElement, ...content: (string | Node)[]) {

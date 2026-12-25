@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { profile } from '~/data/profile'
 import { deliverMessage } from '~/utils/hi/deliver'
-import { HI_FIELDS, HI_HELP, problemMessage, problemOf, type HiField } from '~/utils/hi/validate'
+import { whatsappHref } from '~/utils/hi/whatsapp'
+import { HI_FIELDS, problemMessage, problemOf, type HiField } from '~/utils/hi/validate'
 
 // The "Say hi" dialog (RF-10, M-12). A native <dialog>: showModal() makes the page behind it inert and Esc closes it.
 // It is mounted by the layout on the first request and never before, so none of this is in the first load.
@@ -35,8 +36,19 @@ const confirmedFor = reactive({ name: '', email: '' })
 const problemFor = (field: HiField) => (touched[field] ? problemOf(field, values[field]) : null)
 const helpFor = (field: HiField) => {
   const problem = problemFor(field)
-  return problem ? problemMessage(field, problem) : HI_HELP[field]
+  return problem ? problemMessage(field, problem) : ''
 }
+
+// A link, so it opens with no pop-up to block. It needs no address and no key.
+const chat = computed(() => whatsappHref(values.name.trim(), values.message.trim()))
+
+// Answers to pick in one tap. They never write over words of the visitor's own.
+const PICKS = [
+  { label: 'An API', says: 'I want to build an API.' },
+  { label: 'A job offer', says: 'I have a job offer for you.' },
+  { label: 'Just saying hi', says: 'Just saying hi!' },
+]
+const own = computed(() => values.message !== '' && !PICKS.some((pick) => pick.says === values.message))
 
 function leave(field: HiField) {
   if (values[field] || touched[field]) touched[field] = true
@@ -199,63 +211,88 @@ onBeforeUnmount(() => {
     <div class="body">
       <div class="head">
         <h2 id="hi-h">Say hi</h2>
-        <button class="close" type="button" @click="dialog?.close()">Close</button>
+        <button class="close" type="button" @click="dialog?.close()">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" /></svg>
+          <span class="sr">Close</span>
+        </button>
       </div>
       <div ref="stage" class="stage">
         <div class="intro" :hidden="confirmed" data-fly style="--i: 0">
-          <p v-if="canSend">A few words are enough. It goes straight to my inbox.</p>
+          <p v-if="canSend">By email or WhatsApp. WhatsApp doesn’t need your address.</p>
           <p v-else>
             This version of the site has no key to send with. Write to <a :href="mailto">{{ profile.email }}</a> instead.
           </p>
-          <p class="note">All fields are required.</p>
         </div>
         <!-- `inert` once sent: the form is receding and must not take focus or clicks. -->
         <form novalidate :hidden="confirmed" :inert="status === 'sent'" @submit.prevent="send">
           <!-- The honeypot: a checkbox no person can reach or see. A bot that fills every input ticks it, and Web3Forms drops the message. -->
           <input ref="honeypot" class="hp" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" />
-          <div class="row" data-fly style="--i: 1">
+          <!-- A conversation: each question is the label of the answer under it. -->
+          <div data-fly style="--i: 1">
             <HiField
               id="hi-name"
               v-model="values.name"
               name="name"
-              label="Name"
               autocomplete="name"
               autocapitalize="words"
+              placeholder="I’m…"
               :readonly="status === 'sending'"
               :invalid="problemFor('name') !== null"
               :help="helpFor('name')"
               @blur="leave('name')"
-            />
-            <HiField
-              id="hi-email"
-              v-model="values.email"
-              name="email"
-              label="Email"
-              type="email"
-              autocomplete="email"
-              inputmode="email"
-              autocapitalize="off"
-              :spellcheck="false"
-              :readonly="status === 'sending'"
-              :invalid="problemFor('email') !== null"
-              :help="helpFor('email')"
-              @blur="leave('email')"
-            />
+            >
+              <template #label>Hi! <span aria-hidden="true">👋</span> Who am I talking to?</template>
+            </HiField>
           </div>
           <div data-fly style="--i: 2">
             <HiField
               id="hi-message"
               v-model="values.message"
               name="message"
-              label="Message"
               multiline
-              rows="4"
+              rows="2"
               autocomplete="off"
+              placeholder="Tell me about it…"
               :readonly="status === 'sending'"
               :invalid="problemFor('message') !== null"
               :help="helpFor('message')"
               @blur="leave('message')"
-            />
+            >
+              <template #label>What do you want to build?</template>
+              <template #before>
+                <div class="picks" role="group" aria-label="Quick answers">
+                  <button
+                    v-for="pick in PICKS"
+                    :key="pick.label"
+                    type="button"
+                    :aria-pressed="values.message === pick.says"
+                    :disabled="own || status === 'sending'"
+                    @click="values.message = pick.says"
+                  >
+                    {{ pick.label }}
+                  </button>
+                </div>
+              </template>
+            </HiField>
+          </div>
+          <div data-fly style="--i: 3">
+            <HiField
+              id="hi-email"
+              v-model="values.email"
+              name="email"
+              type="email"
+              autocomplete="email"
+              inputmode="email"
+              autocapitalize="off"
+              placeholder="you@email.com"
+              :spellcheck="false"
+              :readonly="status === 'sending'"
+              :invalid="problemFor('email') !== null"
+              :help="helpFor('email')"
+              @blur="leave('email')"
+            >
+              <template #label>Where can I write you back?</template>
+            </HiField>
           </div>
           <!-- Always in the page, so the screen reader has a live region before the text arrives. -->
           <p class="status" role="alert" :data-shown="failed || undefined" data-fly style="--i: 3">
@@ -264,10 +301,11 @@ onBeforeUnmount(() => {
             </template>
           </p>
           <div class="actions" data-fly style="--i: 3">
-            <BaseButton type="submit" class="action send" :disabled="!canSend" :aria-busy="status === 'sending'">
+            <BaseButton type="submit" variant="accent" class="action send" :disabled="!canSend" :aria-busy="status === 'sending'">
               <span class="spin" aria-hidden="true"></span>
-              <span>{{ status === 'sending' ? 'Sending' : 'Send' }}</span>
+              <span>{{ status === 'sending' ? 'Sending' : 'Send email →' }}</span>
             </BaseButton>
+            <a class="wa" :href="chat" target="_blank" rel="noopener">Send on WhatsApp</a>
             <p class="alt">
               Or write to <a :href="mailto">{{ profile.email }}</a>
             </p>
@@ -295,7 +333,7 @@ onBeforeUnmount(() => {
   position: fixed;
   inset: 0;
   box-sizing: border-box;
-  width: min(35rem, calc(100% - var(--space-lg)));
+  width: min(30rem, calc(100% - var(--space-lg)));
   max-width: none;
   height: fit-content;
   max-height: min(92dvh, 46rem);
@@ -304,8 +342,8 @@ onBeforeUnmount(() => {
   overflow: auto;
   overscroll-behavior: contain;
   border: var(--rule-hair) solid var(--color-rule);
-  border-radius: var(--radius-card);
-  background: var(--color-paper);
+  border-radius: var(--radius-bubble);
+  background: var(--color-paper-2);
   color: var(--color-ink);
 }
 
@@ -389,7 +427,6 @@ onBeforeUnmount(() => {
 }
 
 .body {
-  padding: var(--space-xl) var(--space-xl) 0;
   perspective: 900px;
   perspective-origin: 76% 34%;
 }
@@ -400,9 +437,10 @@ onBeforeUnmount(() => {
 
 .head {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: var(--space-md);
+  padding: var(--space-lg) var(--space-lg) 0;
 }
 
 .head h2 {
@@ -413,34 +451,51 @@ onBeforeUnmount(() => {
   text-wrap: balance;
 }
 
-/* There is no Cancel button: this one and Esc close it. The pseudo-element makes the target larger than the word. */
+/* There is no Cancel button: this one and Esc close it. */
 .close {
-  position: relative;
-  padding: var(--space-xs) 0;
-  font: inherit;
-  font-size: var(--text-sm);
-  color: var(--color-muted);
-  background: none;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  color: var(--color-ink);
+  background: var(--color-paper-3);
   border: 0;
+  border-radius: 50%;
   cursor: pointer;
-  transition: color var(--dur-micro) var(--ease-out);
+  transition: background-color var(--dur-micro) var(--ease-out);
 }
 
-.close::before {
-  content: '';
+.close svg {
+  width: 0.875rem;
+  height: 0.875rem;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+}
+
+.sr {
   position: absolute;
-  inset: -8px -12px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 @media (hover: hover) {
   .close:hover {
-    color: var(--color-ink);
+    background: var(--color-rule);
   }
 }
 
 .intro {
-  margin-top: var(--space-sm);
-  color: var(--color-ink-2);
+  padding: var(--space-2xs) var(--space-lg) var(--space-md);
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+  font-size: var(--text-sm);
+  color: var(--color-muted);
 }
 
 .intro p {
@@ -453,26 +508,57 @@ onBeforeUnmount(() => {
   color: var(--color-ink);
 }
 
-.intro .note {
-  margin-top: var(--space-2xs);
-  font-size: var(--text-sm);
-  color: var(--color-muted);
-}
-
 form {
   display: grid;
+  padding-top: var(--space-md);
+  background: radial-gradient(90% 55% at 100% 100%, color-mix(in oklab, var(--color-accent) 14%, transparent), transparent);
+}
+
+form > div:not(.actions),
+.status[data-shown] {
+  margin-inline: var(--space-lg);
+}
+
+.picks {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   gap: var(--space-xs);
-  margin-top: var(--space-lg);
 }
 
-.row {
-  display: grid;
-  gap: var(--space-xs) var(--space-md);
+.picks button {
+  min-height: 2.25rem;
+  padding: 0 var(--space-md);
+  font: inherit;
+  font-size: var(--text-sm);
+  color: var(--color-ink);
+  background: var(--color-paper-2);
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition:
+    background-color var(--dur-micro) var(--ease-out),
+    border-color var(--dur-micro) var(--ease-out),
+    scale var(--dur-micro) var(--ease-out);
 }
 
-@media (min-width: 40rem) {
-  .row {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+.picks button:active {
+  scale: 0.97;
+}
+
+.picks button[aria-pressed='true'] {
+  border-color: var(--color-accent);
+  background: color-mix(in oklab, var(--color-accent) 18%, var(--color-paper-2));
+}
+
+.picks button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+@media (hover: hover) {
+  .picks button:enabled:hover {
+    border-color: var(--color-accent);
   }
 }
 
@@ -510,9 +596,10 @@ form {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-md) var(--space-lg);
-  padding: var(--space-sm) 0 var(--space-xl);
-  background: var(--color-paper);
+  gap: var(--space-sm);
+  padding: var(--space-md) var(--space-lg) var(--space-lg);
+  border-top: var(--rule-hair) solid var(--color-rule);
+  background: var(--color-paper-2);
 }
 
 /* Every button in the dialog (Send, and Close on the confirmation) has the same size. */
@@ -520,6 +607,38 @@ form {
   min-height: 52px;
   min-width: 9rem;
   padding-inline: var(--space-lg);
+}
+
+/* Side by side where both fit, so the sheet stays short; one under the other below that. */
+.actions .send,
+.actions .wa {
+  flex: 1 1 10rem;
+  min-width: 0;
+  padding-inline: var(--space-sm);
+}
+
+.wa {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding-inline: var(--space-lg);
+  border: var(--rule-hair) solid var(--color-accent);
+  border-radius: var(--radius-pill);
+  color: var(--color-ink);
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color var(--dur-micro) var(--ease-out), scale var(--dur-micro) var(--ease-out);
+}
+
+.wa:active {
+  scale: 0.97;
+}
+
+@media (hover: hover) {
+  .wa:hover {
+    background: var(--color-paper-3);
+  }
 }
 
 .spin {
@@ -538,6 +657,8 @@ form {
 }
 
 .alt {
+  flex: 1 0 100%;
+  text-align: center;
   margin: 0;
   font-size: var(--text-sm);
   color: var(--color-muted);
@@ -568,7 +689,7 @@ form {
   align-content: center;
   justify-items: start;
   gap: var(--space-md);
-  margin-top: var(--space-lg);
+  padding: var(--space-lg);
 }
 
 .js .sent {
@@ -639,7 +760,7 @@ form {
     max-height: calc(var(--vvh, 100dvh) - var(--space-lg));
     margin: 0;
     border-bottom: 0;
-    border-radius: var(--radius-card) var(--radius-card) 0 0;
+    border-radius: var(--radius-bubble) var(--radius-bubble) 0 0;
     opacity: 1;
     transform: translateY(100%);
     transition:
@@ -662,16 +783,23 @@ form {
     transform: translateY(100%);
   }
 
-  .body {
-    padding: var(--space-lg) var(--space-md) 0;
+  .head {
+    padding-inline: var(--space-md);
+  }
+
+  .intro,
+  .sent {
+    padding-inline: var(--space-md);
+  }
+
+  form > div:not(.actions),
+  .status[data-shown] {
+    margin-inline: var(--space-md);
   }
 
   .actions {
+    padding-inline: var(--space-md);
     padding-bottom: max(var(--space-lg), env(safe-area-inset-bottom));
-  }
-
-  .actions .send {
-    width: 100%;
   }
 }
 </style>

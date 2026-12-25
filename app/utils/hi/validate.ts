@@ -5,16 +5,10 @@
 
 export type HiField = 'name' | 'email' | 'message'
 
-export const HI_FIELDS: readonly HiField[] = ['name', 'email', 'message']
+/** In the order the dialog asks them: the focus goes to the first one that needs something. */
+export const HI_FIELDS: readonly HiField[] = ['name', 'message', 'email']
 
 export type HiProblem = 'empty' | 'format'
-
-/** What each field says about itself while it is fine. A problem replaces this line, it does not add a second one. */
-export const HI_HELP: Record<HiField, string> = {
-  name: 'What I should call you.',
-  email: 'Only used to reply to you.',
-  message: 'What you have in mind, in a few lines.',
-}
 
 const PROBLEMS: Record<HiField, Record<HiProblem, string>> = {
   // A name has no format to get wrong, so both entries are the same sentence.

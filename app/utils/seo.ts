@@ -32,6 +32,7 @@ function person() {
     // WhatsApp is a way to write, not a profile.
     sameAs: socials.filter((social) => social.id !== 'whatsapp').map((social) => social.href),
     email: profile.email,
+    contactPoint: { '@type': 'ContactPoint', contactType: 'professional inquiries', url: profile.whatsapp, availableLanguage: ['es', 'en'] },
     knowsLanguage: ['es', 'en'],
     alumniOf: school && { '@type': 'CollegeOrUniversity', name: school.name },
   }

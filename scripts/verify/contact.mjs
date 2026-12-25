@@ -180,7 +180,7 @@ await main('contact', async (t, { base, open }) => {
         await page.keyboard.press('Tab')
         stops.push(await page.evaluate(() => document.activeElement.getAttribute('aria-label') ?? document.activeElement.textContent.trim()))
       }
-      s.equal(stops, ['What you want to build', 'Your email', 'Send email →', 'Send on WhatsApp', EMAIL], 'Tab order after the name')
+      s.equal(stops, ['What you want to build', 'Your email', 'Send email →', 'Send on WhatsApp to Ilmar Lopez', EMAIL], 'Tab order after the name')
       await page.focus(blank('name'))
       await page.keyboard.type(PERSON.name)
       await page.keyboard.press('Enter')
