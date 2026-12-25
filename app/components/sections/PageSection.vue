@@ -144,6 +144,11 @@ withDefaults(defineProps<{ id: string; headingId: string; title: string; layout?
   gap: var(--space-xl);
 }
 
+/* A column that may be narrower than what is in it: a long word typed in the sentence must not widen the page. */
+.closing .body {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .closing .heading {
   color: var(--color-field-muted);
   font-size: var(--text-lg);

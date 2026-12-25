@@ -41,10 +41,11 @@ Choreography is decided with Emil Kowalski's skills (`emil-design-eng`). If they
 | M-19 | Time chart | The plane reaches the camera. The first card's chart is drawn from the first frame (spec 002) | `scaleX` 0 → 1 of each bar (left origin) and `opacity` of the today line | Bar 420 ms; today line 220 ms after 450 ms; `--ease-out` | Other roles first, the card's role last (120 ms + 80 ms per place) | Reverses | Bars drawn |
 | M-20 | Arrival mark | The glide from a click on Work, Tools or Contact stops (also on pressing the link of the section on screen, and on opening at `/#work`, `/#tools`, `/#contact`) | `scaleX` 0 → 1 and `opacity` 1 → 0 of a coral line (0.075em; 3px in Contact) under the heading, out of the flow. `utils/nav/spy.ts` sets and removes `data-arrived` | 1900 ms: draws 400, holds 1100, fades 400; `--ease-out` for draw and fade | None | Wheel, touch or key before the glide stops cancels it; another nav click moves it; the same link restarts it | Still line for the same 1.9 s |
 | M-21 | Work stack pulse (spec 002) | With M-10 as the stack settles; alone if the stack was already in view when the script arrived | `opacity` 0 → 1 → 0 of a coral layer on each plate | 420 ms per plate, `--ease-out` | Bottom to top, every 120 ms; with M-10, from 600 ms | A new pick restarts it on that stack | No pulse; none with forced colors |
-| M-22 | The closing question (spec 002) | First time ≥ 50 % visible and the page still for 150 ms, only if it was out of view before | `translateY` of each line from below its own edge (100 % + 0.4em) to 0, clipped | 700 ms (`--dur-stack`), `--ease-out` | 120 ms between the two lines | One-shot | Visible |
+| M-22 | The closing sentence, or the question without it (spec 002) | First time half of what can show is visible and the page still for 150 ms, only if it was out of view before; at once if focus reaches it | `translateY` of each line from below its own edge (100 % + 0.4em) to 0, clipped | 700 ms (`--dur-stack`), `--ease-out` | 120 ms between the question's two lines; the sentence rises as one | One-shot | Visible |
 | M-23 | `/versions`: the capture comes up from depth (spec 002) | Scroll (`animation-timeline: view()`), from entry to 45 % of cover | `translateZ` −260px and a rotation → flat, with its sheets | Scroll-linked, `linear` | None | Follows the scroll both ways | Still; also without `animation-timeline` |
 | M-24 | 404 plane stack (spec 002) | On load; then a fine pointer | `translate` of each plane | 700 ms; lean 220 ms; `--ease-out` | 60 ms between planes | The lean continues from where it is | Open and still |
 | M-25 | About code portrait (spec 002) | First time ≥ 30 % visible, only if out of view before; then pointer, finger, click or button | The portrait is written top down on a canvas; a round lens uncovers the photo | 1800 ms, ease-out; the lens follows the pointer | None | The lens continues from where it is | Complete at once; the lens jumps. The button is not animated from the keyboard |
+| M-26 | The answer to the sentence (spec 002) | The message was accepted | `opacity` 0 → 1 and `translateY` 14px → 0; the line under a blank changes color and thickness at once or over 220 ms | 420 ms (`--dur-long`), `--ease-out` | None | "Write another" goes back at once | Instant |
 
 ## Motion without an ID
 
@@ -53,7 +54,7 @@ Choreography is decided with Emil Kowalski's skills (`emil-design-eng`). If they
 - The depth ruler fill follows the camera; its labels change color over 220 ms.
 - Small feedback: the palette dot shrinks on press (120 ms), and the role name's underline thickens on hover (220 ms).
 
-**Deliberately not animated:** the palette, the skip link, the footer, Tools, and Contact beyond M-20 and M-22 (and M-15 once built), and anything that would follow the pointer outside the hero and the 404. Experience and Work animate only as M-02, M-03, M-18, M-19 and M-09, M-10, M-11, M-21 say.
+**Deliberately not animated:** the palette, the skip link, the footer, Tools, and Contact beyond M-20, M-22 and M-26 (and M-15 once built), and anything that would follow the pointer outside the hero and the 404. Experience and Work animate only as M-02, M-03, M-18, M-19 and M-09, M-10, M-11, M-21 say.
 
 ## Process
 
