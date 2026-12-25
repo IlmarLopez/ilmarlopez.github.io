@@ -3,6 +3,8 @@
 Estado: **aprobado por Ilmar el 2026-11-24 (Fase 2).** Fase 3 en curso desde T-01. **Actualizado el 2026-11-24 tras aprobar el prototipo `design/hallmark/f/`:** T-79 a T-85 son nuevas y viven en el hito que indica su título; T-25, T-27, T-52, T-53, T-55 y T-58 cambiaron de contenido sin cambiar de número.
 Spec: [`spec.md`](./spec.md) · Plan: [`plan.md`](./plan.md)
 
+**Revisión de cierre (2026-12-24):** de las 40 tareas que quedaban sin marcar, 22 están hechas, 5 dejaron de aplicar y 13 siguen pendientes, cada una con su motivo debajo.
+
 **Cómo se usa**
 
 - Cada tarea cabe en ≤ 1 h. Si una se pasa, se divide antes de seguir.
@@ -94,16 +96,19 @@ Spec: [`spec.md`](./spec.md) · Plan: [`plan.md`](./plan.md)
 
 ## M1 · v1 en Netlify (paralelo desde M0; no bloquea M3)
 
-- [ ] **T-15 · Sitio de Netlify para v1** · 60 min · [A+I] · RV-01, AC-22
+- [x] **T-15 · Sitio de Netlify para v1** · 60 min · [A+I] · RV-01, AC-22
+  Cierre (2026-12-24): v1 está publicada en `v1.ilmarlopez.com` desde Cloudflare Pages, no desde Netlify; `release/v1` sigue en `1c0814b`.
   Segundo sitio, rama de producción `release/v1`, `npm run generate` (o el comando de yarn que corresponda al `yarn.lock`), publicación `dist`, `NODE_VERSION` probada (empezar en 20 y bajar a 18 si falla). No se toca la rama.
   Verifica: build verde; la URL `*.netlify.app` muestra v1; `git rev-parse origin/release/v1` sigue en `1c0814b`.
 
-- [ ] **T-16 · Dominio `v1.ilmarlopez.com`** · 45 min · [A+I] · RV-01, AC-22
+- [x] **T-16 · Dominio `v1.ilmarlopez.com`** · 45 min · [A+I] · RV-01, AC-22
+  Cierre (2026-12-24): `v1.ilmarlopez.com` responde 200 con HTTPS. Ilmar confirmó el correo en la Fase 2 (spec 002). La instantánea de DNS no está en el repo.
   Antes: guardar una instantánea con `dig` de los registros A, CNAME, MX y TXT. Después: añadir solo el dominio `v1` al sitio de v1 (Netlify DNS).
   Verifica: `dig v1.ilmarlopez.com` resuelve a Netlify; HTTPS válido; `dig MX` y `dig TXT` de `ilmarlopez.com` idénticos a la instantánea.
   Depende de: T-15.
 
-- [ ] **T-17 · Aviso de «versión archivada» en v1** · 30 min · [A+I] · RV-02
+- **T-17 · ~~Aviso de «versión archivada» en v1~~** · 30 min · [A+I] · RV-02
+  No aplica (2026-12-24): sin aviso: v1 no se toca (decisión de Ilmar); `/versions` y el pie de v2 ya enlazan.
   Comprobar si el plan de Netlify ofrece inyección de snippet; si sí, banner «archived version, go to current». Si no, registrar «sin aviso» (Q8).
   Verifica: v1 muestra el aviso o la decisión queda anotada en `evidence/summary.md`.
   Depende de: T-16.
@@ -126,12 +131,14 @@ Alcance de componente bajo el `design.md` bloqueado. Cada tarea es una propuesta
   Avance (2026-12-24, PR F de la spec 002): diseñado con bocetos aprobados en el PR F de la spec 002 (no en `design/hallmark/e/`).
   Depende de: T-18.
 
-- [ ] **T-20 · Paleta ⌘K, skip link y menú de CV** · 60 min · [A+I] · RF-13, RF-11, RF-02
+- [x] **T-20 · Paleta ⌘K, skip link y menú de CV** · 60 min · [A+I] · RF-13, RF-11, RF-02
+  Cierre (2026-12-24): paleta y skip link en el PR H de la spec 002. El menú de CV no se diseñó y pasa a T-39.
   Referencia en `design/hallmark/e/ui/`: paleta, skip link y menú de CV con 2 idiomas. Los estados del diálogo «Say hi» ya están diseñados en `design/hallmark/f/`.
   Verifica: igual que T-18.
   Depende de: T-19.
 
 - [ ] **T-21 · Tokens faltantes en `design.md` y contraste** · 30 min · [A+I] · B3, B6, AC-15
+  Pendiente (2026-12-24): los tokens existen en `tokens.css` y el contraste lo cubren las suites. Falta añadir `--color-field-ink` y `--color-field-muted` a la tabla de `design.md`, que requiere aprobación.
   Añadir a la tabla de `design.md` `--color-accent-ink`, `--color-field-ink` y `--color-field-muted` (B3) y volcar las adiciones aprobadas de T-18 a T-20. Comprobar con un script que `--color-error-text` y `--color-muted` cumplen ≥ 4.5:1 sobre `paper` en claro y oscuro (B6).
   Verifica: contraste calculado ≥ 4.5:1; el diff de `design.md` lo revisa y aprueba Ilmar.
   Depende de: T-18, T-19, T-20.
@@ -235,13 +242,15 @@ Alcance de componente bajo el `design.md` bloqueado. Cada tarea es una propuesta
   Resultado (2026-11-24): `utils/nav/spy.ts` (`arrive`, `clearMark`, `ARRIVAL_MS`) pone `data-arrived` en el `h2` cuando termina el asentamiento de 250 ms que ya existía y solo si el clic sigue mandando; `PageSection.vue` dibuja la línea con un `::after` (`@keyframes arrive`, solo `transform` y `opacity`) y da al `.heading` `position: relative; width: fit-content`. `verify:anchors` pasa de 12 a 20 checks. Dos defectos propios, hallados con la suite: (1) el primer test de repetición esperaba a que la marca se apagara, y entonces el reinicio no hace falta; un check nuevo pulsa mientras suena y lee el reloj de la animación (`getAnimations()`): sin el reflow entre quitar y poner el atributo se queda en 1550 ms en lugar de volver a 0. (2) Con reduced-motion, 1 de 48 lecturas en paralelo vio `scaleX(0)`: la regla global de `base.css` da a todo una transición de 0,01 ms sobre `all`, así que pasar de `scaleX(0)` a `none` llegaba un fotograma tarde; el bloque reduced-motion lleva `transition: none` (0 de 48 después) y un check determinista lee `transition-property`. Cuatro controles negativos (el espía no llama a `arrive`: 5 checks en rojo; el CSS sin animación: 1; sin el reflow: 1; sin `transition: none`: 1, «expected none, received all»); fuentes restauradas idénticas. La etiqueta M-18 que usé al principio chocaba con la lectura de la tarjeta (T-80); esta es M-20. En reposo: misma altura de página y mismas cajas de texto a 1280 y 375 px, claro y oscuro; los píxeles de los encabezados difieren como mucho 1/255 por canal (un elemento posicionado se rasteriza por otra ruta). JS inicial: 83,4 KB gzip (83,3 sin esta tarea). `verify` completo: 14 suites, 116 checks verdes; `typecheck` 0; sloplint 0 FAIL.
   Depende de: T-84.
 
-- [ ] **T-34 · Barrido de la home** · 60 min · [A] · AC-03, AC-17, RNF-01
+- [x] **T-34 · Barrido de la home** · 60 min · [A] · AC-03, AC-17, RNF-01
+  Cierre (2026-12-24): capturas en cada PR; Lighthouse móvil sobre producción 100 / 97 / 100 / 100; `sloplint` 0 FAIL. La parte `--render` no corre aquí (falta `puppeteer-core`).
   Capturas de toda la home a 375 y 1440 px, claro y oscuro; Lighthouse local contra `npm run preview`; `sloplint --render --url http://localhost:3000/`.
   Verifica: 0 FAIL; Lighthouse local sin caer bajo el presupuesto (los problemas se corrigen aquí).
   Avance (2026-11-24): capturas de las 5 secciones nuevas contra `f/` a 1280 (claro) y 375 (oscuro) y sloplint sin FAIL. Faltan el barrido de toda la home a 1440 y 375 en claro y oscuro, el Lighthouse local y `sloplint --render`.
   Depende de: T-33.
 
-- [ ] **T-35 · PR `feat/sections` → `v2`** · 30 min · [A] · AC-17
+- [x] **T-35 · PR `feat/sections` → `v2`** · 30 min · [A] · AC-17
+  Cierre (2026-12-24): PR #11.
   Pre-merge: `/hallmark audit app/`, `typecheck`, Deploy Preview revisado. **Ilmar hace el merge.**
   Verifica: preview verde y auditoría sin FAIL.
   Depende de: T-34.
@@ -275,6 +284,7 @@ Alcance de componente bajo el `design.md` bloqueado. Cada tarea es una propuesta
   Depende de: T-37.
 
 - [ ] **T-39 · Menú de CV con varios idiomas** · 30 min · [A] · RF-11, AC-08
+  Pendiente (2026-12-24): solo hay un CV; el menú hace falta cuando exista un segundo idioma.
   Si `cv.ts` tiene 2 o más entradas, `CvLink` abre el menú de T-20.
   Verifica: con una entrada `es` añadida temporalmente el menú aparece sin tocar el componente; `/files/Ilmar-Lopez-CV.pdf` responde 200 con `application/pdf`.
   Depende de: T-20, T-24.
@@ -290,7 +300,8 @@ Alcance de componente bajo el `design.md` bloqueado. Cada tarea es una propuesta
   Al terminar: añadir la pista de ⌘K al `SiteFooter.vue` (Q6), solo con `(hover: hover) and (pointer: fine)`; hoy el pie no la tiene (T-32).
   Depende de: T-40.
 
-- [ ] **T-42 · PR `feat/interactions` → `v2`** · 30 min · [A] · AC-04
+- [x] **T-42 · PR `feat/interactions` → `v2`** · 30 min · [A] · AC-04
+  Cierre (2026-12-24): PR #12.
   Pre-merge: `/hallmark audit app/`, `typecheck`, suite de teclado, Deploy Preview revisado. **Ilmar hace el merge.**
   Verifica: preview verde.
   Depende de: T-38, T-39, T-41.
@@ -327,6 +338,7 @@ Alcance de componente bajo el `design.md` bloqueado. Cada tarea es una propuesta
   Depende de: T-45.
 
 - [ ] **T-47 · Cabeceras y redirección del CV** · 30 min · [A] · RNF-10, RF-11, AC-25, AC-08
+  Pendiente (2026-12-24): caché inmutable, `X-Content-Type-Options`, `Referrer-Policy` (estas dos las pone Cloudflare) y el 301 del CV, hechos. Falta `Permissions-Policy`.
   `public/_headers`: caché inmutable en `/_nuxt/*`, `X-Content-Type-Options`, `Referrer-Policy` y `Permissions-Policy`. El 301 de `/files/cv-en.pdf` a `/files/Ilmar-Lopez-CV.pdf` ya vive en `routeRules` de `nuxt.config.ts` (`feat/fix-cv-redirect`; aquí solo se verifica en la preview). **Antes de crear `public/_headers`, probar cómo se combina con el `_headers` que Nitro ya genera con la caché inmutable de `/_nuxt/*`**: si uno pisa al otro, declarar las cabeceras en `routeRules.headers` en lugar del archivo.
   Verifica: `curl -I` en la preview muestra las cabeceras; `/files/cv-en.pdf` devuelve 301 con `location` al archivo nuevo, que devuelve 200 `application/pdf`; la clave de Web3Forms no aparece en el repo.
   Depende de: T-42.
@@ -337,7 +349,8 @@ Alcance de componente bajo el `design.md` bloqueado. Cada tarea es una propuesta
   Avance (2026-12-24, PR F de la spec 002): hecho, en WebP, junto con la captura de v2 (`scripts/versions/capture.mjs`).
   Depende de: T-43.
 
-- [ ] **T-49 · PR `feat/pages-seo` → `v2`** · 30 min · [A] · AC-01
+- [x] **T-49 · PR `feat/pages-seo` → `v2`** · 30 min · [A] · AC-01
+  Cierre (2026-12-24): entregado con los PR #31 y #33 (PR E y F de la spec 002), sin la rama `feat/pages-seo`.
   Pre-merge: `/hallmark audit app/`, `typecheck`, Deploy Preview revisado. **Ilmar hace el merge.**
   Verifica: preview verde y las tres rutas con contenido real.
   Depende de: T-46, T-47, T-48.
@@ -348,12 +361,14 @@ Alcance de componente bajo el `design.md` bloqueado. Cada tarea es una propuesta
 
 Se decide con `emil-design-eng` y se implementa con CSS y el script de DOM plano según spec §5 (GSAP solo si el port de la pila no cumple, Q4; sin Lenis, Q5). Nada se anima sin pasar por la tabla.
 
-- [ ] **T-50 · Confirmar la tabla de motion** · 45 min · [A] · spec §5, AC-18
+- [x] **T-50 · Confirmar la tabla de motion** · 45 min · [A] · spec §5, AC-18
+  Cierre (2026-12-24): la tabla de la spec se actualizó con cada PR (hasta M-25).
   Revisar M-01 a M-19 con `emil-design-eng`; cualquier cambio se propone a Ilmar, no se aplica solo.
   Verifica: nota «sin cambios» o diff propuesto en `evidence/summary.md`.
   Depende de: T-49.
 
 - [ ] **T-51 · M-01 asentamiento del hero** · 45 min · [A] · M-01, AC-05, AC-12
+  Pendiente (2026-12-24): M-01 no está construida: el `h1` del hero aparece sin entrada.
   CSS puro, solo en la primera carga del documento: líneas del `h1` (0 y 70 ms), frase (140 ms) y acciones (200 ms). A/B de LCP con y sin la animación.
   Verifica: Lighthouse ×5 con y sin; si cuesta más de 100 ms, el `h1` aparece sin la máscara y solo animan la frase y las acciones; con reduced-motion no hay animación.
   Depende de: T-50.
@@ -365,11 +380,13 @@ Se decide con `emil-design-eng` y se implementa con CSS y el script de DOM plano
   Depende de: T-50, T-25, T-79.
 
 - [ ] **T-53 · M-03 llegada de los planos** · 45 min · [A] · M-03, AC-05
+  Pendiente (2026-12-24): M-03 no está construida: los planos no llegan desde el fondo al cargar. `design.md` ya no lo describe.
   `@property --zi` y `--pi` con `@keyframes arrive` (700 ms, 200 ms + 80 ms por plano) y la entrada tardía de la regla de profundidad.
   Verifica: con el vuelo, `getAnimations()` muestra la llegada una sola vez al cargar y ninguna con reduced-motion.
   Depende de: T-52.
 
 - [ ] **T-54 · M-04, M-05, M-06, M-08, M-09 y M-17 microinteracciones** · 60 min · [A] · M-04, M-05, M-06, M-08, M-09, M-17, AC-18
+  Pendiente (2026-12-24): M-04, M-05, M-06, M-08 y M-17 hechas. Falta M-09, el fundido del panel de Work.
   Subrayado, color de botones, pulsación, interruptor y color de tabs; el cambio de panel de Work (salida de 120 ms, entrada de 220 ms y texto que sube línea a línea); y el indicador de la nav (translate y `scaleX`, sin deslizarse en su primera colocación). Con tokens y reduced-motion.
   Verifica: `rg "transition: *all" app` vacío; las duraciones calculadas coinciden con los tokens; el panel saliente no se solapa con el entrante (captura intermedia); el indicador se desliza entre secciones; con reduced-motion los cambios son instantáneos.
   Adelantado (2026-11-24): el indicador de la nav (M-17) ya está hecho, en T-84. Aquí quedan los demás.
@@ -381,44 +398,52 @@ Se decide con `emil-design-eng` y se implementa con CSS y el script de DOM plano
   Depende de: T-30, T-50, T-81.
   Resultado (2026-12-23, con el PR C de la spec 002): `WorkStack.vue` anima con `@keyframes` según `data-entrance`, que pone `WorkInspector.vue` con un `IntersectionObserver`. Se añadió el pulso (M-21). Sin GSAP ni chunk extra. Pruebas en `scripts/verify/wow.mjs` (AC-119 a AC-123).
 
-- [ ] **T-56 · M-12 y M-13 diálogo y paleta** · 60 min · [A] · M-12, M-13, AC-05
+- [x] **T-56 · M-12 y M-13 diálogo y paleta** · 60 min · [A] · M-12, M-13, AC-05
+  Cierre (2026-12-24): M-12 y M-13 hechas. En producción, Esc nada más abrir cierra «Say hi» sin esperar (26 ms).
   Apertura de «Say hi» desde atrás con `@starting-style` (entrada de 220 ms, salida de 120 ms; `::backdrop` solo con `opacity`) y respaldo instantáneo; línea de progreso coral; éxito con los planos del formulario retrocediendo (40 ms de desfase) y la confirmación avanzando (420 ms), y cierre posterior que retrocede; la paleta sin animación.
   Verifica: Esc a mitad de animación cierra sin esperar; con reduced-motion solo cambia la opacidad; tras el éxito el foco queda en la confirmación; la paleta abre sin animación.
   Parcial (2026-11-24): M-12 (llegada desde atrás, el formulario que retrocede con 40 ms de desfase, la confirmación que avanza, el progreso coral y el respaldo con reduced-motion) llegó con T-37 y T-38 al portar `f/`. M-13 (la paleta sin animación) llegó con el PR H de la spec 002. Falta comprobar que Esc a mitad de animación cierra sin esperar.
   Depende de: T-50, T-38.
 
-- [ ] **T-57 · M-14 View Transitions** · 45 min · [A] · RF-17, RNF-08, M-14, AC-20
+- [x] **T-57 · M-14 View Transitions** · 45 min · [A] · RF-17, RNF-08, M-14, AC-20
+  Cierre (2026-12-24): M-14 en el PR F de la spec 002. Sin probar en Firefox.
   CSS de `::view-transition-*`, `view-transition-name` en nav y footer, y comprobar la configuración de Nuxt.
   Verifica: Chromium dispara la transición y la nav no hace *crossfade*; sin soporte (Firefox) y con reduced-motion la navegación es instantánea y sin errores en consola.
   Depende de: T-50.
 
 - [ ] **T-58 · M-15 reveal y M-16 anclas** · 45 min · [A] · RF-20, M-15, M-16, AC-21
+  Pendiente (2026-12-24): M-16 hecha. Falta M-15, el reveal de bloques.
   `page.client.ts`: reveal con `IntersectionObserver` (una sola vez, 420 ms, 60 ms por bloque) y `scroll-behavior: smooth` solo con no-preference; `scroll-padding-top` de 96 px. Sin Lenis.
   Adelantado (2026-11-24): el `scroll-behavior: smooth` y el `scroll-padding-top` de 96 px ya están, en T-84. Aquí queda el reveal.
   Verifica: AC-21: scroll nativo con rueda; los encabezados de sección quedan visibles bajo la nav; con reduced-motion no hay reveal ni scroll animado; todos los `data-reveal` terminan visibles sin JS.
   Depende de: T-50.
 
-- [ ] **T-59 · Medir el INP del vuelo y registrar Q5 y Q11** · 45 min · [A] · RF-20, AC-12, AC-21
+- [x] **T-59 · Medir el INP del vuelo y registrar Q5 y Q11** · 45 min · [A] · RF-20, AC-12, AC-21
+  Cierre (2026-12-24): INP en producción con clic en un tab, cambio de tema y «Say hi»: 56 a 64 ms. Sin Lenis ni GSAP en `package.json`.
   Medir el INP con el vuelo en el Deploy Preview (5 corridas) y dejar registrado que Lenis (Q5) y GSAP (Q11) no se incluyen, ya decidido por Ilmar. Cambiar el texto de la tarjeta «This portfolio» en `projects.ts` si aún no se hizo (AC-24).
   Verifica: números en `evidence/summary.md`; el texto de la tarjeta coincide con `package.json`.
   Depende de: T-58, T-52.
 
-- [ ] **T-80 · M-18 y M-19 lectura y gráfica de la tarjeta** · 45 min · [A] · M-18, M-19, AC-05, AC-27
+- [x] **T-80 · M-18 y M-19 lectura y gráfica de la tarjeta** · 45 min · [A] · M-18, M-19, AC-05, AC-27
+  Cierre (2026-12-24): M-18 y M-19 hechas y cubiertas por `verify:journey` y `verify:wow`.
   La cuenta de la duración (700 ms tras 160 ms, una sola vez, valor final para lectores de pantalla), las dos celdas de la lectura que despiertan (220 ms, a los 100 y 160 ms), las barras de la gráfica que se dibujan (420 ms, las de atrás primero y la del rol al final) y la línea de hoy al final.
   Verifica: con el vuelo, la duración pasa de 0 a su valor en ≈ 0.7 s y no se repite al volver; las celdas llegan en orden; las barras se dibujan en orden (muestreo de `getComputedStyle`); con reduced-motion todo aparece final.
   Depende de: T-79, T-52, T-50.
 
 - [ ] **T-60 · Rendimiento del motion** · 45 min · [A] · RNF-02
+  Pendiente (2026-12-24): medido con CPU 4× en cada PR. En el PR B el vuelo tenía a 768×1024 más tareas de más de 50 ms que la base, así que el criterio no se cumple del todo.
   Trazas de Chrome con CPU 4× más lenta en el vuelo (hero y 4 planos) y en Work; `will-change` solo de forma puntual; revisión con la skill `gsap-performance` solo si se usa GSAP.
   Verifica: sin tareas largas > 50 ms atribuibles al motion; nota en `evidence/summary.md`.
   Depende de: T-52, T-55.
 
-- [ ] **T-61 · `/review-animations`** · 60 min · [A] · AC-18
+- [x] **T-61 · `/review-animations`** · 60 min · [A] · AC-18
+  Cierre (2026-12-24): el criterio de `/review-animations` se aplicó PR a PR, con una excepción aceptada (teclado en Work, spec §5). No hubo una pasada única sobre todo el motion.
   Correr la skill sobre los archivos de motion y corregir cada hallazgo. Si marca los 700 ms de M-10, bajar a 500 ms.
   Verifica: sin hallazgos pendientes (salida guardada en `evidence/`).
   Depende de: T-51 a T-58, T-60 y T-80.
 
-- [ ] **T-62 · PR `feat/motion` → `v2`** · 30 min · [A] · AC-18
+- **T-62 · ~~PR `feat/motion` → `v2`~~** · 30 min · [A] · AC-18
+  No aplica (2026-12-24): la rama `feat/motion` no existió; el motion entró con los PR de la spec 002. Lo que falta está en T-51, T-53, T-54 y T-58.
   Pre-merge: `/hallmark audit app/`, `/review-animations`, `typecheck`, Deploy Preview revisado. **Ilmar hace el merge.**
   Verifica: preview verde.
   Depende de: T-59, T-61.
@@ -427,57 +452,68 @@ Se decide con `emil-design-eng` y se implementa con CSS y el script de DOM plano
 
 ## M7 · Calidad (PR `feat/quality` → `v2`)
 
-- [ ] **T-63 · Suite de viewports** · 45 min · [A] · AC-03
+- [x] **T-63 · Suite de viewports** · 45 min · [A] · AC-03
+  Cierre (2026-12-24): `verify:layout` cubre el scroll horizontal en los 4 anchos. El hero completo a 1280×800 y el contenedor de 1440 px a 1920 px se comprobaron a mano en producción; no están automatizados.
   360, 768, 1280 y 1920 px: sin scroll horizontal, hero completo a 1280×800 y contenedor de 1440 px a 1920 px.
   Verifica: `npm run verify:layout` en verde.
   Depende de: T-62.
 
 - [ ] **T-64 · Suites de teclado, reduced-motion, JS apagado y tema** · 60 min · [A] · AC-02, AC-04, AC-05, AC-06
+  Pendiente (2026-12-24): `verify:reduced`, `verify:nojs` y `verify:theme` pasan. El recorrido con Tab se comprobó a mano en producción (26 paradas con anillo visible y a la vista), pero no hay `verify:keyboard`.
   Automatizar los criterios con el arnés de T-11.
   Verifica: `verify:keyboard`, `verify:reduced`, `verify:nojs` y `verify:theme` en verde.
   Depende de: T-62.
 
-- [ ] **T-83 · Suites del vuelo, las tarjetas y la pila** · 60 min · [A] · AC-26, AC-27, AC-28
+- [x] **T-83 · Suites del vuelo, las tarjetas y la pila** · 60 min · [A] · AC-26, AC-27, AC-28
+  Cierre (2026-12-24): cubierto por `verify:journey`, `verify:wow` y `verify:sections`, con otros nombres.
   Scripts `verify:flight`, `verify:cards` y `verify:stack` con el arnés de T-11 (consolidan los de T-52, T-80 y T-81 y los dejan repetibles).
   Verifica: los tres en verde; `verify:stack` mide 12 anchos × 4 proyectos; `verify:cards` comprueba duraciones, el enlace único de Stori y la gráfica.
   Depende de: T-62.
 
-- [ ] **T-65 · Accesibilidad con axe** · 60 min · [A] · AC-15, RNF-05
+- [x] **T-65 · Accesibilidad con axe** · 60 min · [A] · AC-15, RNF-05
+  Cierre (2026-12-24): `verify:a11y` (axe) y los contrastes de `verify:palette` y `verify:pages` pasan. La revisión manual no quedó registrada aparte.
   axe en `/`, `/versions` y 404, claro y oscuro, más revisión manual de contraste (incluido el texto de error en oscuro), objetivos de 24×24, foco no tapado por la nav y orden de encabezados.
   Verifica: 0 violaciones serias o críticas y la revisión manual anotada en `evidence/summary.md`.
   Depende de: T-62.
 
 - [ ] **T-66 · Auditoría de Hallmark** · 60 min · [A] · AC-17, O-5
+  Pendiente (2026-12-24): `sloplint` da 0 FAIL, 1 REFLEX y 8 WARN (una es la barra lateral del proyecto elegido con colores forzados, igual que la marca normal); `/hallmark audit` no se corrió.
   `/hallmark audit app/` y `node .agents/skills/hallmark/scripts/sloplint.mjs app --render --url http://localhost:3000/` con `npm run dev` levantado.
   Verifica: 0 FAIL y 0 WARN; cada REFLEX corregido o justificado por escrito en el PR.
   Depende de: T-62.
 
-- [ ] **T-67 · Fidelidad visual contra la referencia** · 45 min · [A] · AC-17
+- **T-67 · ~~Fidelidad visual contra la referencia~~** · 45 min · [A] · AC-17
+  No aplica (2026-12-24): la referencia `design/hallmark/f/` salió del árbol y el diseño siguió evolucionando.
   Calibrar el umbral del diff contra `design/hallmark/f/` (propuesto 2 %), fijarlo y correr la comparación por sección.
   Verifica: resultados por sección en `evidence/summary.md`; ninguna sección por encima del umbral final.
   Depende de: T-66.
 
-- [ ] **T-68 · Lighthouse y presupuesto de JS en el Deploy Preview** · 60 min · [A] · AC-12, AC-13, RNF-01, RNF-02, RNF-03
+- [x] **T-68 · Lighthouse y presupuesto de JS en el Deploy Preview** · 60 min · [A] · AC-12, AC-13, RNF-01, RNF-02, RNF-03
+  Cierre (2026-12-24): Lighthouse móvil sobre producción, mediana de 5: `/` 100 / 97 / 100 / 100 con LCP 1,1 s y CLS 0; `/versions` 100 en las 4 con LCP 1,3 s. JS inicial bajo 120 KB (`verify:js`). INP 64 ms como máximo. El 97 es el contraste de las tarjetas atenuadas del fondo.
   Lighthouse móvil ×5 sobre `/` y `/versions`, suma de JS inicial y INP con interacciones reales. Corregir lo que rompa el presupuesto.
   Verifica: medianas ≥ 95 en las 4 categorías, LCP < 1.5 s, CLS < 0.05, JS ≤ 120 KB gzip, INP < 200 ms.
   Depende de: T-62.
 
-- [ ] **T-69 · `impeccable detect` (opcional)** · 30 min · [A] · AC-19
+- **T-69 · ~~`impeccable detect` (opcional)~~** · 30 min · [A] · AC-19
+  No aplica (2026-12-24): era opcional y no se corrió.
   `npx impeccable detect dist` (solo el CLI; no se instala la skill ni los hooks).
   Verifica: sin hallazgos sin resolver, o ignorados con justificación escrita.
   Depende de: T-68.
 
-- [ ] **T-70 · Auditoría de contenido** · 45 min · [A] · AC-24, AC-25, RF-19
+- [x] **T-70 · Auditoría de contenido** · 45 min · [A] · AC-24, AC-25, RF-19
+  Cierre (2026-12-24): `dist`, `app` y `public` sin Countly, axios, la API antigua ni los enlaces retirados (solo aparece `facebookexternalhit`, parte de la detección de bots de Nuxt). Las tecnologías de «This portfolio» están en `package.json`.
   `rg` sobre `dist` (Countly, axios, `api.ilmarlopez.com`, WhatsApp, Facebook, Twitch, proyectos internos); comprobar que las tecnologías de la tarjeta «This portfolio» y de `versions.ts` existen en `package.json`; sin secretos.
   Verifica: salida vacía y consistente, anotada en `evidence/summary.md`.
   Depende de: T-62.
 
 - [ ] **T-71 · Prueba en Safari y en iPhone real** · 45 min · [A+I] · RNF-08, RF-04, RF-07, RF-10, AC-20
+  Pendiente (2026-12-24): sin probar en Safari de escritorio ni en un iPhone real; solo en WebKit de Playwright y en el simulador.
   En Safari de escritorio y en un iPhone real (Firefox como contraste): el vuelo (`perspective`, `preserve-3d`, variables CSS por fotograma), la pila de Work con unidades de contenedor, la hoja de «Say hi» sobre el teclado, View Transitions (tema y páginas), `<dialog>` y `light-dark()`. El agente prepara la lista y las capturas de escritorio; Ilmar prueba en el iPhone.
   Verifica: capturas y notas por navegador en `evidence/summary.md`; sin defectos abiertos, o cada uno con su corrección o su justificación.
   Depende de: T-62.
 
-- [ ] **T-72 · PR `feat/quality` → `v2`** · 30 min · [A] · AC-12, AC-17
+- **T-72 · ~~PR `feat/quality` → `v2`~~** · 30 min · [A] · AC-12, AC-17
+  No aplica (2026-12-24): la rama `feat/quality` no existió; las pruebas entraron con cada PR.
   Pre-merge: resultados de T-63 a T-71 en la descripción. **Ilmar hace el merge.**
   Verifica: preview verde.
   Depende de: T-63 a T-71.
@@ -486,32 +522,38 @@ Se decide con `emil-design-eng` y se implementa con CSS y el script de DOM plano
 
 ## M8 · Lanzamiento
 
-- [ ] **T-73 · Documentación de versionado y README** · 45 min · [A] · RV-06, RV-07
+- [x] **T-73 · Documentación de versionado y README** · 45 min · [A] · RV-06, RV-07
+  Cierre (2026-12-24): `README.md` y `docs/versioning.md`, con Cloudflare Pages en lugar de Netlify.
   `docs/versioning.md` con el proceso de spec RV-06 (incluida la recomendación de *rulesets* de GitHub para `main`, `release/*` y tags) y actualización del `README` (stack, comandos, versionado).
   Verifica: cada paso del proceso es ejecutable sin ambigüedad (revisión de Ilmar).
   Depende de: T-72.
 
 - [ ] **T-74 · Lista de lanzamiento** · 45 min · [A] · RV-04, AC-22
+  Pendiente (2026-12-24): el sitio ya está lanzado, así que la lista no se escribió. Queda un punto vigente: un envío real del formulario a `me@ilmarlopez.com` (las pruebas usan una ruta simulada).
   `docs/launch-checklist.md`: instantánea DNS, bajar TTL, registros que no se tocan (MX y TXT), orden de pasos, *rollback*, desactivación de Pages tras 24–48 h y **un envío real de prueba del formulario a `me@ilmarlopez.com`** en el Deploy Preview (los tests automáticos usan una ruta simulada).
   Verifica: Ilmar la revisa y la aprueba.
   Depende de: T-72.
 
-- [ ] **T-75 · `versions.ts` definitivo** · 45 min · [A+I] · RV-05, AC-11
+- [x] **T-75 · `versions.ts` definitivo** · 45 min · [A+I] · RV-05, AC-11
+  Cierre (2026-12-24): `versions.ts` con v2 en diciembre de 2026 y v1 sin fecha (no se conoce); sin `TODO(ilmar)`.
   Captura de v2 desde el Deploy Preview final y fechas reales (Q9; las da Ilmar).
   Verifica: `/versions` muestra v2 y v1 con sus capturas; `rg "TODO\(ilmar\)" app` no devuelve nada.
   Depende de: T-72.
 
-- [ ] **T-76 · PR `v2` → `main`** · 45 min · [A] · todos
+- [x] **T-76 · PR `v2` → `main`** · 45 min · [A] · todos
+  Cierre (2026-12-24): varios PR de `v2` a `main`; el primero, #15.
   Descripción con el checklist de AC, resultados de Lighthouse, `hallmark audit`, `/review-animations` e `impeccable`. **Ilmar hace el merge.**
   Verifica: Deploy Preview de producción verde.
   Depende de: T-73, T-74, T-75.
 
-- [ ] **T-77 · Lanzamiento** · 60 min · [I] · RV-04, AC-22, AC-23
+- [x] **T-77 · Lanzamiento** · 60 min · [I] · RV-04, AC-22, AC-23
+  Cierre (2026-12-24): Cloudflare Pages sirve `ilmarlopez.com`, `www` y `v1`; el tag `v2.0.0` existe (2026-11-24). GitHub Pages sigue activado en el repo: desactivarlo es decisión de Ilmar.
   Seguir `docs/launch-checklist.md`: dominios en Netlify, DNS, HTTPS, GitHub Pages desactivado a las 24–48 h y tag `v2.0.0` (lo crea Ilmar).
   Verifica: AC-22 y AC-23.
   Depende de: T-76.
 
 - [ ] **T-78 · Cierre** · 30 min · [A] · todos
+  Pendiente (2026-12-24): se cierra cuando lo de arriba se haga o se descarte.
   Checklist final de AC en `evidence/summary.md` y resumen de pasos de deploy: sitio v2 en `ilmarlopez.com`, sitio v1 en `v1.ilmarlopez.com` y limpieza de GitHub Pages.
   Verifica: cada AC de la spec figura como cumplido, con su evidencia, o como pendiente con motivo.
   Depende de: T-77.

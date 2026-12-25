@@ -134,6 +134,14 @@ Ilmar eligió sobre prototipos, el 2026-12-24: el retrato escrito con líneas de
 - **AC-152.** El retrato se repinta con el tema y la paleta, también si cambian mientras está fuera de la vista.
 - **AC-153.** Foto diferida con medidas explícitas, código del dibujo pedido solo al acercarse, sin dependencias nuevas y dentro de los presupuestos de rendimiento.
 
+### Cierre: gráfica con colores forzados y documentos
+
+Aprobado por Ilmar el 2026-12-24.
+
+- **AC-154.** Con colores forzados, en claro y oscuro, la gráfica de las tarjetas conserva las tres barras (la del rol en el color del texto, las demás en gris), las líneas de año y la línea de hoy.
+- **AC-155.** Con colores forzados se distinguen el proyecto elegido en Work, la sección marcada en la barra, la posición en la regla de profundidad y el comando elegido en la paleta.
+- **AC-156.** Con el texto al 200 % las etiquetas de año de la gráfica no se enciman, en teléfono ni en escritorio.
+
 ## Pruebas
 
 `npm run typecheck && npm run generate && npm run verify`. `verify:redirects` comprueba además el contenido de `dist/_redirects` y `dist/_headers`. El comportamiento de las cabeceras en un host real se comprueba con `curl -I` sobre la vista previa.

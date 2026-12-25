@@ -115,4 +115,10 @@ const links = [
     transform var(--dur-short) var(--ease-out),
     opacity var(--dur-micro) var(--ease-out);
 }
+
+@media (forced-colors: active) {
+  .nav-ind {
+    background: Highlight;
+  }
+}
 </style>

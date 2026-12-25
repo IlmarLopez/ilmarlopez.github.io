@@ -76,6 +76,21 @@ li[data-on] {
   }
 }
 
+@media (forced-colors: active) {
+  .bar {
+    background: GrayText;
+  }
+
+  .fill {
+    background: Highlight;
+  }
+
+  li[data-on] {
+    color: Highlight;
+    text-decoration: underline;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   li {
     transition: none;

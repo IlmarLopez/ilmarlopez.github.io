@@ -1,8 +1,26 @@
 // T-27, T-79, T-25 and T-52: the role cards, the tenure chart, the static list and the camera flight.
 // Covers RF-04, RNF-07 (no JS), AC-17 (first view) and the flight rules of spec §8.
+import { setTimeout as sleep } from 'node:timers/promises'
 import { main, VIEWPORTS, eventually } from './lib/browser.mjs'
 import { assertEqual, assertOk, soft } from './lib/check.mjs'
 import { STOPS, flyTo } from './lib/journey.mjs'
+
+/** The share of a clip that is not the canvas color, to see what forced colors leave on screen. */
+async function inkedShare(page, clip) {
+  const shot = (await page.screenshot({ clip })).toString('base64')
+  return page.evaluate(async (data) => {
+    const image = new Image()
+    image.src = `data:image/png;base64,${data}`
+    await image.decode()
+    const surface = new OffscreenCanvas(image.width, image.height).getContext('2d')
+    surface.drawImage(image, 0, 0)
+    const pixels = surface.getImageData(0, 0, image.width, image.height).data
+    const canvas = getComputedStyle(document.body).backgroundColor.match(/\d+/g).map(Number)
+    let marked = 0
+    for (let i = 0; i < pixels.length; i += 4) if (Math.abs(pixels[i] - canvas[0]) + Math.abs(pixels[i + 1] - canvas[1]) + Math.abs(pixels[i + 2] - canvas[2]) > 90) marked++
+    return marked / (pixels.length / 4)
+  }, shot)
+}
 
 /** The date every duration is counted against, so the expected figures do not change with the calendar. */
 const TODAY = '2027-03-10T12:00:00'
@@ -460,6 +478,110 @@ await main('journey', async (t, { open }) => {
       assertEqual(found, { count: 4, visible: true, stacked: true, ruler: 'none' }, 'the roles as a list')
     } finally {
       await site.close()
+    }
+  })
+
+  await t.check('AC-154: with forced colors the chart keeps its bars, year lines and today', async () => {
+    for (const colorScheme of ['light', 'dark']) {
+      const site = await open({ viewport: VIEWPORTS.desktop, colorScheme, reducedMotion: 'reduce' })
+      try {
+        await site.page.emulateMedia({ forcedColors: 'active', colorScheme, reducedMotion: 'reduce' })
+        await site.goto('/')
+        const chart = site.page.locator('.tenure').first()
+        await chart.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+        const boxes = await chart.evaluate((el) => {
+          const rect = (node) => node.getBoundingClientRect()
+          const bars = [...el.querySelectorAll('.row')].map((row) => ({ self: 'self' in row.dataset, bar: rect(row.querySelector('.bar')), track: rect(row.querySelector('.track')) }))
+          const grid = rect(el.querySelector('.grid'))
+          const other = bars.find((row) => !row.self)
+          const clip = ({ x, y, width, height }) => ({ x, y, width, height })
+          return {
+            bars: bars.map((row) => ({ self: row.self, box: clip(row.bar) })),
+            // Past the end of an older role's bar there are only year lines, and today at the right edge.
+            years: { x: other.bar.right + 2, y: other.track.y, width: grid.right - 3 - (other.bar.right + 2), height: other.track.height },
+            today: { x: grid.right - 1, y: other.track.y, width: 1, height: other.track.height },
+          }
+        })
+        const inked = (clip) => inkedShare(site.page, clip)
+        const s = soft()
+        s.equal(boxes.bars.length, 3, `${colorScheme}: rows`)
+        for (const [i, { box }] of boxes.bars.entries()) s.ok((await inked(box)) > 0.6, `${colorScheme}: bar ${i + 1} shows`)
+        s.ok((await inked(boxes.years)) > 0, `${colorScheme}: the year lines show`)
+        s.ok((await inked(boxes.today)) > 0.6, `${colorScheme}: the line for today shows`)
+        s.done()
+      } finally {
+        await site.close()
+      }
+    }
+  })
+
+  await t.check('AC-155: with forced colors the chosen project, the marked section, the ruler and the chosen command show', async () => {
+    for (const colorScheme of ['light', 'dark']) {
+      const site = await open({ viewport: VIEWPORTS.desktop, colorScheme })
+      try {
+        await site.page.emulateMedia({ forcedColors: 'active', colorScheme })
+        await site.goto('/')
+        const s = soft()
+        const box = (locator) => locator.evaluate((el) => (({ x, y, width, height }) => ({ x, y, width, height }))(el.getBoundingClientRect()))
+        const inked = async (locator, part = (b) => b) => inkedShare(site.page, part(await box(locator)))
+
+        await flyTo(site.page, STOPS[2])
+        await sleep(600)
+        s.ok((await inked(site.page.locator('.depth .fill'), (b) => ({ ...b, width: Math.max(1, b.width - 2) }))) > 0.6, `${colorScheme}: the ruler is filled up to where the camera is`)
+        const marked = await site.page.evaluate(() => [...document.querySelectorAll('.depth li')].map((li) => getComputedStyle(li).textDecorationLine))
+        s.equal(marked.filter((line) => line === 'underline').length, 1, `${colorScheme}: one label of the ruler is marked`)
+
+        await site.page.locator('#work').evaluate((el) => el.scrollIntoView({ behavior: 'instant' }))
+        await site.page.waitForSelector('.nav-ind[data-on]')
+        await sleep(600)
+        s.ok((await inked(site.page.locator('.nav-ind'))) > 0.6, `${colorScheme}: the line under the current section shows`)
+
+        const strip = (b) => ({ x: b.x, y: b.y + 8, width: 4, height: b.height - 16 })
+        const tabs = site.page.locator('#work [role=tab]')
+        await tabs.first().evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+        s.ok((await inked(tabs.nth(0), strip)) > 0.8, `${colorScheme}: the chosen project is marked`)
+        s.equal(await inked(tabs.nth(1), strip), 0, `${colorScheme}: the others are not`)
+
+        await site.page.keyboard.press('ControlOrMeta+k')
+        await site.page.waitForSelector('dialog[open] [role=option]')
+        const options = site.page.locator('dialog[open] [role=option]')
+        const edge = (b) => ({ x: b.x, y: b.y + 6, width: 2, height: b.height - 12 })
+        s.ok((await inked(options.nth(0), edge)) > 0.8, `${colorScheme}: the chosen command is marked`)
+        s.equal(await inked(options.nth(1), edge), 0, `${colorScheme}: the other commands have no bar`)
+        s.done()
+      } finally {
+        await site.close()
+      }
+    }
+  })
+
+  await t.check('AC-156: with text at 200% the year labels of the chart do not run into each other', async () => {
+    for (const viewport of [VIEWPORTS.phone, { width: 390, height: 844 }, VIEWPORTS.tablet, VIEWPORTS.desktop]) {
+      const site = await open({ viewport, reducedMotion: 'reduce' })
+      try {
+        const cdp = await site.page.context().newCDPSession(site.page)
+        await cdp.send('Page.enable')
+        await cdp.send('Page.setFontSizes', { fontSizes: { standard: 32, fixed: 32 } })
+        await site.goto('/')
+        await site.page.waitForSelector('.tenure .axis')
+        const found = await site.page.evaluate(() => {
+          const axis = document.querySelector('.tenure .axis')
+          const shown = [...axis.querySelectorAll('span')].filter((el) => getComputedStyle(el).display !== 'none')
+          const boxes = shown.map((el) => el.getBoundingClientRect())
+          return {
+            root: getComputedStyle(document.documentElement).fontSize,
+            labels: shown.map((el) => el.textContent),
+            overlaps: boxes.slice(1).filter((box, i) => box.left < boxes[i].right).length,
+          }
+        })
+        const s = soft()
+        s.equal(found.root, '32px', `${viewport.width}px: the text is at 200%`)
+        s.equal(found.overlaps, 0, `${viewport.width}px: labels ${found.labels.join(' ')}`)
+        s.ok(found.labels.length >= 2 && found.labels.at(-1) === 'Now', `${viewport.width}px: at least the first year and Now`)
+        s.done()
+      } finally {
+        await site.close()
+      }
     }
   })
 })
