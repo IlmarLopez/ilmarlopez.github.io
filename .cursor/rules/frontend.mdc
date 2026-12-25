@@ -53,7 +53,7 @@ alwaysApply: false
 ## Versionado del sitio y git
 - Repo existente `IlmarLopez/ilmarlopez.github.io`. Trabajo solo en `v2` o en `feat/*` desde `v2`, con PR hacia `v2`. Nunca commits directos a `main`.
 - `release/v*` y los tags (`v1.0.0`, `v2.0.0`, …) son de solo lectura. Nunca force-push ni reescribir historial publicado.
-- Assets que se conservan: `public/img/hero/me.jpg`, `public/img/hero/me_v1.jpg`, `public/files/Ilmar-Lopez-CV.pdf` (ruta pública `/files/Ilmar-Lopez-CV.pdf`) y `public/favicon.ico`.
+- Assets que se conservan: `public/files/Ilmar-Lopez-CV.pdf` (ruta pública `/files/Ilmar-Lopez-CV.pdf`) y `public/favicon.ico`.
 - No reintroducir `.github/workflows/cd.yml` (GitHub Pages). El hosting es Cloudflare Pages.
 - Toda versión nueva se registra en `app/data/versions.ts` (id, fecha, stack, url, captura).
 
