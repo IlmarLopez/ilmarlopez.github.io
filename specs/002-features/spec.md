@@ -152,6 +152,9 @@ A link to `wa.me/ilmarlopez`, by username so that no phone number is published: 
 
 - **AC-164.** "Send on WhatsApp" opens the chat with the name and what is to be built already written, with whichever of the two is filled. It sends nothing by email and needs no address.
 - **AC-165.** "Send email" is the one filled button. The line above the buttons says what is still needed, and that WhatsApp needs no email; the WhatsApp button is marked once the name and the idea are written. "Press Enter" is only said to a mouse.
+- **AC-166.** The "Say hi" dialog offers WhatsApp too: the link carries the name and the message, whichever is filled, and sends nothing by email.
+- **AC-167.** A quick answer ("An API", "A job offer", "Just saying hi") writes the message in one tap and shows which one is picked. They are off while the message holds the visitor's own words.
+- **AC-168.** The structured data gives WhatsApp as a contact point (in Spanish and English), and each of the two WhatsApp links in Contact is named with whom it writes to, starting with its visible words.
 
 ### Forced colors and large text
 

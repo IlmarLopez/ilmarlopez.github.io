@@ -104,7 +104,7 @@ await main('seo', async (t, { base, open }) => {
   await t.check('the person parses and says what the page says', async () => {
     const site = await open({ javaScriptEnabled: false })
     try {
-      await site.goto('/')
+      const response = await site.goto('/')
       const person = JSON.parse((await head(site.page)).people[0])
       const onPage = await site.page.evaluate(() => ({
         links: [...document.querySelectorAll('a[href^="http"]')].map((a) => a.getAttribute('href')),
@@ -121,12 +121,16 @@ await main('seo', async (t, { base, open }) => {
         image: `${ORIGIN}/img/hero/me_v3.webp`,
         sameAs: ['https://github.com/IlmarLopez', 'https://www.linkedin.com/in/ilmarlopez', 'https://dev.to/ilmarlopez', 'https://codepen.io/ilmarlopez'],
         email: 'me@ilmarlopez.com',
+        contactPoint: { '@type': 'ContactPoint', contactType: 'professional inquiries', url: 'https://wa.me/ilmarlopez', availableLanguage: ['es', 'en'] },
         knowsLanguage: ['es', 'en'],
         alumniOf: { '@type': 'CollegeOrUniversity', name: 'Universidad Tecnológica de Tijuana' },
       }, 'the person')
       const s = soft()
       for (const link of person.sameAs) s.ok(onPage.links.includes(link), `${link} is not linked from the page`)
       s.equal(onPage.mail, `mailto:${person.email}`, 'the mail link')
+      s.ok(onPage.links.includes(person.contactPoint.url), 'the WhatsApp of the contact point is not linked from the page')
+      const named = [...(await response.text()).matchAll(/<a [^>]*aria-label="([^"]*WhatsApp[^"]*)"/g)].map((match) => match[1])
+      s.equal(named, ['Send on WhatsApp to Ilmar Lopez', 'WhatsApp: write to Ilmar Lopez'], 'AC-168 the names of the two WhatsApp links')
       s.ok(onPage.text.includes(person.worksFor.name) && onPage.text.includes(person.alumniOf.name), 'employer and school are on the page')
       s.done()
     } finally {

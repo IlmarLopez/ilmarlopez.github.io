@@ -242,25 +242,59 @@ await main('dialog', async (t, { base, open }) => {
     })
   })
 
-  await t.check('Tab and Shift+Tab never leave the dialog: they go around its six controls', async () => {
+  await t.check('Tab and Shift+Tab never leave the dialog: they go around its ten controls', async () => {
     await keyed(base, open, {}, async ({ page }) => {
       await openDialog(page)
       const forward = []
-      for (let i = 0; i < 8; i += 1) {
+      for (let i = 0; i < 12; i += 1) {
         await page.keyboard.press('Tab')
         forward.push(await activeLabel(page))
       }
       const s = soft()
-      s.equal(forward.map((where) => where.label), ['email', 'message', 'Send', 'me@ilmarlopez.com', 'Close', 'name', 'email', 'message'], 'Tab order, from the first field')
+      s.equal(forward.map((where) => where.label), ['An API', 'A job offer', 'Just saying hi', 'message', 'email', 'Send email →', 'Send on WhatsApp', 'me@ilmarlopez.com', 'Close', 'name', 'An API', 'A job offer'], 'Tab order, from the first field')
       s.ok(forward.every((where) => where.inside), 'every stop is inside the dialog')
       await page.focus(`${DIALOG} .head button`)
       const backward = []
-      for (let i = 0; i < 3; i += 1) {
+      for (let i = 0; i < 4; i += 1) {
         await page.keyboard.press('Shift+Tab')
         backward.push(await activeLabel(page))
       }
-      s.equal(backward.map((where) => where.label), ['me@ilmarlopez.com', 'Send', 'message'], 'Shift+Tab from Close wraps to the end')
+      s.equal(backward.map((where) => where.label), ['me@ilmarlopez.com', 'Send on WhatsApp', 'Send email →', 'email'], 'Shift+Tab from Close wraps to the end')
       s.ok(backward.every((where) => where.inside), 'every stop going back is inside the dialog')
+      s.done()
+    })
+  })
+
+  await t.check('AC-166 "Send on WhatsApp" carries the name and the message, needs no address and sends nothing by email', async () => {
+    await keyed(base, open, {}, async ({ page, mock }) => {
+      await openDialog(page)
+      const link = page.locator(`${DIALOG} .wa`)
+      const text = async () => new URL(await link.getAttribute('href')).searchParams.get('text')
+      const s = soft()
+      s.equal([(await link.getAttribute('href')).split('?')[0], await text(), await link.getAttribute('target')], ['https://wa.me/ilmarlopez', 'Hi Ilmar', '_blank'], 'nothing written')
+      await page.fill('#hi-message', 'A “site” & an app?')
+      s.equal(await text(), 'Hi Ilmar. A “site” & an app?', 'only the message')
+      await page.fill('#hi-name', PERSON.name)
+      s.equal(await text(), `Hi Ilmar, I’m ${PERSON.name}. A “site” & an app?`, 'name and message')
+      s.equal(mock.calls.length, 0, 'nothing sent by email')
+      s.done()
+    })
+  })
+
+  await t.check('AC-167 a quick answer writes the message in one tap, shows which one, and never writes over words of the visitor’s own', async () => {
+    await keyed(base, open, {}, async ({ page }) => {
+      await openDialog(page)
+      const picks = () => page.locator(`${DIALOG} .picks button`).evaluateAll((buttons) => buttons.map((button) => [button.getAttribute('aria-pressed'), button.disabled]))
+      const s = soft()
+      await page.getByRole('button', { name: 'An API' }).click()
+      s.equal(await page.inputValue('#hi-message'), 'I want to build an API.', 'the first pick')
+      await page.getByRole('button', { name: 'A job offer' }).click()
+      s.equal(await page.inputValue('#hi-message'), 'I have a job offer for you.', 'another pick replaces it')
+      s.equal(await picks(), [['false', false], ['true', false], ['false', false]], '[pressed, disabled] of each')
+      await page.fill('#hi-message', 'Words of my own')
+      s.equal(await picks(), [['false', true], ['false', true], ['false', true]], 'with words of their own, the picks are off')
+      await page.fill('#hi-message', '')
+      s.equal((await picks()).map(([, disabled]) => disabled), [false, false, false], 'emptied, they are back')
       s.done()
     })
   })
@@ -287,7 +321,10 @@ await main('dialog', async (t, { base, open }) => {
       await page.fill('#hi-name', PERSON.name)
       s.equal((await fieldState(page, 'name')).invalid, null, 'typing a name clears its mark at once')
       await page.click(SUBMIT)
-      s.equal((await activeLabel(page)).label, 'email', 'focus after the name is fixed')
+      s.equal((await activeLabel(page)).label, 'message', 'focus after the name is fixed')
+      await page.fill('#hi-message', PERSON.message)
+      await page.click(SUBMIT)
+      s.equal((await activeLabel(page)).label, 'email', 'focus after the message is written')
 
       await page.fill('#hi-email', 'ada@')
       s.equal(await fieldState(page, 'email'), { invalid: 'true', help: 'Write it as name@example.com.' }, 'an address that is not one')
@@ -382,7 +419,7 @@ await main('dialog', async (t, { base, open }) => {
         s.equal(found.alert, 'That did not go through. Your message is still here. Try again, or write to me@ilmarlopez.com.', `${label}: notice`)
         s.equal(found.role, 'alert', `${label}: the notice is announced`)
         s.equal(found.values, [PERSON.name, PERSON.email, PERSON.message], `${label}: what was typed`)
-        s.equal([found.sentShown, found.label], [false, 'Send'], `${label}: [confirmation shown, button label]`)
+        s.equal([found.sentShown, found.label], [false, 'Send email →'], `${label}: [confirmation shown, button label]`)
       }
       mock.reply = { status: 200, body: { success: true }, delay: 50 }
       await page.click(SUBMIT)

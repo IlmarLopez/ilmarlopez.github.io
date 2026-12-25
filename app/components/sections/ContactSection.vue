@@ -9,6 +9,8 @@ const mailto = `mailto:${profile.email}`
 const [firstLine, lastLine] = profile.contactPrompt
 // Without a key nothing can be sent, so the sentence stays away and the section is the question and the links.
 const canSend = useRuntimeConfig().public.web3formsKey.trim().length > 0
+// Says whom it writes to, out of context too; it starts with the words on the button, so voice control finds it.
+const whatsappName = `Send on WhatsApp to ${profile.name}`
 </script>
 
 <template>
@@ -32,7 +34,7 @@ const canSend = useRuntimeConfig().public.web3formsKey.trim().length > 0
           <p id="say-status" class="status" role="status">Fill the blanks. WhatsApp doesn’t need your email.</p>
           <button type="button" class="send" >Send email →</button>
           <!-- A link, so it opens with no pop-up to block. plugins/contact.client.ts writes what is in the blanks into it. -->
-          <a class="wa" :href="`${profile.whatsapp}?text=${encodeURIComponent('Hi Ilmar')}`" target="_blank" rel="noopener">Send on WhatsApp</a>
+          <a class="wa" :href="`${profile.whatsapp}?text=${encodeURIComponent('Hi Ilmar')}`" target="_blank" rel="noopener" :title="whatsappName" :aria-label="whatsappName">Send on WhatsApp</a>
         </div>
       </div>
       <div class="done" tabindex="-1">
@@ -58,7 +60,7 @@ const canSend = useRuntimeConfig().public.web3formsKey.trim().length > 0
           </TextLink>
         </li>
         <li v-for="social in socials" :key="social.id">
-          <TextLink :href="social.href">{{ social.label }}</TextLink>
+          <TextLink :href="social.href" :title="social.name" :aria-label="social.name">{{ social.label }}</TextLink>
         </li>
       </ul>
     </div>

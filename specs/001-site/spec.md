@@ -153,14 +153,15 @@ Four columns (Languages, Frontend, Cloud, Practice) from `app/data/tools.ts`, pl
 
 ### RF-10 "Say hi"
 
-- A native `<dialog>` with Name, Email and Message.
+- A native `<dialog>` laid out as a conversation: it asks for the name, the message and the email, in that order, and each question is the label of its answer. Three quick answers write the message in one tap (AC-167, spec 002). A field says something under it only when it has a problem.
+- Two ways out: "Send email" (the accent button) and "Send on WhatsApp", which opens `wa.me/ilmarlopez` with the name and the message written and needs no address (AC-166, spec 002).
 - Sends JSON by `POST` to `https://api.web3forms.com/submit` with `access_key` = `runtimeConfig.public.web3formsKey` (from `NUXT_PUBLIC_WEB3FORMS_KEY`), a hidden honeypot (`botcheck`) and `subject`.
 - States: idle, sending, success (`role="status"`), error (keeps the data and offers the `mailto`).
 - Validation with `aria-invalid` and messages linked by `aria-describedby`.
 - Focus is trapped in the dialog, Esc closes it and focus returns to the trigger.
 - Without the key (local development) Send is disabled and the `mailto` is shown. Without JS the "Say hi" buttons are `mailto:` links, which JS enhances. If the dialog's code does not load, the click falls back to the `mailto`.
 - The Web3Forms key is public by design and is never written in the code.
-- **Design:** the dialog arrives from behind; on success the form recedes toward the vanishing point and the confirmation comes forward (M-12); a coral progress line runs along the top edge while sending. Fields have a visible label, a reserved help line that the error replaces and a 52px control; the focus ring is ink; there is no Cancel button (the close control and Esc do it); error text uses `--color-error-text`. On a phone it is a sheet from the bottom edge that rides above the keyboard (`--kb` and `--vvh` from `visualViewport`).
+- **Design:** the dialog arrives from behind; on success the form recedes toward the vanishing point and the confirmation comes forward (M-12); a coral progress line runs along the top edge while sending. Questions are bubbles on the left, answers on the right with a reserved line for the error and a control of 48px or more; the focus ring is ink; there is no Cancel button (the close control and Esc do it); error text uses `--color-error-text`. On a phone it is a sheet from the bottom edge that rides above the keyboard (`--kb` and `--vvh` from `visualViewport`).
 
 ### RF-11 CV
 
