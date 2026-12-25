@@ -211,7 +211,7 @@ await main('sections', async (t, { open, base }) => {
     }
   })
 
-  await t.check('AC-151: a lens shows the photograph under the pointer, and the button shows it whole, by mouse and by key', async () => {
+  await t.check('AC-151: a lens shows the face under the pointer, and the button shows it whole, by mouse and by key', async () => {
     const site = await open({ viewport: VIEWPORTS.desktop })
     try {
       await site.goto('/')
@@ -233,7 +233,7 @@ await main('sections', async (t, { open, base }) => {
       s.equal(await button.textContent(), 'Show the photo', 'label')
       await button.click()
       await sleep(900)
-      s.ok((await warmth(site.page, 0.5, 0.45)) > 30 && (await warmth(site.page, 0.5, 0.7)) > 15, 'the whole photograph')
+      s.ok((await warmth(site.page, 0.5, 0.45)) > 30 && (await warmth(site.page, 0.5, 0.6)) > 30, 'the whole face')
       s.equal(await button.textContent(), 'Show the code portrait', 'label when shown')
       await button.focus()
       await site.page.keyboard.press('Enter')
@@ -246,7 +246,7 @@ await main('sections', async (t, { open, base }) => {
     }
   })
 
-  await t.check('AC-151: on a touch screen, a tap shows the whole photograph and another brings the code back', async () => {
+  await t.check('AC-151: on a touch screen, a tap shows the whole face and another brings the code back', async () => {
     const site = await open({ viewport: VIEWPORTS.phone, touch: true })
     try {
       await site.goto('/')
@@ -258,10 +258,49 @@ await main('sections', async (t, { open, base }) => {
       const art = site.page.locator('.portrait .art')
       await art.tap()
       await sleep(900)
-      s.ok((await warmth(site.page)) > 30 && (await warmth(site.page, 0.5, 0.7)) > 15, `tapped: the photograph (warmth ${await warmth(site.page)})`)
+      s.ok((await warmth(site.page)) > 30 && (await warmth(site.page, 0.5, 0.6)) > 30, `tapped: the face (warmth ${await warmth(site.page)})`)
       await art.tap()
       await sleep(900)
       s.ok((await warmth(site.page)) < 15, `tapped again: the code (warmth ${await warmth(site.page)})`)
+      s.done()
+    } finally {
+      await site.close()
+    }
+  })
+
+  await t.check('AC-157: the face turns into the photograph; the shoulders and the outline stay written', async () => {
+    const site = await open({ viewport: VIEWPORTS.desktop })
+    try {
+      await site.goto('/')
+      await site.page.evaluate(() => (document.documentElement.dataset.palette = 'aurora'))
+      await arrive(site.page)
+      await ready(site.page)
+      await site.page.waitForSelector('.portrait[data-written]', { timeout: 5000 })
+      /** The chest, pixel by pixel, and how much of the accent the outline still shows. */
+      const read = () =>
+        site.page.evaluate(() => {
+          const c = document.querySelector('.portrait canvas')
+          const context = c.getContext('2d')
+          const chest = context.getImageData(0, Math.round(c.height * 0.82), c.width, Math.round(c.height * 0.08)).data.join()
+          const d = context.getImageData(0, 0, c.width, c.height).data
+          let violet = 0
+          for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 120 && d[i + 2] > 180 && d[i + 2] - d[i + 1] > 60) violet++
+          return { chest, violet }
+        })
+      const s = soft()
+      const code = await read()
+      const box = await site.page.locator('.portrait .art').boundingBox()
+      await site.page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.86)
+      await sleep(600)
+      s.ok((await read()).chest === code.chest, 'the lens changes nothing on the shoulders')
+      await site.page.mouse.move(2, 2)
+      await sleep(600)
+      await site.page.locator('[data-portrait-toggle]').click()
+      await sleep(900)
+      const shown = await read()
+      s.ok((await warmth(site.page)) > 30, `the face is the photograph (warmth ${await warmth(site.page)})`)
+      s.ok(shown.chest === code.chest, 'the shoulders are still the code')
+      s.ok(code.violet > 500 && shown.violet > code.violet * 0.8, `the outline stays: ${code.violet} before, ${shown.violet} after`)
       s.done()
     } finally {
       await site.close()

@@ -1,8 +1,8 @@
 /**
  * M-25: the portrait of About, written with lines of code. The page ships the plain cut-out photograph; this draws
  * over it. The letters are windows onto a toned, sharpened copy of the photograph, so the face keeps its detail,
- * and the outline is in the accent. A round lens shows the photograph under the pointer, and a click or the button
- * shows it whole.
+ * and the outline is in the accent. A round lens shows the real face under the pointer, and a click or the button
+ * shows it whole; the outline and the shoulders stay written.
  *
  * Plain DOM code: AboutSection never hydrates. What does not depend on the colors (the letters, the tones, the
  * outline) is made once per size, so a change of theme or palette only repaints.
@@ -13,6 +13,8 @@ const CODE =
 
 /** The oval, as shares of the picture, that fades the shoulders where the photograph cut them. base.css has the same. */
 const OVAL = { x: 0.5, y: 0.424, rx: 0.39, ry: 0.592 }
+/** The part that turns into the photograph, hair to chin, and where inside it the fade begins. */
+const FACE = { x: 0.5, y: 0.36, rx: 0.33, ry: 0.42, solid: 0.68 }
 const WRITE_MS = 1800
 /** The tones are computed at most this wide: the letters are windows, so more would not show. */
 const TONE_WIDTH = 480
@@ -31,12 +33,12 @@ function canvas(width: number, height: number): [Canvas, CanvasRenderingContext2
 /** Lets the browser paint and answer between two heavy steps. */
 const breathe = () => new Promise<void>((resolve) => setTimeout(resolve))
 
-/** Fades a canvas with the oval: opaque up to `solid`, gone at `gone` (shares of the radius). */
-function fade(context: CanvasRenderingContext2D, width: number, height: number, solid: number, gone: number) {
+/** Fades a canvas with an oval: opaque up to `solid`, gone at `gone` (shares of the radius). */
+function fade(context: CanvasRenderingContext2D, width: number, height: number, solid: number, gone: number, oval = OVAL) {
   context.save()
   context.globalCompositeOperation = 'destination-in'
-  context.translate(OVAL.x * width, OVAL.y * height)
-  context.scale(OVAL.rx * width, OVAL.ry * height)
+  context.translate(oval.x * width, oval.y * height)
+  context.scale(oval.rx * width, oval.ry * height)
   const gradient = context.createRadialGradient(0, 0, 0, 0, 0, 1)
   gradient.addColorStop(0, '#000')
   gradient.addColorStop(solid, '#000')
@@ -46,11 +48,11 @@ function fade(context: CanvasRenderingContext2D, width: number, height: number, 
   context.restore()
 }
 
-/** The faded photograph, the one the lens shows and the tones are read from. */
-function faded(image: HTMLImageElement, width: number, height: number) {
+/** The photograph faded by an oval: by default the one the tones are read from. */
+function faded(image: HTMLImageElement, width: number, height: number, solid = 0.76, oval = OVAL) {
   const [element, context] = canvas(width, height)
   context.drawImage(image, 0, 0, width, height)
-  fade(context, width, height, 0.76, 1)
+  fade(context, width, height, solid, 1, oval)
   return element
 }
 
@@ -133,7 +135,7 @@ export async function mountPortrait(figure: HTMLElement): Promise<() => void> {
   const still = matchMedia('(prefers-reduced-motion: reduce)')
   const system = matchMedia('(prefers-color-scheme: dark)')
 
-  let parts: { width: number; height: number; photo: Canvas; tones: Awaited<ReturnType<typeof measure>>; glyphs: Canvas; rim: Canvas } | null = null
+  let parts: { width: number; height: number; face: Canvas; tones: Awaited<ReturnType<typeof measure>>; glyphs: Canvas; rim: Canvas } | null = null
   let painted: Canvas | null = null
   let accent = ''
   let shown = 1
@@ -166,8 +168,9 @@ export async function mountPortrait(figure: HTMLElement): Promise<() => void> {
     const glyphs = letters(width, height, dpr)
     await breathe()
     const rim = outline(image!, width * dpr, height * dpr, 2.5 * dpr)
+    const face = faded(image!, width * dpr, height * dpr, FACE.solid, FACE)
     if (gone) return false
-    parts = { width, height, photo, tones, glyphs, rim }
+    parts = { width, height, face, tones, glyphs, rim }
     surface!.width = width * dpr
     surface!.height = height * dpr
     return true
@@ -249,8 +252,8 @@ export async function mountPortrait(figure: HTMLElement): Promise<() => void> {
       screen!.beginPath()
       screen!.arc(lens.x * scale, lens.y * scale, lens.r * scale, 0, 2 * Math.PI)
       screen!.clip()
-      screen!.clearRect(0, 0, surface!.width, surface!.height)
-      screen!.drawImage(parts.photo, 0, 0)
+      // Over the drawing, not instead of it: what the face does not cover stays written.
+      screen!.drawImage(parts.face, 0, 0)
       screen!.restore()
     }
     if (shown > 0 && shown < 1) {
