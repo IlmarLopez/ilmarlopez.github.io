@@ -4,6 +4,7 @@ import path from 'node:path'
 import { eventually, main } from './lib/browser.mjs'
 import { assertEqual, soft } from './lib/check.mjs'
 import { DIST } from './lib/serve.mjs'
+import { setKey } from './lib/web3forms.mjs'
 
 const UNKNOWN = ['/nope', '/a/b/c', '/versions/nope']
 const WIDTHS = [320, 360, 768, 1280, 1920]
@@ -220,6 +221,8 @@ await main('pages', async (t, { base, open }) => {
     const site = await open({ initScripts: [{ fn: count }] })
     try {
       const s = soft()
+      // The closing question is what shows without a key.
+      await setKey(site.page, base, '')
       await site.goto('/')
       await site.page.evaluate(() => (window.__same = true))
       const changes = () => site.page.evaluate(() => window.__changes)

@@ -135,6 +135,17 @@ Chosen by Ilmar on prototypes, 2026-12-24: the portrait written with lines of co
 - **AC-153.** Lazy photo with explicit dimensions, drawing code requested only when near, no new dependencies, within the performance budgets.
 - **AC-157.** The lens shows the photograph anywhere on the portrait. With the button or a click, a light page turns only the face (hair to chin) into the photograph and keeps the outline and shoulders in code; a dark page shows the whole photograph. Changing theme while it is shown switches between the two.
 
+### Contact as a sentence
+
+Approved 2026-12-24, chosen on prototypes. It replaces the "Say hi" button of Contact (AC-127); the hero's "Say hi" and the command palette still open the dialog.
+
+- **AC-158.** The finished sentence is sent through Web3Forms with the visitor's address to reply to and the message "I want to build …", and the answer names the visitor and the address.
+- **AC-159.** An empty blank or a mistyped address is not sent: focus goes to it and says why. If sending fails, what was typed stays and the email address is offered.
+- **AC-160.** It works with the keyboard (Enter sends, Shift+Enter is a new line) and with a screen reader, with AA contrast in the three palettes, light and dark.
+- **AC-161.** No horizontal scroll from 320 px. A long message takes more lines; a long name or address gets smaller and, past the smallest size, is shown over several lines once left.
+- **AC-162.** Without JavaScript, without the sending key and in print, the section is the question, the email and "Say hi". A build with the key shows the sentence from the first paint.
+- **AC-163.** No new dependencies, the sending code is requested only when something is sent, and the performance budgets hold.
+
 ### Forced colors and large text
 
 Approved 2026-12-24.

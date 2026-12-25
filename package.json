@@ -19,6 +19,7 @@
     "verify:scene": "node scripts/verify/scene.mjs",
     "verify:wow": "node scripts/verify/wow.mjs",
     "verify:sections": "node scripts/verify/sections.mjs",
+    "verify:contact": "node scripts/verify/contact.mjs",
     "verify:anchors": "node scripts/verify/anchors.mjs",
     "verify:dialog": "node scripts/verify/dialog.mjs",
     "verify:layout": "node scripts/verify/layout.mjs",
