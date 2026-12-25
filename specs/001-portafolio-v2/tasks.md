@@ -114,9 +114,10 @@ Spec: [`spec.md`](./spec.md) · Plan: [`plan.md`](./plan.md)
 
 Alcance de componente bajo el `design.md` bloqueado. Cada tarea es una propuesta de ≤ 1 h; la aprobación de Ilmar es la condición de cierre y no cuenta como tiempo.
 
-- [ ] **T-18 · About con foto y pista ⌘K del footer** · 60 min · [A+I] · RF-05, RF-14, Q1, Q6
+- [x] **T-18 · About con foto y pista ⌘K del footer** · 60 min · [A+I] · RF-05, RF-14, Q1, Q6
   HTML/CSS de referencia en `design/hallmark/e/about/` con `me.jpg` en About y la pista de ⌘K solo con puntero fino.
   Verifica: `sloplint` con 0 FAIL, 0 REFLEX y 0 WARN; capturas a 375 y 1440 px en claro y oscuro; **aprobación de Ilmar**.
+  Resultado (2026-12-24): el diseño de About se eligió sobre prototipos locales, sin `design/hallmark/e/` (spec 002, PR I); la pista ⌘K llegó en el PR H.
   Depende de: T-14.
 
 - [x] **T-19 · `/versions` y 404** · 60 min · [A+I] · RF-15, RF-16
@@ -162,10 +163,10 @@ Alcance de componente bajo el `design.md` bloqueado. Cada tarea es una propuesta
   Resultado (2026-11-24): se hizo junto con T-27, T-79 y T-52, fuera del orden del plan, porque Ilmar rechazó la página sin el vuelo («yo no pedí ese diseño»). `JourneyFlight` y `DepthRuler`, con el CSS del vuelo repartido en los estilos *scoped* de cada componente (lo que construye JS usa `:deep()`); `pages/index.vue` es ahora `<LazyJourneyFlight hydrate-never />`. Diferencia de píxeles contra `f/` en el primer encuadre: 0,01 % a 1280×800 y 0,02 % a 375×700, claro y oscuro (canal > 24/255; un desplazamiento de 1 px da 2,16 %, así que la medición sí distingue). La clase `flight` no la pone el plugin sino el script de arranque del `<head>` (`buildBootScript`, antes `buildThemeBootScript`): si la pusiera el plugin, el hero saltaría de sitio al cargar. Hasta que la cámara existe (`flight-ready`) los planos de rol y la regla quedan ocultos en lugar de apilados en el centro. Respaldo: si el paquete no arranca en 8 s (`app-ready` ausente), se quita `flight` y queda la lista; el plugin hace lo mismo si el montaje lanza un error. Sin JS, o con reduced-motion, la página es la lista (`verify:journey`).
   Depende de: T-24, T-27.
 
-- [ ] **T-26 · About con foto** · 45 min · [A] · RF-05, RNF-04, AC-14
+- [x] **T-26 · About con foto** · 45 min · [A] · RF-05, RNF-04, AC-14
   Según el diseño aprobado en T-18, con `<NuxtImg>` (AVIF/WebP, `width` y `height`, `lazy`) y `alt` descriptivo.
   Verifica: en la red se pide una variante AVIF o WebP redimensionada, nunca el `me.jpg` de 5.3 MB; CLS 0.
-  Estado (2026-11-24): **reabierta; solo falta la foto.** About está hecho y es idéntico al de `f/`, que no tiene foto: `AboutSection.vue` sobre `PageSection.vue` (filete, `h2` a la izquierda, los dos párrafos de `profile.about` a la derecha). Medido contra `f/`: misma altura de sección y 0,16 % de píxeles distintos a 1280 px y 0,25 % a 375 px (antialiasing). Había probado una composición con foto (retrato de 360×480 bajo el encabezado) y Ilmar la rechazó («el about no es como esta aquí»), así que salió de la home ese mismo día, junto con lo que existía solo para ella: la ranura `aside` de `PageSection`, `profile.photo` y el bloque `image` de `nuxt.config.ts` (el módulo `@nuxt/image` sigue en `modules`). `verify:sections` ahora comprueba que About tiene el titular a la izquierda, los dos párrafos a la derecha (apilados en 360 px) y ninguna imagen. **Para cuando vuelva la foto** (la pasada de Hallmark de T-18 decide dónde): `<NuxtPicture>` ignora `densities` si no recibe `sizes` (usa todos los `screens` hasta 3072 px: 29 variantes y un `src` de 3072×4096), así que lleva un `sizes` con clave numérica (`{ 1536: '360px' }`; la clave `xxl` daba un `srcset` vacío) y `densities="x1 x2"`; `image.provider: 'ipx'` explícito para que lo medido en local sea lo publicado (la autodetección usaría el CDN de Netlify); salen 6 archivos de 16 a 66 KB y ninguno conserva el EXIF del original, que trae GPS (comprobado con `sharp`).
+  Resultado (2026-12-24, spec 002, PR I): retrato de código con `me_v3-cut.webp`, un WebP ya recortado y redimensionado que se sirve tal cual (sin `<NuxtImg>`), con `width`, `height` y `loading="lazy"`.
   Depende de: T-18, T-25.
 
 - [x] **T-27 · RoleCard y datos de Experience** · 45 min · [A] · RF-06

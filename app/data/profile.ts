@@ -5,6 +5,8 @@ export interface Profile {
   lead: string
   /** About copy, one entry per paragraph. */
   about: readonly [string, ...string[]]
+  /** The words of `about` set in bold: what a reader should leave with. */
+  aboutStrong: readonly string[]
   email: string
   /** The closing question, one entry per line. */
   contactPrompt: readonly [string, string]
@@ -18,6 +20,7 @@ export const profile: Profile = {
     'I’m a Senior Software Engineer at Stori, a Mexican fintech, where I’ve worked across product and platform teams, from customer-facing features to architecture and finance integrations. I design and build APIs and serverless services in Go and Python on AWS.',
     'Before Stori I was a full stack developer and technical lead building educational platforms. I aspire to create impactful contributions.',
   ],
+  aboutStrong: ['Senior Software Engineer at Stori', 'APIs and serverless services in Go and Python on AWS'],
   email: 'me@ilmarlopez.com',
   contactPrompt: ['Have something', 'to build?'],
 }
