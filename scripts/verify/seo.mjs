@@ -118,7 +118,7 @@ await main('seo', async (t, { base, open }) => {
         jobTitle: 'Senior Software Engineer',
         worksFor: { '@type': 'Organization', name: 'Stori' },
         url: `${ORIGIN}/`,
-        image: `${ORIGIN}/img/hero/me_v2.webp`,
+        image: `${ORIGIN}/img/hero/me_v3.webp`,
         sameAs: ['https://github.com/IlmarLopez', 'https://www.linkedin.com/in/ilmarlopez', 'https://dev.to/ilmarlopez', 'https://codepen.io/ilmarlopez'],
         email: 'me@ilmarlopez.com',
         knowsLanguage: ['es', 'en'],
@@ -155,7 +155,7 @@ await main('seo', async (t, { base, open }) => {
 
   await t.check('the card is a 1200×630 PNG under 600 KB, and the photograph answers, both without metadata', async () => {
     const card = await load('/og.png')
-    const photo = await load('/img/hero/me_v2.webp')
+    const photo = await load('/img/hero/me_v3.webp')
     const s = soft()
     s.equal([card.type, photo.type], ['image/png', 'image/webp'], 'content types')
     s.equal([card.bytes.readUInt32BE(16), card.bytes.readUInt32BE(20)], [1200, 630], 'size of the card')
