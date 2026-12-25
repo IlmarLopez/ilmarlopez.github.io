@@ -145,7 +145,7 @@ Alcance de componente bajo el `design.md` bloqueado. Cada tarea es una propuesta
   Resultado (2026-11-24): `app/components/layout/{SiteNav,ThemeSwitch}.vue`, `app/composables/useTheme.ts` (`useThemeHead` registra la cabecera una sola vez en `app.vue` y `useTheme` alterna con View Transitions) y `themeColorMetas` en `app/utils/theme.ts`. La nav mide 65 px, con márgenes de 64 px (16 px en teléfono) y un interruptor de 64×40, igual que la referencia `f/` medida con Playwright. La suite nueva `verify:nav` tiene 10 comprobaciones (sticky, enlaces a 1280, solo wordmark e interruptor a 768 y 360, ciclo del tema en sistema claro y oscuro con recarga, crossfade y respaldo sin `startViewTransition`, reduced-motion instantáneo, `theme-color` tras hidratar y sin JS) y `verify:theme` espera ahora las metas del tema guardado. **Hallazgos:** (1) los `@media` del `--gutter` estaban en `base.css`, dentro de `@layer base`, y `tokens.css` va sin capa, así que su `--gutter: 64px` ganaba siempre; nadie lo usaba hasta ahora. Se movieron a `tokens.css`. (2) Vue descarta lo que sigue a `:global()` en un `<style scoped>`: `html:not(.js) .theme-switch` se compilaba a `html:not(.js){display:none}`, que sin JS habría ocultado toda la página; los selectores que arrancan en `<html>` van en un `<style>` sin `scoped`. (3) Unhead: con `key` explícita el cliente crea metas nuevas junto a las del servidor (4 tras hidratar), y pasar de dos metas a una deja dos con el `media` viejo; por eso `theme-color` mantiene siempre las dos metas y solo cambia su `content`. JS de `/`: 75,5 KB gzip (+1,5 KB). Falta lo de T-67: la comparación visual completa contra `f/` a 375 y 1440 px en claro y oscuro.
   Depende de: T-14.
 
-- [ ] **T-23 · SkipLink** · 20 min · [A] · RF-02, AC-04
+- [x] **T-23 · SkipLink** · 20 min · [A] · RF-02, AC-04
   Según el diseño aprobado en T-20.
   Verifica: es el primer destino de Tab, solo se ve con foco y tiene el anillo de foco.
   Depende de: T-20, T-22.
@@ -278,12 +278,12 @@ Alcance de componente bajo el `design.md` bloqueado. Cada tarea es una propuesta
   Verifica: con una entrada `es` añadida temporalmente el menú aparece sin tocar el componente; `/files/Ilmar-Lopez-CV.pdf` responde 200 con `application/pdf`.
   Depende de: T-20, T-24.
 
-- [ ] **T-40 · Paleta de comandos** · 60 min · [A] · RF-13, AC-09
+- [x] **T-40 · Paleta de comandos** · 60 min · [A] · RF-13, AC-09
   `commands.ts` y `CommandPalette` (ARIA combobox y listbox, filtro local, grupos de spec RF-13).
   Verifica: Playwright: filtra, flechas, Enter y Esc; cada comando ejecuta su acción.
   Depende de: T-20, T-36.
 
-- [ ] **T-41 · Atajo ⌘K / Ctrl+K con carga diferida** · 30 min · [A] · RF-13, AC-04, AC-13
+- [x] **T-41 · Atajo ⌘K / Ctrl+K con carga diferida** · 30 min · [A] · RF-13, AC-04, AC-13
   Plugin del atajo que importa la paleta en el primer uso.
   Verifica: el chunk de la paleta no se pide hasta el atajo; el foco vuelve al cerrar.
   Al terminar: añadir la pista de ⌘K al `SiteFooter.vue` (Q6), solo con `(hover: hover) and (pointer: fine)`; hoy el pie no la tiene (T-32).
@@ -383,7 +383,7 @@ Se decide con `emil-design-eng` y se implementa con CSS y el script de DOM plano
 - [ ] **T-56 · M-12 y M-13 diálogo y paleta** · 60 min · [A] · M-12, M-13, AC-05
   Apertura de «Say hi» desde atrás con `@starting-style` (entrada de 220 ms, salida de 120 ms; `::backdrop` solo con `opacity`) y respaldo instantáneo; línea de progreso coral; éxito con los planos del formulario retrocediendo (40 ms de desfase) y la confirmación avanzando (420 ms), y cierre posterior que retrocede; la paleta sin animación.
   Verifica: Esc a mitad de animación cierra sin esperar; con reduced-motion solo cambia la opacidad; tras el éxito el foco queda en la confirmación; la paleta abre sin animación.
-  Parcial (2026-11-24): M-12 (llegada desde atrás, el formulario que retrocede con 40 ms de desfase, la confirmación que avanza, el progreso coral y el respaldo con reduced-motion) llegó con T-37 y T-38 al portar `f/`. Falta M-13 (la paleta) y comprobar que Esc a mitad de animación cierra sin esperar.
+  Parcial (2026-11-24): M-12 (llegada desde atrás, el formulario que retrocede con 40 ms de desfase, la confirmación que avanza, el progreso coral y el respaldo con reduced-motion) llegó con T-37 y T-38 al portar `f/`. M-13 (la paleta sin animación) llegó con el PR H de la spec 002. Falta comprobar que Esc a mitad de animación cierra sin esperar.
   Depende de: T-50, T-38.
 
 - [ ] **T-57 · M-14 View Transitions** · 45 min · [A] · RF-17, RNF-08, M-14, AC-20

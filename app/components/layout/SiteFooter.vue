@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import { profile } from '~/data/profile'
 
-// The ⌘K hint (Q6) waits for the command palette (T-41) and for the Hallmark pass that designs it.
+// The hint for the command palette (Q6): only with a mouse and a script. It names the keys of the visitor's system
+// and opens the palette when clicked.
+const { toggle } = useCommandPalette()
+const keys = useCommandKeys()
 </script>
 
 <template>
@@ -12,6 +15,9 @@ import { profile } from '~/data/profile'
       <ul>
         <li><TextLink href="/versions" page>All versions</TextLink></li>
         <li><TextLink href="https://v1.ilmarlopez.com">Version 1, archived</TextLink></li>
+        <li class="commands">
+          <button type="button" @click="toggle($event.currentTarget as HTMLElement)">Commands <kbd>{{ keys }}</kbd></button>
+        </li>
       </ul>
       <small>Version 2, 2026</small>
     </div>
@@ -43,9 +49,37 @@ import { profile } from '~/data/profile'
   text-decoration: none;
 }
 
+.commands {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :global(.js .footer .commands) {
+    display: list-item;
+  }
+}
+
+.commands button {
+  padding: var(--space-xs) 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.commands kbd {
+  margin-left: var(--space-2xs);
+  padding: 1px var(--space-2xs);
+  border: var(--rule-hair) solid color-mix(in oklab, var(--color-field-ink) 30%, transparent);
+  border-radius: var(--radius-card);
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
+}
+
 ul {
   display: flex;
   flex-wrap: wrap;
+  align-items: baseline;
   gap: var(--space-lg);
   list-style: none;
   margin: 0;
