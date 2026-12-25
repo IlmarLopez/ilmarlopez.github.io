@@ -9,6 +9,7 @@ import { KEY, mockWeb3forms, setKey } from './lib/web3forms.mjs'
 
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
 const EMAIL = 'me@ilmarlopez.com'
+const HINT = 'Fill the blanks. WhatsApp doesn’t need your email.'
 const NARROW = { width: 320, height: 640 }
 const PERSON = { name: 'Ada Lovelace', message: 'an analytical engine', email: 'ada@example.com' }
 const LONG = {
@@ -84,7 +85,7 @@ await main('contact', async (t, { base, open }) => {
       s.equal(await shape(page), SENTENCE, 'with a script and a key')
       await show(page)
       await fill(page, { ...PERSON, message: `  ${PERSON.message}...  ` })
-      s.equal(await button(page), 'Send it →', 'the button once nothing is missing')
+      s.equal(await button(page), 'Send email →', 'the button')
       await page.click(SEND)
       s.equal(await eventually(() => state(page), 'sent'), 'sent', 'the state')
       s.equal(
@@ -97,7 +98,7 @@ await main('contact', async (t, { base, open }) => {
       s.equal(await page.locator(SEND).isVisible(), false, 'the sentence is put away')
 
       await page.click(`${SAY} .again`)
-      s.equal([await button(page), await focused(page), await page.inputValue(blank('name')), await state(page)], ['3 blanks left', 'name', '', null], 'Write another')
+      s.equal([await button(page), await focused(page), await page.inputValue(blank('name')), await state(page)], ['Send email →', 'name', '', null], 'Write another')
       s.equal(site.problems, [], 'console')
       s.done()
     } finally {
@@ -117,12 +118,12 @@ await main('contact', async (t, { base, open }) => {
       }
       await why('nothing filled', 'name', 'Add your name so I can reply.')
       await page.fill(blank('name'), PERSON.name)
-      s.equal([await button(page), await page.getAttribute(blank('name'), 'aria-invalid'), await status(page)], ['2 blanks left', null, 'Press Enter to send'], 'typing takes the mark off')
+      s.equal([await button(page), await page.getAttribute(blank('name'), 'aria-invalid'), await status(page)], ['Send email →', null, HINT], 'typing takes the mark off')
       await why('no idea', 'message', 'Write a few words so I know what this is about.')
       await page.fill(blank('message'), '   ')
       await why('only spaces', 'message', 'Write a few words so I know what this is about.')
       await fill(page, { message: PERSON.message, email: 'ada@example' })
-      s.equal(await button(page), '1 blank left', 'a half address is still a blank')
+      s.equal(await status(page), 'Check your email, or send it on WhatsApp without one.', 'a half address')
       await why('half an address', 'email', 'Write it as name@example.com.')
       s.equal(await page.getAttribute(blank('email'), 'aria-describedby'), 'say-status', 'the reason describes the field')
       s.equal(mock.calls.length, 0, 'nothing was sent')
@@ -147,7 +148,7 @@ await main('contact', async (t, { base, open }) => {
         s.equal(await page.getAttribute(`${SAY} .status a`, 'href'), `mailto:${EMAIL}`, `${label}: the link`)
         s.equal(
           [await page.inputValue(blank('name')), await page.inputValue(blank('message')), await page.inputValue(blank('email')), await button(page), await state(page)],
-          [PERSON.name, PERSON.message, PERSON.email, 'Send it →', null],
+          [PERSON.name, PERSON.message, PERSON.email, 'Send email →', null],
           `${label}: what stays`,
         )
         s.equal(await page.locator(blank('name')).getAttribute('readonly'), null, `${label}: it can be edited`)
@@ -179,7 +180,7 @@ await main('contact', async (t, { base, open }) => {
         await page.keyboard.press('Tab')
         stops.push(await page.evaluate(() => document.activeElement.getAttribute('aria-label') ?? document.activeElement.textContent.trim()))
       }
-      s.equal(stops, ['What you want to build', 'Your email', '3 blanks left', 'Send on WhatsApp', EMAIL], 'Tab order after the name')
+      s.equal(stops, ['What you want to build', 'Your email', 'Send email →', 'Send on WhatsApp', EMAIL], 'Tab order after the name')
       await page.focus(blank('name'))
       await page.keyboard.type(PERSON.name)
       await page.keyboard.press('Enter')
@@ -348,6 +349,36 @@ await main('contact', async (t, { base, open }) => {
     s.done()
   })
 
+  await t.check('AC-165 one button leads, the words above the buttons say what can be sent, and WhatsApp lights up without an email', async () => {
+    const s = soft()
+    for (const [label, options, ready] of [
+      ['mouse', { viewport: VIEWPORTS.desktop }, 'Press Enter to send the email.'],
+      ['touch', { viewport: NARROW, touch: true }, 'Ready when you are.'],
+    ]) {
+      const site = await contact(open, base, options)
+      try {
+        const { page } = site
+        await show(page)
+        const look = () => page.evaluate(() => {
+          const get = (selector) => document.querySelector(`#contact ${selector}`)
+          return {
+            filled: getComputedStyle(get('.send')).backgroundColor !== getComputedStyle(get('.wa')).backgroundColor,
+            above: get('.status').getBoundingClientRect().bottom <= get('.send').getBoundingClientRect().top,
+            ready: get('.wa').hasAttribute('data-ready'),
+          }
+        })
+        s.equal([await look(), await status(page)], [{ filled: true, above: true, ready: false }, HINT], `${label}: at rest`)
+        await fill(page, { name: PERSON.name, message: PERSON.message })
+        s.equal([(await look()).ready, await status(page)], [true, 'Add your email, or send it on WhatsApp without one.'], `${label}: no email yet`)
+        await fill(page, { email: PERSON.email })
+        s.equal(await status(page), ready, `${label}: all written`)
+      } finally {
+        await site.close()
+      }
+    }
+    s.done()
+  })
+
   await t.check('AC-162 without JavaScript, without a key and in print, the section is the question and "Say hi"', async () => {
     const s = soft()
     for (const [label, options, print] of [
@@ -441,7 +472,7 @@ await main('contact', async (t, { base, open }) => {
       s.equal(await eventually(() => page.locator('#contact .copy').textContent(), 'Copied'), 'Copied', 'the label')
       s.equal(await page.evaluate(() => navigator.clipboard.readText()), EMAIL, 'the clipboard')
       await fill(page, PERSON)
-      s.equal(await button(page), 'Send it →', 'the blanks are counted')
+      s.equal(await button(page), 'Send email →', 'the script has read the blanks')
       s.equal(senders, [], 'the sending code before anything is sent')
       await page.click(SEND)
       s.equal(await eventually(() => state(page), 'sent'), 'sent', 'sent')

@@ -9,7 +9,6 @@ import { problemMessage, problemOf, type HiField } from '~/utils/hi/validate'
 
 type Blank = HTMLInputElement | HTMLTextAreaElement
 
-const HINT = 'Press Enter to send'
 /** No blank gets smaller than this to fit its line. */
 const SMALLEST_PX = 16
 
@@ -62,18 +61,35 @@ function write(form: HTMLFormElement) {
   form.querySelector<HTMLAnchorElement>('.wa')!.href = `${profile.whatsapp}?text=${encodeURIComponent(text.join(name ? ' ' : '. '))}`
 }
 
+function say(form: HTMLFormElement, ...content: (string | Node)[]) {
+  form.querySelector('.status')!.replaceChildren(...content)
+}
+
+/** Says what can be done with what is written so far: by email it takes all three, by WhatsApp no address. */
+function guide(form: HTMLFormElement) {
+  const filled = (name: HiField) => {
+    const blank = form.querySelector<Blank>(`[name="${name}"]`)!
+    return problemOf(name, blank.value) === null
+  }
+  const ready = filled('name') && filled('message')
+  form.querySelector('.wa')!.toggleAttribute('data-ready', ready)
+  let hint = 'Fill the blanks. WhatsApp doesn’t need your email.'
+  if (ready && !filled('email')) {
+    const typed = form.querySelector<Blank>('[name="email"]')!.value.trim()
+    hint = `${typed ? 'Check' : 'Add'} your email, or send it on WhatsApp without one.`
+  } else if (ready) {
+    hint = matchMedia('(pointer: coarse)').matches ? 'Ready when you are.' : 'Press Enter to send the email.'
+  }
+  // Unchanged words are left alone, so a screen reader does not repeat them on every letter.
+  if (form.querySelector('.status')!.textContent !== hint) say(form, hint)
+}
+
 function refresh(form: HTMLFormElement) {
   blanks(form).forEach(fit)
   write(form)
-  const button = form.querySelector<HTMLButtonElement>('.send')!
   if (form.dataset.state === 'sending') return
-  const left = blanks(form).filter((blank) => problemOf(fieldOf(blank), blank.value) !== null).length
-  button.toggleAttribute('data-empty', left > 0)
-  button.textContent = left ? `${left} blank${left > 1 ? 's' : ''} left` : 'Send it →'
-}
-
-function say(form: HTMLFormElement, ...content: (string | Node)[]) {
-  form.querySelector('.status')!.replaceChildren(...content)
+  form.querySelector('.send')!.textContent = 'Send email →'
+  guide(form)
 }
 
 function unmark(blank: Blank) {
@@ -139,7 +155,6 @@ export default defineNuxtPlugin((nuxtApp) => {
     form.reset()
     form.querySelector<HTMLButtonElement>('.send')!.disabled = false
     blanks(form).forEach((blank) => (blank.readOnly = false))
-    say(form, HINT)
     refresh(form)
     blanks(form)[0]!.focus()
   }
@@ -148,7 +163,6 @@ export default defineNuxtPlugin((nuxtApp) => {
     const form = formOf(event.target)
     if (!form) return
     unmark(event.target as Blank)
-    say(form, HINT)
     refresh(form)
   })
 
