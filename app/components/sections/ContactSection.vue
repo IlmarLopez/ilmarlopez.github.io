@@ -28,10 +28,11 @@ const canSend = useRuntimeConfig().public.web3formsKey.trim().length > 0
         <!-- The honeypot: a checkbox no person can reach or see, as in the dialog. -->
         <input class="hp" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">
         <div class="row">
-          <button type="button" class="send" data-empty>3 blanks left</button>
+          <!-- Above the buttons, next to the blank it speaks about. -->
+          <p id="say-status" class="status" role="status">Fill the blanks. WhatsApp doesn’t need your email.</p>
+          <button type="button" class="send" >Send email →</button>
           <!-- A link, so it opens with no pop-up to block. plugins/contact.client.ts writes what is in the blanks into it. -->
           <a class="wa" :href="`${profile.whatsapp}?text=${encodeURIComponent('Hi Ilmar')}`" target="_blank" rel="noopener">Send on WhatsApp</a>
-          <p id="say-status" class="status" role="status">Press Enter to send</p>
         </div>
       </div>
       <div class="done" tabindex="-1">
@@ -287,7 +288,7 @@ const canSend = useRuntimeConfig().public.web3formsKey.trim().length > 0
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-md) var(--space-xl);
-  margin-top: var(--space-xl);
+  margin-top: var(--space-lg);
 }
 
 .send,
@@ -314,10 +315,10 @@ const canSend = useRuntimeConfig().public.web3formsKey.trim().length > 0
   transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), scale var(--dur-micro) var(--ease-out);
 }
 
-.send[data-empty] {
-  border-color: color-mix(in oklab, var(--color-field-ink) 30%, transparent);
-  background: transparent;
-  color: var(--color-field-ink);
+/* Enough is written for WhatsApp, which needs no address. The shadow thickens the line without moving anything. */
+.wa[data-ready] {
+  border-color: var(--color-accent);
+  box-shadow: inset 0 0 0 1px var(--color-accent);
 }
 
 .wa {
@@ -358,8 +359,7 @@ const canSend = useRuntimeConfig().public.web3formsKey.trim().length > 0
 }
 
 .status {
-  color: var(--color-field-muted);
-  font-size: var(--text-sm);
+  flex-basis: 100%;
 }
 
 .status :deep(a) {
