@@ -130,7 +130,7 @@ Ilmar eligió sobre prototipos, el 2026-12-24: el retrato escrito con líneas de
 
 - **AC-149.** Sin JavaScript, al imprimir, con colores forzados y sin canvas se ve la foto completa y quieta; titular y texto a la izquierda y retrato a la derecha, apilados en 60 rem o menos, sin scroll horizontal desde 320 px.
 - **AC-150.** El retrato se escribe una sola vez, al llegar a verse; uno que ya estaba a la vista, o con reduced-motion, está completo desde el principio.
-- **AC-151.** Puntero y dedo abren una lente sobre la foto; clic, toque y botón la muestran entera y vuelven al código. Con teclado no hay animación, y apoyar el dedo para hacer scroll no abre la lente.
+- **AC-151.** Puntero y dedo abren una lente sobre la cara; clic, toque y botón la muestran entera y vuelven al código (lo que se revela lo define AC-157). Con teclado no hay animación, y apoyar el dedo para hacer scroll no abre la lente.
 - **AC-152.** El retrato se repinta con el tema y la paleta, también si cambian mientras está fuera de la vista.
 - **AC-153.** Foto diferida con medidas explícitas, código del dibujo pedido solo al acercarse, sin dependencias nuevas y dentro de los presupuestos de rendimiento.
 
@@ -141,6 +141,12 @@ Aprobado por Ilmar el 2026-12-24.
 - **AC-154.** Con colores forzados, en claro y oscuro, la gráfica de las tarjetas conserva las tres barras (la del rol en el color del texto, las demás en gris), las líneas de año y la línea de hoy.
 - **AC-155.** Con colores forzados se distinguen el proyecto elegido en Work, la sección marcada en la barra, la posición en la regla de profundidad y el comando elegido en la paleta.
 - **AC-156.** Con el texto al 200 % las etiquetas de año de la gráfica no se enciman, en teléfono ni en escritorio.
+
+## Vista de la foto en About (2026-12-24)
+
+La foto entera con su óvalo dejaba la playera gris y la cabeza suelta. Ahora solo la cara pasa a ser foto.
+
+- **AC-157.** Al abrir la lente o pulsar el botón, la cara (del cabello a la barbilla) es la fotografía y se funde con el dibujo; el contorno y los hombros siguen en código. Sin JavaScript, en impresión y con colores forzados se ve la fotografía recortada, como antes.
 
 ## Pruebas
 
