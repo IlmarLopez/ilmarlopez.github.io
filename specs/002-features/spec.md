@@ -126,7 +126,7 @@ Approved 2026-12-24, adding the palettes as commands and the "Skip to content" l
 
 ### About code portrait
 
-Chosen by Ilmar on prototypes, 2026-12-24: the portrait written with lines of code, the office photo, and light copy with the same words and two bold phrases. The share card and the JSON-LD image use the same photo.
+Chosen by Ilmar on prototypes, 2026-12-24: the portrait written with lines of code, the office photo, and light copy with the same words and two bold phrases. The share card draws this portrait, and the JSON-LD image is the same photo.
 
 - **AC-149.** Without JavaScript, in print, with forced colors and without canvas, the whole photograph shows, still; heading and copy on the left and portrait on the right, stacked at 60rem or less, with no horizontal scroll from 320 px.
 - **AC-150.** The portrait is written once, when it first comes into view; one already in view, or with reduced motion, is complete from the start.

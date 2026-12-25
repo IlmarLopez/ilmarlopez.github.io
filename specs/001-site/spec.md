@@ -204,7 +204,7 @@ A timeline, newest first, from `app/data/versions.ts`. Each version shows its nu
 ### RF-18 SEO
 
 - `/` and `/versions` each have `title`, `description`, canonical, Open Graph and Twitter Card (`useHead`, built in `app/utils/seo.ts`). The 404 has a title and `noindex`, and no canonical.
-- A static 1200×630 share card, `public/og.png`, drawn by `scripts/og/card.mjs`: graphite field, name and cut-out photo only.
+- A static 1200×630 share card, `public/og.png`, drawn by `scripts/og/card.mjs`: graphite field, the name, "Go · Python · AWS" and the portrait written in code.
 - JSON-LD `Person` on `/`: `name`, `jobTitle` "Senior Software Engineer", `worksFor` (`Organization`, only `name` "Stori"), `url`, `image` (`/img/hero/me_v3.webp`), `sameAs` (the 4 profiles), `email`, `knowsLanguage` (`es`, `en`) and `alumniOf` (Universidad Tecnológica de Tijuana).
 - Static `public/sitemap.xml` (2 URLs) and `public/robots.txt` with a `Sitemap` line.
 

@@ -100,7 +100,7 @@
 - [x] **T-45 · Per-route metadata and JSON-LD** · RF-18, RNF-06, AC-16
   Delivered with PR E and PR F; only `/` carries JSON-LD (AC-136).
 - [x] **T-46 · OG image, sitemap and robots** · RF-18, RNF-06, AC-16
-  The image is a card with name and photo (`scripts/og/card.mjs`), not a capture of the hero.
+  The image is a card with the name and the code portrait (`scripts/og/card.mjs`), not a capture of the hero.
 - [ ] **T-47 · Headers and CV redirect** · RNF-10, RF-11, AC-25, AC-08
   Immutable cache, `X-Content-Type-Options`, `Referrer-Policy` (the last two set by Cloudflare) and the CV 301 are done; `Permissions-Policy` is missing.
 - [x] **T-48 · Capture of v1 for `/versions`** · RV-05, AC-11
