@@ -21,20 +21,10 @@ const SAY = '#contact .say'
 const blank = (name) => `${SAY} [name="${name}"]`
 const SEND = `${SAY} .send`
 
-/** A page whose build "has" `key`. `built` also gives the HTML the shape a build with a key has. */
-async function contact(open, base, { key = KEY, built = false, path = '/', ...options } = {}) {
+/** A page as built with `key`, with Web3Forms answered here. */
+async function contact(open, base, { key = KEY, path = '/', ...options } = {}) {
   const site = await open({ reducedMotion: 'reduce', ...options })
   await setKey(site.page, base, key)
-  if (built) {
-    await site.page.route(
-      (url) => url.origin === new URL(base).origin,
-      async (route) => {
-        if (route.request().resourceType() !== 'document') return route.fallback()
-        const response = await route.fetch()
-        return route.fulfill({ response, body: (await response.text()).replace(/ data-nokey(="")?/, '') })
-      },
-    )
-  }
   const mock = await mockWeb3forms(site.page)
   await site.goto(path)
   return { ...site, mock }
@@ -339,10 +329,9 @@ await main('contact', async (t, { base, open }) => {
   await t.check('AC-162 without JavaScript, without a key and in print, the section is the question and "Say hi"', async () => {
     const s = soft()
     for (const [label, options, print] of [
-      ['without JavaScript', { built: true, javaScriptEnabled: false }],
+      ['without JavaScript', { javaScriptEnabled: false }],
       ['without a key', { key: '' }],
-      ['without a key, on a build that had one', { key: '', built: true }],
-      ['in print', { built: true }, true],
+      ['in print', {}, true],
     ]) {
       const site = await contact(open, base, options)
       try {
@@ -360,14 +349,6 @@ await main('contact', async (t, { base, open }) => {
       let release
       const held = new Promise((resolve) => (release = resolve))
       await setKey(site.page, base, KEY)
-      await site.page.route(
-        (url) => url.origin === new URL(base).origin,
-        async (route) => {
-          if (route.request().resourceType() !== 'document') return route.fallback()
-          const response = await route.fetch()
-          return route.fulfill({ response, body: (await response.text()).replace(/ data-nokey(="")?/, '').replace(/web3formsKey:"[^"]*"/, `web3formsKey:"${KEY}"`) })
-        },
-      )
       await site.page.route('**/_nuxt/**/*.js', async (route) => {
         await held
         await route.fallback()

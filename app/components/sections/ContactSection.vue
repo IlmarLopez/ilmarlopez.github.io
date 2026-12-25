@@ -123,6 +123,13 @@ const canSend = useRuntimeConfig().public.web3formsKey.trim().length > 0
   display: contents;
 }
 
+/* Over the sentence: while it waits under its line (M-22) it is out of sight but still lies where these are. */
+.mailrow,
+.socials {
+  position: relative;
+  z-index: 1;
+}
+
 .sentence {
   max-width: 17.5em;
   font-family: var(--font-display);

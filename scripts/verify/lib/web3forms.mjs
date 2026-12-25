@@ -2,23 +2,29 @@
 
 /** The runtime config as the generated HTML carries it: `web3formsKey:""` when the build had no key. */
 const KEY_IN_HTML = /web3formsKey:"[^"]*"/
+const FORM = /<form class="say"([^>]*)>/
 
 export const KEY = 'test-key-not-a-real-one'
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
-/** Gives the page `key` in place of the one its build has. Returns whether the page's HTML had one to replace. */
+/**
+ * Makes the page behave as one built with `key`, or with none: the runtime config, and the mark the server leaves
+ * on Contact's form when there is no key. Returns whether the page's HTML had a key to replace.
+ */
 export async function setKey(page, base, key) {
   const origin = new URL(base).origin
   const state = { replaced: false }
   await page.route(
     (url) => url.origin === origin,
     async (route) => {
-      if (route.request().resourceType() !== 'document') return route.continue()
+      // `fallback`, so that a route registered before this one still sees the requests that are not documents.
+      if (route.request().resourceType() !== 'document') return route.fallback()
       const response = await route.fetch()
-      const html = await response.text()
+      let html = await response.text()
       state.replaced ||= KEY_IN_HTML.test(html)
-      return route.fulfill({ response, body: html.replace(KEY_IN_HTML, `web3formsKey:"${key}"`) })
+      html = html.replace(KEY_IN_HTML, `web3formsKey:"${key}"`).replace(FORM, (_, attributes) => `<form class="say"${attributes.replace(/ data-nokey(="")?/, '')}${key ? '' : ' data-nokey=""'}>`)
+      return route.fulfill({ response, body: html })
     },
   )
   return state

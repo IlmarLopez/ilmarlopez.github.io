@@ -182,7 +182,6 @@ export default defineNuxtPlugin((nuxtApp) => {
     request?.abort()
     mounted = form
     if (!form) return
-    form.toggleAttribute('data-nokey', !accessKey)
     // The browser may have restored what was typed before.
     refresh(form)
   }

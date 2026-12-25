@@ -5,6 +5,7 @@
 import { eventually, main, VIEWPORTS } from './lib/browser.mjs'
 import { assertEqual, soft } from './lib/check.mjs'
 import { STOPS, flyTo } from './lib/journey.mjs'
+import { setKey } from './lib/web3forms.mjs'
 
 /** Not the year the site was built in: the year of the running role must come from the visitor's clock. */
 const TODAY = '2027-03-10T12:00:00'
@@ -158,6 +159,13 @@ const showQuestion = (page, share) =>
   }, share)
 
 await main('wow', async (t, { base, open }) => {
+  // The closing as it is without a sending key: the question and "Say hi". With one it is verify:contact's sentence.
+  const plain = async (options) => {
+    const site = await open(options)
+    await setKey(site.page, base, '')
+    return site
+  }
+
   await t.check('no year shows at rest: the first frame is the hero and the first card', async () => {
     const site = await home(open)
     try {
@@ -639,7 +647,7 @@ await main('wow', async (t, { base, open }) => {
     const s = soft()
     for (const colorScheme of ['light', 'dark']) {
       for (const viewport of [{ width: 320, height: 568 }, VIEWPORTS.phone, VIEWPORTS.tablet, VIEWPORTS.desktop, VIEWPORTS.wide]) {
-        const site = await open({ viewport, colorScheme, reducedMotion: 'reduce' })
+        const site = await plain({ viewport, colorScheme, reducedMotion: 'reduce' })
         try {
           await site.goto('/')
           const found = await site.page.evaluate(() => {
@@ -682,7 +690,7 @@ await main('wow', async (t, { base, open }) => {
   await t.check('on the field every text has AA contrast, at rest and under the pointer, and focus rings take the accent, in every palette', async () => {
     const s = soft()
     for (const [colorScheme, palette] of ['light', 'dark'].flatMap((scheme) => ['coral', 'aurora', 'lima'].map((name) => [scheme, name]))) {
-      const site = await open({ colorScheme, reducedMotion: 'reduce' })
+      const site = await plain({ colorScheme, reducedMotion: 'reduce' })
       try {
         await site.goto('/')
         await site.page.evaluate((name) => (document.documentElement.dataset.palette = name), palette)
@@ -742,7 +750,7 @@ await main('wow', async (t, { base, open }) => {
   await t.check('the question waits out of view, then rises line by line, once', async () => {
     const s = soft()
     for (const viewport of [VIEWPORTS.desktop, VIEWPORTS.phone]) {
-      const site = await open({ viewport })
+      const site = await plain({ viewport })
       try {
         await site.goto('/')
         s.equal(await eventually(() => question(site.page), WAITING, SETTLED), WAITING, `${viewport.name}: out of view`)
@@ -806,7 +814,7 @@ await main('wow', async (t, { base, open }) => {
         },
       ],
     ]) {
-      const site = await open({ initScripts: [{ fn: record }] })
+      const site = await plain({ initScripts: [{ fn: record }] })
       try {
         await site.goto(path)
         await travel(site.page)
@@ -822,7 +830,7 @@ await main('wow', async (t, { base, open }) => {
   })
 
   await t.check('a question already on screen when the scripts arrive is never hidden', async () => {
-    const site = await open()
+    const site = await plain()
     try {
       const s = soft()
       let release
@@ -853,7 +861,7 @@ await main('wow', async (t, { base, open }) => {
       ['reduced motion', { reducedMotion: 'reduce' }],
       ['no JavaScript', { javaScriptEnabled: false }],
     ]) {
-      const site = await open(options)
+      const site = await plain(options)
       try {
         await site.goto('/')
         await site.page.waitForTimeout(600)
@@ -866,7 +874,7 @@ await main('wow', async (t, { base, open }) => {
         await site.close()
       }
     }
-    const site = await open()
+    const site = await plain()
     try {
       await site.goto('/')
       await eventually(() => question(site.page), WAITING, SETTLED)

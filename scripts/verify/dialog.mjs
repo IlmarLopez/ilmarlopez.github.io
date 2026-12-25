@@ -173,6 +173,8 @@ await main('dialog', async (t, { base, open }) => {
   await t.check('Esc, Close and a click on the backdrop close it, and the focus goes back to the button that opened it', async () => {
     await session(open, {}, async (site) => {
       const { page } = site
+      // Without a key Contact keeps its own "Say hi", the second button these look at.
+      await setKey(page, base, '')
       await site.goto('/')
       const ways = [
         ['Esc', () => page.keyboard.press('Escape')],
@@ -220,6 +222,8 @@ await main('dialog', async (t, { base, open }) => {
   await t.check('closing it does not take the focus from where it has gone since: its close event comes a task after the close', async () => {
     await session(open, {}, async (site) => {
       const { page } = site
+      // Without a key Contact keeps its own "Say hi", the second button these look at.
+      await setKey(page, base, '')
       await site.goto('/')
       await openDialog(page)
       // Found by running the focus check under load: the close event came after the visitor's next move and sent the
