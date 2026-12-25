@@ -231,6 +231,14 @@ const number = (index: number) => String(index + 1).padStart(2, '0')
   font-size: var(--text-sm);
 }
 
+/* Forced colors drop shadows, so the chosen project gets a border; the padding gives back its width. */
+@media (forced-colors: active) {
+  .wk-tab[aria-selected='true'] {
+    border-left: 4px solid Highlight;
+    padding-left: calc(var(--space-sm) - 4px);
+  }
+}
+
 @media (min-width: 60.0625rem) {
   .js .wk {
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);

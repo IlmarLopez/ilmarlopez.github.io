@@ -42,12 +42,11 @@ The visitor picks one with three 12px dots (24px targets) beside the theme switc
 - One filled primary button: ink, or coral on the graphite field, where ink would not show (light on hover). Secondary is outline.
 - Motion: `--ease-out cubic-bezier(0.16,1,0.3,1)`, durations 120/220/420ms (700ms for the illustrative moments, 500ms for a change of colors). Hero heights in `svh`. Content visible by default; hidden-at-rest states only under a `.js` class.
 - Scroll: native. Anchors glide with `scroll-behavior: smooth`, only under `prefers-reduced-motion: no-preference`. A change of theme or palette opens in a circle from the control that asked for it (View Transition, `clip-path`, 500ms; the one motion that is not `transform` or `opacity`). Instant with the keyboard, with reduced motion and without support; a click made while it is open ends it and still reaches its link or button.
-- `prefers-reduced-motion`: no flight, the roles are a plain list, figures show their final value at once, bars are drawn, no reveal, no transitions on the Work stack.
+- `prefers-reduced-motion`: no flight, the roles are a plain list, figures show their final value at once, bars are drawn, no transitions on the Work stack.
 
 ## Signature: Depth is time (the flight)
 - Static first: the hero, then the roles as a plain list. With JS and no reduced motion, the `flight` class turns it into a scene: a `.journey` runway of 480svh with a sticky viewport, `perspective: 1100px` (900px at ≤ 40rem), origin 76% 34% (60% 36% on a phone).
 - Planes: the hero and the four roles, 820px apart in depth. Scroll sets `--x --y --z --o --po` on each plane. The camera dwells near each plane (easing over 0.22 to 0.78 of its slice) and eases toward the scroll with an exponential smoothing of about 90ms. Planes still ahead stay opaque so the nearer ones hide them and only their ink fades, except the first role, which keeps its full ink from the first frame; passed planes fade as a whole.
-- On load the roles arrive from depth (700ms, nearest first, 80ms apart) and the depth ruler comes in last.
 - Depth ruler at the bottom: a hairline with a coral fill, and the labels Now · Stori · Home & Media · California Web · UTT. The label of the role in front takes the ink; passed labels soften.
 - On a phone the cards behind the hero sit in the band between the nav and the hero text. The offset is solved from the perspective, so any screen height works.
 - Only the plane in front receives pointer and keyboard focus. Links of the planes behind stay in the page for screen readers.
