@@ -5,7 +5,7 @@ import { assertEqual, assertOk, soft } from './lib/check.mjs'
 
 const ORIGIN = 'https://ilmarlopez.com'
 const TITLE = 'Ilmar Lopez, Senior Software Engineer'
-const DESCRIPTION = 'I build serverless APIs in Go and Python on AWS, at Stori.'
+const DESCRIPTION = 'At Stori, a Mexican fintech, I build serverless APIs in Go and Python on AWS. Experience, projects and contact.'
 const ALT = 'Ilmar Lopez, Senior Software Engineer at Stori'
 const CARD = `${ORIGIN}/og.png`
 
@@ -93,13 +93,36 @@ await main('seo', async (t, { base, open }) => {
         s.equal(found.title, TITLE, 'title')
         s.equal(found.canonical, [`${ORIGIN}/`], 'canonical')
         for (const [key, value] of Object.entries(META)) s.equal(found.meta[key], [value], key)
-        s.equal(found.people.length, 1, 'JSON-LD blocks')
+        s.equal(found.people.length, 2, 'JSON-LD blocks')
         s.done()
       } finally {
         await site.close()
       }
     })
   }
+
+  await t.check('AC-169 the site has its name, and its icon is the monogram in every size a result or a phone asks for', async () => {
+    const site = await open({ javaScriptEnabled: false })
+    try {
+      await site.goto('/')
+      const found = await head(site.page)
+      const s = soft()
+      s.equal(JSON.parse(found.people[1]), { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Ilmar Lopez', alternateName: 'Ilmar López', url: `${ORIGIN}/` }, 'the site')
+      s.equal(
+        await site.page.evaluate(() => [...document.querySelectorAll('link[rel=icon], link[rel=apple-touch-icon]')].map((link) => link.getAttribute('href'))),
+        ['/favicon.ico', '/favicon.svg', '/apple-touch-icon.png'],
+        'the icons of the page',
+      )
+      const ico = Buffer.from(await (await get('/favicon.ico')).arrayBuffer())
+      s.equal([0, 1, 2].map((i) => ico.readUInt8(6 + 16 * i)), [16, 32, 48], 'sizes in favicon.ico')
+      const apple = Buffer.from(await (await get('/apple-touch-icon.png')).arrayBuffer())
+      s.equal([apple.readUInt32BE(16), apple.readUInt32BE(20)], [180, 180], 'apple-touch-icon.png')
+      s.equal((await get('/favicon.svg')).headers.get('content-type'), 'image/svg+xml', 'type of favicon.svg')
+      s.done()
+    } finally {
+      await site.close()
+    }
+  })
 
   await t.check('the person parses and says what the page says', async () => {
     const site = await open({ javaScriptEnabled: false })
@@ -115,6 +138,7 @@ await main('seo', async (t, { base, open }) => {
         '@context': 'https://schema.org',
         '@type': 'Person',
         name: 'Ilmar Lopez',
+        alternateName: 'Ilmar López',
         jobTitle: 'Senior Software Engineer',
         worksFor: { '@type': 'Organization', name: 'Stori' },
         url: `${ORIGIN}/`,

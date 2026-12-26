@@ -1,5 +1,7 @@
 export interface Profile {
   name: string
+  /** The name with its accent, as some people type it. */
+  accentedName: string
   jobTitle: string
   /** One sentence under the hero heading. */
   lead: string
@@ -16,6 +18,7 @@ export interface Profile {
 
 export const profile: Profile = {
   name: 'Ilmar Lopez',
+  accentedName: 'Ilmar López',
   jobTitle: 'Senior Software Engineer',
   lead: 'Senior engineer at Stori, building serverless APIs in Go and Python.',
   about: [
