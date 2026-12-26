@@ -11,7 +11,7 @@ const base =
 // hover, because a palette's accent ink can itself be light.
 const variants = {
   solid: 'border-ink bg-ink text-paper hover:border-accent hover:bg-accent hover:text-accent-ink',
-  quiet: 'border-rule bg-transparent text-ink hover:border-ink hover:bg-paper-2',
+  quiet: 'border-muted/65 bg-transparent text-ink hover:border-ink hover:bg-paper-2',
   accent: 'border-accent bg-accent text-accent-ink hover:border-field-ink hover:bg-field-ink hover:text-field',
 }
 </script>

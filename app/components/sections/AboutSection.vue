@@ -47,12 +47,20 @@ const paragraphs = profile.about.map((paragraph) => paragraph.split(marked))
 }
 
 .peek {
+  position: relative;
   justify-self: start;
   font-size: var(--text-sm);
   color: var(--color-muted);
   text-decoration: underline;
   text-underline-offset: 0.25em;
   cursor: pointer;
+}
+
+/* A finger's worth of target around the words, which look the same. */
+.peek::after {
+  content: '';
+  position: absolute;
+  inset: -0.75rem -0.5rem;
 }
 
 .peek:hover {
