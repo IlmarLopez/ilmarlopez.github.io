@@ -144,7 +144,7 @@ Four roles from `app/data/experience.ts`, typed `Role { id, name, short, mark, r
 
 ### RF-08 Tools
 
-Four columns (Languages, Frontend, Cloud, Practice) from `app/data/tools.ts`, plus "Spanish, native. English, technical."
+The path of a request on AWS infrastructure in four steps (APIs, Compute, Workflows, Data, with a few examples each), a sentence about how it is built, the frontend tools and "Spanish, native. English, technical.". Data in `app/data/tools.ts`; see spec 002, AC-172.
 
 ### RF-09 Contact
 

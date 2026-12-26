@@ -258,14 +258,14 @@ await main('palette', async (t, { open }) => {
       }
       const [lima, aurora] = [await at('lima'), await at('aurora')]
       await site.page.mouse.click(...lima)
-      await site.page.waitForFunction(() => document.getAnimations().some((a) => a.effect.pseudoElement))
+      await site.page.waitForFunction(() => document.getAnimations().some((a) => a.effect.pseudoElement?.startsWith('::view-transition')))
       await site.page.mouse.click(...aurora)
       assertEqual(await eventually(() => state(site.page), chosen('aurora')), chosen('aurora'), 'after the second click')
 
       // A link, too: the nav must not feel dead while the colors open.
       const link = await site.page.locator('.site-nav a[href="/#tools"]').boundingBox()
       await site.page.mouse.click(...lima)
-      await site.page.waitForFunction(() => document.getAnimations().some((a) => a.effect.pseudoElement))
+      await site.page.waitForFunction(() => document.getAnimations().some((a) => a.effect.pseudoElement?.startsWith('::view-transition')))
       await site.page.mouse.click(link.x + link.width / 2, link.y + link.height / 2)
       assertEqual(await eventually(() => site.page.evaluate(() => location.hash), '#tools'), '#tools', 'after a click on a nav link')
       assertEqual(site.problems, [], 'console problems')
