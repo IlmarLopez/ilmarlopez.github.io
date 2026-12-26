@@ -148,7 +148,7 @@ The path of a request on AWS infrastructure in four steps (APIs, Compute, Workfl
 
 ### RF-09 Contact
 
-- The closing: a graphite field with the label "Contact.", the question "Have something to build?", a `mailto:me@ilmarlopez.com` link, a "Say hi" button and links.
+- The closing: a graphite field with the heading "Contact." (sized like the other headings), the question "Have something to build?", a `mailto:me@ilmarlopez.com` link, a "Say hi" button and links.
 - The links start with "CV" and "PDF, 1 page" (RF-11), followed by GitHub `https://github.com/IlmarLopez`, LinkedIn `https://www.linkedin.com/in/ilmarlopez`, DEV `https://dev.to/ilmarlopez` and CodePen `https://codepen.io/ilmarlopez`. Data in `app/data/socials.ts`.
 
 ### RF-10 "Say hi"

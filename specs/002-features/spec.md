@@ -165,6 +165,12 @@ Approved 2026-12-25.
 
 - **AC-172.** Tools shows a request in four steps (APIs, Compute, Workflows, Data), general layers with a few examples each, in a row where there is room and in one column where there is not. A dot crosses the lines between them once, tied to the scroll (M-27): nothing moves at rest or loops, and there is no dot with reduced motion or without scroll timelines.
 
+### The heading of Contact
+
+Approved 2026-12-25.
+
+- **AC-173.** "Contact." is as large as the other section headings, in the ink of the closing field.
+
 ### Forced colors and large text
 
 Approved 2026-12-24.
