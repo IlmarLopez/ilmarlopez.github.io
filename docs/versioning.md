@@ -9,7 +9,7 @@ Any visitor can see every edition of the portfolio; the latest one is at `ilmarl
 | v2, current | `main` | `ilmarlopez.com` and `www.ilmarlopez.com` |
 | v1, archived | `release/v1`, tag `v1.0.0` | `v1.ilmarlopez.com` |
 
-There is one Cloudflare Pages project per address. The tag `v2.0.0` marks the launch of v2 (2026-11-24); `main` has moved on since.
+There is one Cloudflare Pages project per address. The tag `v2.0.0` marks the launch of v2 (2026-11-24) and `v2.1.0` (2026-12-25) what was added after it; `main` moves on between tags.
 
 ## Rules
 
@@ -20,7 +20,7 @@ There is one Cloudflare Pages project per address. The tag `v2.0.0` marks the la
 
 ## Publishing a v3
 
-1. Ilmar tags the final state of v2 on `main` (for example `v2.1.0`; `v2.0.0` exists and points at the launch).
+1. Ilmar tags the final state of v2 on `main` (for example `v2.2.0`; `v2.0.0` and `v2.1.0` exist).
 2. Create the branch `release/v2` from that tag.
 3. In Cloudflare Pages, create a project for `release/v2` with the same settings as the v2 one (command `npm run generate`, folder `dist`, the Node version in `.nvmrc` and the variable `NUXT_PUBLIC_WEB3FORMS_KEY`).
 4. Add the domain `v2.ilmarlopez.com` to it and check that it answers over HTTPS.
