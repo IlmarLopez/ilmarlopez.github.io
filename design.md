@@ -72,6 +72,7 @@ The visitor picks one with three 12px dots (24px targets) beside the theme switc
 - The page ships the plain photograph and the drawing is added over it. With reduced motion it is complete at once; without scripts, in print and with forced colors the photograph is what shows.
 
 ## Selected work: stack inspector
+- Work shows public repos, and a project of my own still in design, marked as such: no link, and dashed plates with a faint accent fill instead of solid ones.
 - The layers pull apart in 3D the first time 40% of the stack is in view, and again for each project picked (700ms, 60ms stagger, labels fade in after 300ms). Labels are billboards beside each layer, with a dashed guide.
 - As the stack settles, a coral pulse climbs it once, from the bottom layer up (420ms per plate, 120ms apart). Nothing loops, nothing follows the pointer and nothing moves at rest.
 - A stack is never closed in front of the visitor: one already on screen when the script arrives stays open and only pulses. With reduced motion, without scripts and in print it is open and still; forced colors have no pulse.
@@ -101,10 +102,10 @@ The visitor picks one with three 12px dots (24px targets) beside the theme switc
 - **Skip link:** "Skip to content", the first Tab stop on every page, an ink pill at the top left that is out of sight until focused.
 
 ## Sections
-Hero and Experience (the flight) · About · Selected work (4 public repos in the stack inspector) · Tools (Languages, Frontend, Cloud, Practice) · Contact (Say hi dialog → Web3Forms, `me@ilmarlopez.com`, CV) · Footer (All versions, Version 1 archived).
+Hero and Experience (the flight) · About · Selected work (two public repos and one project in design, in the stack inspector) · Tools (Languages, Frontend, Cloud, Practice) · Contact (Say hi dialog → Web3Forms, `me@ilmarlopez.com`, CV) · Footer (All versions, Version 1 archived).
 
 ## Content rules
-- No internal Stori projects; use public GitHub repos only.
+- No internal Stori projects; public GitHub repos, and a project of my own in design marked as such.
 - Socials: GitHub, LinkedIn, DEV, CodePen. Photo `/img/hero/me_v3-cut.webp` (About, whose code portrait is also the share card) and `me_v3.webp` (search data), both without the room behind. CV `/files/Ilmar-Lopez-CV.pdf` (PDF, 1 page), opened in a new tab; the old `/files/cv-en.pdf` redirects to it.
 - Never invent metrics, clients or links; use `TODO(ilmar): ...`.
 

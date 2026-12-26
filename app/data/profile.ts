@@ -22,7 +22,7 @@ export const profile: Profile = {
   jobTitle: 'Senior Software Engineer',
   lead: 'Senior engineer at Stori, building serverless APIs in Go and Python.',
   about: [
-    'I’m a Senior Software Engineer at Stori, a Mexican fintech, where I’ve worked across product and platform teams, from customer-facing features to architecture and finance integrations. I design and build APIs and serverless services in Go and Python on AWS.',
+    'I’m a Senior Software Engineer at Stori, a Mexican fintech, where I’ve worked across product and platform teams, from customer-facing features to architecture and finance integrations. I design and build APIs and serverless services in Go and Python on AWS. Now moving toward Forward Deployed Engineering: building next to the people who use it, from the first question to production.',
     'Before Stori I was a full stack developer and technical lead building educational platforms. I aspire to create impactful contributions.',
   ],
   aboutStrong: ['Senior Software Engineer at Stori', 'APIs and serverless services in Go and Python on AWS'],

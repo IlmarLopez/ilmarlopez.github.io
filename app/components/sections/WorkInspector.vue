@@ -103,12 +103,14 @@ const number = (index: number) => String(index + 1).padStart(2, '0')
         role="tabpanel"
         :aria-labelledby="`wk-t${index}`"
         :data-active="index === active ? '' : undefined"
+        :tabindex="project.repos.length ? undefined : 0"
       >
-        <WorkStack :layers="project.layers" :entrance="index === active ? entrance : undefined" />
+        <WorkStack :layers="project.layers" :planned="Boolean(project.planned)" :entrance="index === active ? entrance : undefined" />
         <div class="wk-detail">
           <h3>{{ project.name }}</h3>
           <p>{{ project.summary }}</p>
-          <p class="links">
+          <p v-if="project.planned" class="links">{{ project.planned }}</p>
+          <p v-else class="links">
             <template v-for="(repo, i) in project.repos" :key="repo.href">
               <template v-if="i > 0">{{ ' and ' }}</template>
               <TextLink :href="repo.href">{{ repo.label }}</TextLink>

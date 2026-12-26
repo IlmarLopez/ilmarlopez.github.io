@@ -106,7 +106,7 @@ The hero and Experience form one journey (`.journey`).
 - On a phone the cards behind the hero sit in the band between the nav and the hero text, at an offset solved from the perspective.
 - **Only the front plane receives pointer and focus.** The links on the other planes leave the tab order but stay in the DOM for screen readers.
 - The script is plain DOM code (`journey.client.ts`) and hydrates no components.
-- **Fallbacks:** if the JS bundle does not start within 8 s, the boot script removes `js` and `flight`, leaving the page as without scripts: the role list and all 4 projects open (otherwise a network failure would leave only the hero and 480svh of nothing, with projects 2 to 4 unreachable). If the bundle arrives late, the plugin restores `js`. If mounting the camera fails, the plugin removes `flight`.
+- **Fallbacks:** if the JS bundle does not start within 8 s, the boot script removes `js` and `flight`, leaving the page as without scripts: the role list and all 3 projects open (otherwise a network failure would leave only the hero and 480svh of nothing, with projects 2 to 4 unreachable). If the bundle arrives late, the plugin restores `js`. If mounting the camera fails, the plugin removes `flight`.
 - **Anchor:** the `h2` "Experience." has `id="experience"`. In the list it is the natural target. In flight it is kept for screen readers, pinned at the top of the viewport with a `scroll-margin-top` that makes a router scroll to it move nothing; the camera goes to the first role by itself.
 - **Contrast:** planes still ahead of the camera dim with depth (`--o` 0.7, 0.4 and 0.1 at one, two and three planes away), except the first role, which keeps full ink. Their text does not reach 4.5:1 in that state. This comes from the approved design, and the same information is at full ink when the plane arrives and in the reduced-motion list. `verify:a11y` measures both cases and excludes only those planes (R12).
 
@@ -136,10 +136,10 @@ Four roles from `app/data/experience.ts`, typed `Role { id, name, short, mark, r
 
 ### RF-07 Selected work
 
-- An inspector of 4 projects (`app/data/projects.ts`): 01 Self-hosted analytics on AWS, 02 Serverless transaction notifications, 03 Building access control, 04 This portfolio.
+- An inspector of 3 projects (`app/data/projects.ts`): 01 FormsNexus (in design), 02 Self-hosted analytics on AWS, 03 This portfolio.
 - ARIA tabs pattern: arrows, Home and End, roving `tabindex`.
-- Each project shows its stack of layers in 3D and links to its public repo (03 links two: client and API).
-- **Required progressive enhancement:** without JS all 4 projects are a readable list and the decorative stack is open (B2).
+- Each project shows its stack of layers in 3D and links to its public repo. One still in design has no link, says so, and its stack is drawn in outline (AC-170, spec 002).
+- **Required progressive enhancement:** without JS all 3 projects are a readable list and the decorative stack is open (B2).
 - The stack is sized from its stage width (container units) so the diamond, the guide and the widest label always fit. `--tag` holds the width of the widest label and is updated if a longer label appears.
 
 ### RF-08 Tools
@@ -384,7 +384,7 @@ Performance is measured on a preview (see O-1 for SEO).
 **Content and rendering**
 
 - **AC-01 (RF-01, RNF-12, O-4).** *Given* `npm run generate`, *when* `dist/index.html`, `dist/versions.html` and `dist/404.html` are inspected, *then* each contains its `h1` and page content, and none is an empty `<div id="__nuxt">`.
-- **AC-02 (RNF-07, RF-03, RF-07, RF-10).** *Given* JavaScript off at 1280×800, *when* `/` loads, *then* heading, sentence and actions are visible; "Say hi" opens the mail client; Experience shows the 4 roles as a readable list with period and duration as text; Work shows the 4 projects as a readable list with no overlapping text; the theme follows the system.
+- **AC-02 (RNF-07, RF-03, RF-07, RF-10).** *Given* JavaScript off at 1280×800, *when* `/` loads, *then* heading, sentence and actions are visible; "Say hi" opens the mail client; Experience shows the 4 roles as a readable list with period and duration as text; Work shows the 3 projects as a readable list with no overlapping text; the theme follows the system.
 - **AC-03 (RF-03, RF-04).** *Given* viewports of 360, 768, 1280 and 1920px, *when* `/` loads, *then* there is no horizontal scroll (`scrollWidth === clientWidth`), at 1280×800 heading, sentence and primary action are fully inside the viewport, and at 1920px the container stays at 1440px with wider margins.
 
 **Interaction and accessibility**
@@ -399,7 +399,7 @@ Performance is measured on a preview (see O-1 for SEO).
 - **AC-11 (RF-14, RF-15, RV-05).** *Given* `/versions`, *when* it loads, *then* it lists v2 (current) and v1 (archived) with stack, capture and link, and the date where known (v1 has none); the v1 link resolves to `https://v1.ilmarlopez.com` with 200. The footer shows "All versions" and "Version 1, archived".
 - **AC-26 (RF-04, RF-03).** *Given* JS and no reduced motion at 1440×900, *when* the flight is at p = 0, 0.25, 0.5, 0.75 and 1, *then* at each station exactly one plane receives pointer and focus (`tabIndex`), the depth ruler marks that role and there is no horizontal scroll. At 375×812, 360×800 and 390×844 the card behind does not overlap the hero text (at 375×667 and 360×740 it may show under the nav, see 10.4), and the hero's "Say hi" opens the dialog.
 - **AC-27 (RF-06, RF-11).** *Given* the 4 cards, *when* each is reached, *then* duration equals the inclusive month count (Stori: 5 years 2 months in November 2026; Home & Media: 4 years 2 months; California: 4 months) and the count happens once (the first card shows its final value from the first frame and does not count); without JS the static text shows; the chart shows the 3 dated roles with the card's one in ink, years every 2 (every 3 on a phone) and the today line; only Stori's title links, to `https://www.storicard.com/` with `target="_blank"` and `rel="noopener"`.
-- **AC-28 (RF-07).** *Given* 12 widths from 320 to 1920px and the 4 projects, *when* the stack is open, *then* no label or diamond leaves its stage or the viewport (margin ≥ 0px, measured with text ranges).
+- **AC-28 (RF-07).** *Given* 12 widths from 320 to 1920px and the 3 projects, *when* the stack is open, *then* no label or diamond leaves its stage or the viewport (margin ≥ 0px, measured with text ranges).
 
 **Performance and quality**
 
