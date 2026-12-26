@@ -112,7 +112,7 @@ The hero and Experience form one journey (`.journey`).
 
 ### RF-05 About
 
-- Heading "About." with two paragraphs from `app/data/profile.ts`, two phrases in bold, keeping "I aspire to create impactful contributions."
+- Heading "About." with two paragraphs from `app/data/profile.ts`, two phrases in bold.
 - The words are on the left and the **code portrait** on the right; stacked at ≤ 60rem.
 - The photo is `me_v3-cut.webp` (800×1000, no background, no metadata) with `width`, `height` and `loading="lazy"`.
 - The portrait's behavior is specified by AC-149 to AC-153 and AC-157 in [spec 002](../002-features/spec.md).
