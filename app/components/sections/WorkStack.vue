@@ -6,11 +6,11 @@
 /** `closed` waits out of view; `play` opens and then pulses; `pulse` is for a stack already on screen. */
 export type StackEntrance = 'closed' | 'play' | 'pulse'
 
-defineProps<{ layers: readonly string[]; entrance?: StackEntrance }>()
+defineProps<{ layers: readonly string[]; entrance?: StackEntrance; planned?: boolean }>()
 </script>
 
 <template>
-  <div class="wk-stage" :data-entrance="entrance" aria-hidden="true">
+  <div class="wk-stage" :data-entrance="entrance" :data-planned="planned || undefined" aria-hidden="true">
     <div class="wk-stack">
       <div
         v-for="(layer, index) in layers"
@@ -63,6 +63,12 @@ defineProps<{ layers: readonly string[]; entrance?: StackEntrance }>()
 
 .plate--top i {
   background: var(--scene-soft-top);
+}
+
+/* A plan of what is not built yet: the same plates, drawn in outline. */
+.wk-stage[data-planned] .plate i {
+  background: color-mix(in oklab, var(--color-accent) 7%, transparent);
+  border: var(--rule-hair) dashed var(--color-muted);
 }
 
 /* The entrance (M-10, M-11 and M-21). Without `data-entrance` the stack is open and still, which is also what

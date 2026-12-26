@@ -156,6 +156,7 @@ A link to `wa.me/ilmarlopez`, by username so that no phone number is published: 
 - **AC-167.** A quick answer ("An API", "A job offer", "Just saying hi") writes the message in one tap and shows which one is picked. They are off while the message holds the visitor's own words.
 - **AC-168.** The structured data gives WhatsApp as a contact point (in Spanish and English), and each of the two WhatsApp links in Contact is named with whom it writes to, starting with its visible words.
 - **AC-169.** The home names the site "Ilmar Lopez" (with "Ilmar López" as the other spelling), describes itself in a sentence long enough for a search result, and its icon is the "IL" monogram in SVG, ICO (16, 32, 48) and 180px for iPhone.
+- **AC-170.** A project still in design (FormsNexus) has no repository link, says "Designing. Nothing to try yet." and draws its stack as a plan: dashed outlines instead of solid plates. About says the move toward Forward Deployed Engineering, without changing the job title.
 
 ### Forced colors and large text
 

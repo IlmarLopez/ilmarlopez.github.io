@@ -5,14 +5,8 @@ import { main, VIEWPORTS } from './lib/browser.mjs'
 import { assertEqual, soft } from './lib/check.mjs'
 
 const PROJECTS = [
+  { name: 'FormsNexus', stack: 'In design', layers: ['Form endpoint', 'Delivery', 'Your inbox'], repos: [] },
   { name: 'Self-hosted analytics on AWS', stack: 'Go, AWS CDK', layers: ['AWS', 'CDK stack in Go', 'Umami Analytics'], repos: ['https://github.com/IlmarLopez/umami-cloud-go'] },
-  { name: 'Serverless transaction notifications', stack: 'Python, CloudFormation', layers: ['AWS', 'CloudFormation', 'Python functions', 'CI/CD'], repos: ['https://github.com/IlmarLopez/serverless-transaction-notifications'] },
-  {
-    name: 'Building access control',
-    stack: 'Vue, Go',
-    layers: ['RESTful API in Go', 'Vue web client'],
-    repos: ['https://github.com/IlmarLopez/utt-access-control-client', 'https://github.com/IlmarLopez/utt-access-control-server'],
-  },
   { name: 'This portfolio', stack: 'Nuxt, Tailwind, CSS motion', layers: ['Nuxt, prerendered', 'Tailwind CSS', 'CSS motion'], repos: ['https://github.com/IlmarLopez/ilmarlopez.github.io'] },
 ]
 
@@ -84,7 +78,7 @@ await main('sections', async (t, { open, base }) => {
   })
 
   const ABOUT = [
-    'I’m a Senior Software Engineer at Stori, a Mexican fintech, where I’ve worked across product and platform teams, from customer-facing features to architecture and finance integrations. I design and build APIs and serverless services in Go and Python on AWS.',
+    'I’m a Senior Software Engineer at Stori, a Mexican fintech, where I’ve worked across product and platform teams, from customer-facing features to architecture and finance integrations. I design and build APIs and serverless services in Go and Python on AWS. Now moving toward Forward Deployed Engineering: building next to the people who use it, from the first question to production.',
     'Before Stori I was a full stack developer and technical lead building educational platforms. I aspire to create impactful contributions.',
   ]
 
@@ -423,34 +417,39 @@ await main('sections', async (t, { open, base }) => {
       s.equal(tablist.label, 'Projects', 'tablist name')
       s.equal(tablist.orientation, 'vertical', 'tablist orientation')
       s.equal(tablist.texts, PROJECTS.map((p, i) => [`0${i + 1}`, p.name, p.stack]), 'tabs: number, name and stack')
-      s.equal(tablist.wiring, [true, true, true, true], 'each tab controls the panel that is labelled by it')
+      s.equal(tablist.wiring, [true, true, true], 'each tab controls the panel that is labelled by it')
 
-      s.equal(await readInspector(site.page), { selected: 0, tabindex: [0, -1, -1, -1], shownPanels: [0], focused: null }, 'initial state')
+      s.equal(await readInspector(site.page), { selected: 0, tabindex: [0, -1, -1], shownPanels: [0], focused: null }, 'initial state')
 
-      await site.page.locator('#wk-t2').click()
-      s.equal(await readInspector(site.page), { selected: 2, tabindex: [-1, -1, 0, -1], shownPanels: [2], focused: 'wk-t2' }, 'after clicking the third tab')
+      await site.page.locator('#wk-t1').click()
+      s.equal(await readInspector(site.page), { selected: 1, tabindex: [-1, 0, -1], shownPanels: [1], focused: 'wk-t1' }, 'after clicking the second tab')
 
       const projects = await readProjects(site.page)
       s.equal(core(projects), EXPECTED_PROJECTS, 'every panel has its name, layers and repository links')
-      s.equal(projects[2]?.sentence, 'Client and API on GitHub', 'two repositories read as one sentence')
-      s.equal(projects[0]?.sentence, 'Source on GitHub', 'one repository')
+      s.equal(projects[0]?.sentence, 'Designing. Nothing to try yet.', 'AC-170 a project in design says so where the links go')
+      s.equal(projects[1]?.sentence, 'Source on GitHub', 'one repository')
+      s.equal(
+        await site.page.evaluate(() => [...document.querySelectorAll('.wk-stage')].map((stage) => getComputedStyle(stage.querySelector('.plate i')).borderTopStyle)),
+        ['dashed', 'solid', 'solid'],
+        'AC-170 only the project in design is drawn as a plan',
+      )
 
       const press = async (key, expected, label) => {
         await site.page.keyboard.press(key)
         s.equal(await readInspector(site.page), expected, label)
       }
-      await press('ArrowDown', { selected: 3, tabindex: [-1, -1, -1, 0], shownPanels: [3], focused: 'wk-t3' }, 'ArrowDown moves to the next tab and focuses it')
-      await press('ArrowDown', { selected: 0, tabindex: [0, -1, -1, -1], shownPanels: [0], focused: 'wk-t0' }, 'ArrowDown wraps from the last tab to the first')
-      await press('ArrowUp', { selected: 3, tabindex: [-1, -1, -1, 0], shownPanels: [3], focused: 'wk-t3' }, 'ArrowUp wraps from the first tab to the last')
-      await press('ArrowLeft', { selected: 2, tabindex: [-1, -1, 0, -1], shownPanels: [2], focused: 'wk-t2' }, 'ArrowLeft goes back one')
-      await press('ArrowRight', { selected: 3, tabindex: [-1, -1, -1, 0], shownPanels: [3], focused: 'wk-t3' }, 'ArrowRight goes forward one')
-      await press('Home', { selected: 0, tabindex: [0, -1, -1, -1], shownPanels: [0], focused: 'wk-t0' }, 'Home goes to the first tab')
-      await press('End', { selected: 3, tabindex: [-1, -1, -1, 0], shownPanels: [3], focused: 'wk-t3' }, 'End goes to the last tab')
-      await press('a', { selected: 3, tabindex: [-1, -1, -1, 0], shownPanels: [3], focused: 'wk-t3' }, 'other keys do nothing')
+      await press('ArrowDown', { selected: 2, tabindex: [-1, -1, 0], shownPanels: [2], focused: 'wk-t2' }, 'ArrowDown moves to the next tab and focuses it')
+      await press('ArrowDown', { selected: 0, tabindex: [0, -1, -1], shownPanels: [0], focused: 'wk-t0' }, 'ArrowDown wraps from the last tab to the first')
+      await press('ArrowUp', { selected: 2, tabindex: [-1, -1, 0], shownPanels: [2], focused: 'wk-t2' }, 'ArrowUp wraps from the first tab to the last')
+      await press('ArrowLeft', { selected: 1, tabindex: [-1, 0, -1], shownPanels: [1], focused: 'wk-t1' }, 'ArrowLeft goes back one')
+      await press('ArrowRight', { selected: 2, tabindex: [-1, -1, 0], shownPanels: [2], focused: 'wk-t2' }, 'ArrowRight goes forward one')
+      await press('Home', { selected: 0, tabindex: [0, -1, -1], shownPanels: [0], focused: 'wk-t0' }, 'Home goes to the first tab')
+      await press('End', { selected: 2, tabindex: [-1, -1, 0], shownPanels: [2], focused: 'wk-t2' }, 'End goes to the last tab')
+      await press('a', { selected: 2, tabindex: [-1, -1, 0], shownPanels: [2], focused: 'wk-t2' }, 'other keys do nothing')
 
       await site.page.keyboard.press('Tab')
       const afterTab = await site.page.evaluate(() => ({ onTab: document.activeElement?.getAttribute('role') === 'tab', in: document.activeElement?.closest('[role="tabpanel"]')?.id ?? null }))
-      s.equal(afterTab, { onTab: false, in: 'wk-p3' }, 'Tab leaves the tab list and lands in the panel (roving tabindex)')
+      s.equal(afterTab, { onTab: false, in: 'wk-p2' }, 'Tab leaves the tab list and lands in the panel (roving tabindex)')
       s.equal(site.problems, [], 'console problems')
       s.done()
     } finally {
@@ -483,7 +482,7 @@ await main('sections', async (t, { open, base }) => {
     }
   })
 
-  // B7: each label hangs from the right corner of its plate. B9 / AC-28: at 12 widths, in all four projects,
+  // B7: each label hangs from the right corner of its plate. B9 / AC-28: at 12 widths, in all three projects,
   // neither the labels nor the diamond leave the stage or the viewport.
   for (const width of STACK_WIDTHS) {
     const viewport = { width, height: 800 }
@@ -556,7 +555,7 @@ await main('sections', async (t, { open, base }) => {
     }
   })
 
-  await t.check('Work, without JS: the four projects as a plain list, the stacks open and the tab list hidden', async () => {
+  await t.check('Work, without JS: the three projects as a plain list, the stacks open and the tab list hidden', async () => {
     const site = await open({ viewport: VIEWPORTS.desktop, javaScriptEnabled: false })
     try {
       await site.goto('/')
@@ -575,7 +574,7 @@ await main('sections', async (t, { open, base }) => {
       })
       const s = soft()
       s.equal(found.tablistShown, false, 'the tab list is hidden: its buttons would do nothing')
-      s.equal(found.panelsShown, [true, true, true, true], 'all four panels are visible')
+      s.equal(found.panelsShown, [true, true, true], 'all three panels are visible')
       s.equal(core(projects), EXPECTED_PROJECTS, 'names, layers and repository links')
       s.ok(found.gaps.every((gap) => gap >= 0), `the labels of an open stack do not overlap (B2): gaps ${found.gaps.join(', ')} px`)
       s.done()
@@ -602,7 +601,7 @@ await main('sections', async (t, { open, base }) => {
       await site.page.waitForFunction(() => document.documentElement.classList.contains('app-ready'), undefined, { timeout: 10000 })
       const after = await site.page.evaluate(() => ({ js: document.documentElement.classList.contains('js') }))
       const s = soft()
-      s.equal(during, { appReady: false, flight: false, tablist: 0, panels: 4 }, 'while the bundle has not started: no js, no flight, every project open')
+      s.equal(during, { appReady: false, flight: false, tablist: 0, panels: 3 }, 'while the bundle has not started: no js, no flight, every project open')
       s.equal(after.js, true, 'the bundle puts the js class back when it does arrive')
       s.done()
     } finally {

@@ -12,11 +12,22 @@ export interface Project {
   summary: string
   /** The 3D stack, bottom layer first. The last layer is the top one. */
   layers: readonly [string, ...string[]]
-  /** Public repositories only. */
-  repos: readonly [RepoLink, ...RepoLink[]]
+  /** Public repositories only. A project that is still being designed has none. */
+  repos: readonly RepoLink[]
+  /** Set while there is nothing to try: the stack is drawn as a plan, and this is said where the links go. */
+  planned?: string
 }
 
 export const projects: readonly Project[] = [
+  {
+    id: 'formsnexus',
+    name: 'FormsNexus',
+    stack: 'In design',
+    summary: 'A light service for the contact forms of websites, made to be stable and simple.',
+    layers: ['Form endpoint', 'Delivery', 'Your inbox'],
+    repos: [],
+    planned: 'Designing. Nothing to try yet.',
+  },
   {
     id: 'umami-cloud-go',
     name: 'Self-hosted analytics on AWS',
@@ -24,25 +35,6 @@ export const projects: readonly Project[] = [
     summary: 'Infrastructure as code to deploy and manage a self-hosted Umami Analytics instance on AWS.',
     layers: ['AWS', 'CDK stack in Go', 'Umami Analytics'],
     repos: [{ label: 'Source', href: 'https://github.com/IlmarLopez/umami-cloud-go' }],
-  },
-  {
-    id: 'serverless-transaction-notifications',
-    name: 'Serverless transaction notifications',
-    stack: 'Python, CloudFormation',
-    summary: 'A serverless application deployed as code with CloudFormation and automated with CI/CD tools on AWS.',
-    layers: ['AWS', 'CloudFormation', 'Python functions', 'CI/CD'],
-    repos: [{ label: 'Source', href: 'https://github.com/IlmarLopez/serverless-transaction-notifications' }],
-  },
-  {
-    id: 'utt-access-control',
-    name: 'Building access control',
-    stack: 'Vue, Go',
-    summary: 'A web client and a RESTful API that control access to a university building.',
-    layers: ['RESTful API in Go', 'Vue web client'],
-    repos: [
-      { label: 'Client', href: 'https://github.com/IlmarLopez/utt-access-control-client' },
-      { label: 'API', href: 'https://github.com/IlmarLopez/utt-access-control-server' },
-    ],
   },
   {
     id: 'portfolio',

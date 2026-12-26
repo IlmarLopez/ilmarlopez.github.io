@@ -496,11 +496,11 @@ await main('wow', async (t, { base, open }) => {
       const panels = async () => [...new Set((await running(site.page)).map((a) => a.panel))]
       await site.page.locator('#wk-t1').click()
       s.equal(await panels(), ['wk-p1'], 'after picking the second project')
-      s.equal((await running(site.page)).length, 12, 'four layers: open, label and pulse each')
+      s.equal((await running(site.page)).length, 9, 'three layers: open, label and pulse each')
       await site.page.locator('#wk-t2').click()
       s.equal(await panels(), ['wk-p2'], 'picking another one halfway')
       await site.page.keyboard.press('ArrowDown')
-      s.equal(await panels(), ['wk-p3'], 'with the arrow keys')
+      s.equal(await panels(), ['wk-p0'], 'with the arrow keys')
       await site.page.keyboard.press('ArrowUp')
       await site.page.keyboard.press('ArrowUp')
       s.equal(await panels(), ['wk-p1'], 'back to one that had already played')
