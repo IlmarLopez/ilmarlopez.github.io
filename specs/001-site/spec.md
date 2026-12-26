@@ -17,7 +17,7 @@
 - v1 is live at `v1.ilmarlopez.com`, built from `release/v1`. It is not changed, with one exception Ilmar approved on 2026-12-24: commit `38b07f9` removed the location and other metadata from its two photos. The tag `v1.0.0` stays at `1c0814b`.
 - Work goes `feat/*` → `v2` → `main`. Ilmar approves merges to `main`.
 - Stack: Nuxt 4.7.0 and Tailwind CSS 4.3.5, static output. Motion is CSS plus plain DOM code in client plugins, with a 2D canvas for the hero lines and the About portrait. GSAP and Lenis are not installed.
-- Kept assets: `public/files/Ilmar-Lopez-CV.pdf` and `public/favicon.ico`. The two original photos (`me.jpg`, `me_v1.jpg`) left `main` and `v2` on 2026-12-24: unused, and they carried the location where they were taken.
+- Kept assets: `public/files/Ilmar-Lopez-CV.pdf`. The icon is the "IL" monogram: `public/favicon.svg`, from which `scripts/og/icon.mjs` draws `favicon.ico` and `apple-touch-icon.png`. The two original photos (`me.jpg`, `me_v1.jpg`) left `main` and `v2` on 2026-12-24: unused, and they carried the location where they were taken.
 
 **Specified here but not built** (details in [tasks](tasks.md)):
 
@@ -206,7 +206,8 @@ A timeline, newest first, from `app/data/versions.ts`. Each version shows its nu
 
 - `/` and `/versions` each have `title`, `description`, canonical, Open Graph and Twitter Card (`useHead`, built in `app/utils/seo.ts`). The 404 has a title and `noindex`, and no canonical.
 - A static 1200×630 share card, `public/og.png`, drawn by `scripts/og/card.mjs`: graphite field, the name, "Go · Python · AWS" and the portrait written in code.
-- JSON-LD `Person` on `/`: `name`, `jobTitle` "Senior Software Engineer", `worksFor` (`Organization`, only `name` "Stori"), `url`, `image` (`/img/hero/me_v3.webp`), `sameAs` (the 4 profiles), `email`, `knowsLanguage` (`es`, `en`) and `alumniOf` (Universidad Tecnológica de Tijuana).
+- The site is named in a JSON-LD `WebSite` on `/`, with "Ilmar López" as the other spelling (AC-169, spec 002). No `og:site_name`: a chat preview would say the name twice.
+- JSON-LD `Person` on `/`: `name`, `alternateName`, `jobTitle` "Senior Software Engineer", `worksFor` (`Organization`, only `name` "Stori"), `url`, `image` (`/img/hero/me_v3.webp`), `sameAs` (the 4 profiles), `email`, `knowsLanguage` (`es`, `en`) and `alumniOf` (Universidad Tecnológica de Tijuana).
 - Static `public/sitemap.xml` (2 URLs) and `public/robots.txt` with a `Sitemap` line.
 
 ### RF-19 No v1 leftovers
