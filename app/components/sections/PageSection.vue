@@ -149,16 +149,6 @@ withDefaults(defineProps<{ id: string; headingId: string; title: string; layout?
   grid-template-columns: minmax(0, 1fr);
 }
 
-.closing .heading {
-  color: var(--color-field-muted);
-  font-size: var(--text-lg);
-}
-
-/* M-20: a share of so small a heading would be a thread, so the arrival line has a width of its own here. */
-.closing .heading::after {
-  height: 3px;
-}
-
 @media (max-width: 60rem) {
   .layout,
   .aside {
