@@ -71,6 +71,11 @@ The visitor picks one with three 12px dots (24px targets) beside the theme switc
 - It is written from the top down the first time it is seen (1.8s). A mouse, or a finger moving across it, opens a round lens onto the photograph; a click, a tap or the button shows it. On a light page only the face, hair to chin, becomes the photograph, fading into the drawing, so the outline and the shoulders stay written; on a dark page the whole photograph shows.
 - The page ships the plain photograph and the drawing is added over it. With reduced motion it is complete at once; without scripts, in print and with forced colors the photograph is what shows.
 
+## Tools: the path of a request
+
+- Beside "Tools.": one muted line, then four plates in a row (APIs, Compute, Workflows, Data), general layers with a few names under each, joined by hairlines. Compute carries the accent. Under them, how it is built in one sentence, the frontend list and the spoken languages.
+- One column where there is not room for four (a container query at 44rem). A dot crosses each line once, tied to the scroll; nothing loops.
+
 ## Selected work: stack inspector
 - Work shows public repos, and a project of my own still in design, marked as such: no link, and dashed plates with a faint accent fill instead of solid ones.
 - The layers pull apart in 3D the first time 40% of the stack is in view, and again for each project picked (700ms, 60ms stagger, labels fade in after 300ms). Labels are billboards beside each layer, with a dashed guide.
@@ -102,7 +107,7 @@ The visitor picks one with three 12px dots (24px targets) beside the theme switc
 - **Skip link:** "Skip to content", the first Tab stop on every page, an ink pill at the top left that is out of sight until focused.
 
 ## Sections
-Hero and Experience (the flight) · About · Selected work (two public repos and one project in design, in the stack inspector) · Tools (Languages, Frontend, Cloud, Practice) · Contact (Say hi dialog → Web3Forms, `me@ilmarlopez.com`, CV) · Footer (All versions, Version 1 archived).
+Hero and Experience (the flight) · About · Selected work (two public repos and one project in design, in the stack inspector) · Tools (the path of a request, how it is built, the frontend tools) · Contact (Say hi dialog → Web3Forms, `me@ilmarlopez.com`, CV) · Footer (All versions, Version 1 archived).
 
 ## Content rules
 - No internal Stori projects; public GitHub repos, and a project of my own in design marked as such.

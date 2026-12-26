@@ -10,12 +10,14 @@ const PROJECTS = [
   { name: 'This portfolio', stack: 'Nuxt, Tailwind, CSS motion', layers: ['Nuxt, prerendered', 'Tailwind CSS', 'CSS motion'], repos: ['https://github.com/IlmarLopez/ilmarlopez.github.io'] },
 ]
 
-const TOOLS = [
-  ['Languages', ['Go', 'Python', 'TypeScript']],
-  ['Frontend', ['Vue', 'Nuxt', 'Tailwind CSS']],
-  ['Cloud', ['AWS Lambda', 'API Gateway', 'EventBridge']],
-  ['Practice', ['Clean Architecture', 'REST APIs', 'Unit tests', 'Observability and metrics', 'Database design']],
+const PATH = [
+  ['A request comes in', 'APIs', 'API Gateway, REST'],
+  ['The work happens', 'Compute', 'Lambda, ECS'],
+  ['Longer processes', 'Workflows', 'Step Functions, EventBridge'],
+  ['What stays', 'Data', 'DynamoDB, database design'],
 ]
+const PRACTICE = 'In Go and Python, keeping business logic apart from AWS, with unit tests, observability and metrics. Infrastructure as code with AWS CDK.'
+const FRONTEND = ['TypeScript', 'Vue', 'Nuxt', 'Tailwind CSS']
 
 const SOCIALS = ['https://github.com/IlmarLopez', 'https://www.linkedin.com/in/ilmarlopez', 'https://dev.to/ilmarlopez', 'https://codepen.io/ilmarlopez']
 
@@ -593,7 +595,7 @@ await main('sections', async (t, { open, base }) => {
         footer: document.querySelector('footer')?.getClientRects().length > 0,
       }))
       const s = soft()
-      for (const text of ['I’m a Senior Software Engineer at Stori', 'Before Stori I was a full stack developer', 'Selected work.', 'Observability and metrics', 'Have something to build?', 'Version 2, 2026']) {
+      for (const text of ['I’m a Senior Software Engineer at Stori', 'Before Stori I was a full stack developer', 'Selected work.', 'observability and metrics', 'Have something to build?', 'Version 2, 2026']) {
         s.ok(found.text.includes(text), `the text "${text}" is on the page`)
       }
       s.equal(found.footer, true, 'the footer is shown')
@@ -657,29 +659,71 @@ await main('sections', async (t, { open, base }) => {
     }
   })
 
-  for (const [viewport, columns] of [[VIEWPORTS.desktop, 4], [VIEWPORTS.tablet, 2], [VIEWPORTS.phone, 1]]) {
-    await t.check(`Tools: ${columns} column${columns === 1 ? '' : 's'} at ${viewport.width}px`, async () => {
+  for (const [viewport, columns] of [[VIEWPORTS.desktop, 4], [VIEWPORTS.tablet, 4], [VIEWPORTS.phone, 1]]) {
+    await t.check(`AC-172 Tools: the request path in ${columns === 1 ? 'one column' : 'four columns'} at ${viewport.width}px`, async () => {
       const site = await open({ viewport })
       try {
         await site.goto('/')
         const found = await site.page.evaluate(() => {
-          const groups = [...document.querySelectorAll('#tools h3')].map((h3) => h3.parentElement)
+          const steps = [...document.querySelectorAll('#tools ol > li')]
           return {
-            groups: groups.map((group) => [group.querySelector('h3').textContent, [...group.querySelectorAll('li')].map((li) => li.textContent)]),
-            lefts: new Set(groups.map((group) => Math.round(group.getBoundingClientRect().left))).size,
+            steps: steps.map((step) => [...step.children].map((part) => part.textContent)),
+            lefts: new Set(steps.map((step) => Math.round(step.getBoundingClientRect().left))).size,
+            practice: document.querySelector('#tools .practice')?.textContent,
+            frontend: [...document.querySelectorAll('#tools ul li')].map((li) => li.textContent),
             languages: document.querySelector('#tools .lang')?.textContent,
+            spill: steps.filter((step) => step.scrollWidth > step.clientWidth + 1).length,
           }
         })
         const s = soft()
-        s.equal(found.groups, TOOLS, 'the four groups and their items')
+        s.equal(found.steps, PATH, 'the four steps of a request')
         s.equal(found.lefts, columns, 'distinct columns')
+        s.equal(found.practice, PRACTICE, 'how it is built')
+        s.equal(found.frontend, FRONTEND, 'the frontend list')
         s.equal(found.languages, 'Spanish, native. English, technical.', 'spoken languages line')
+        s.equal(found.spill, 0, 'no step spills its plate')
         s.done()
       } finally {
         await site.close()
       }
     })
   }
+
+  await t.check('AC-172 the dot crosses the path as it is scrolled, is gone at rest and never loops; none with reduced motion', async () => {
+    for (const reducedMotion of ['no-preference', 'reduce']) {
+      const site = await open({ viewport: VIEWPORTS.desktop, reducedMotion })
+      try {
+        await site.goto('/')
+        const read = () =>
+          site.page.evaluate(() =>
+            [...document.querySelectorAll('#tools ol > li + li')].map((step) => {
+              const dot = getComputedStyle(step, '::after')
+              return { drawn: dot.content !== 'none', opacity: Number(dot.opacity), loops: dot.animationIterationCount }
+            }),
+          )
+        const s = soft()
+        // Scroll until the path is 26% of the way through its own view timeline: the first dot is crossing.
+        await site.page.evaluate(() => {
+          const path = document.querySelector('#tools ol')
+          const box = path.getBoundingClientRect()
+          scrollTo({ top: box.top + scrollY - innerHeight + (innerHeight + box.height) * 0.26, behavior: 'instant' })
+        })
+        await sleep(600)
+        const during = await read()
+        if (reducedMotion === 'reduce') s.equal(during.map((dot) => dot.drawn), [false, false, false], 'no dot with reduced motion')
+        else {
+          s.equal(during.map((dot) => dot.opacity), [1, 0, 0], 'only the first line has its dot')
+          s.equal(during.map((dot) => dot.loops), ['1', '1', '1'], 'once')
+          await site.page.evaluate(() => document.querySelector('#tools .lang').scrollIntoView({ block: 'start', behavior: 'instant' }))
+          await sleep(600)
+          s.equal((await read()).map((dot) => dot.opacity), [0, 0, 0], 'gone once past')
+        }
+        s.done()
+      } finally {
+        await site.close()
+      }
+    }
+  })
 
   await t.check('Contact and footer: the links go where the spec says', async () => {
     const site = await open({ viewport: VIEWPORTS.desktop })
