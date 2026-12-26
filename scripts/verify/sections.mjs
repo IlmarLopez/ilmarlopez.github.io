@@ -725,6 +725,25 @@ await main('sections', async (t, { open, base }) => {
     }
   })
 
+  await t.check('AC-173 "Contact." is as large as the other headings, in the ink of its field', async () => {
+    for (const viewport of [VIEWPORTS.desktop, VIEWPORTS.phone]) {
+      const site = await open({ viewport })
+      try {
+        await site.goto('/')
+        const found = await site.page.evaluate(() => {
+          const style = (id) => getComputedStyle(document.querySelector(`#${id} h2`))
+          return { contact: style('contact').fontSize, tools: style('tools').fontSize, color: style('contact').color === getComputedStyle(document.getElementById('contact')).color }
+        })
+        const s = soft()
+        s.equal(found.contact, found.tools, `${viewport.width}px: the size of "Tools."`)
+        s.equal(found.color, true, `${viewport.width}px: the ink of the field`)
+        s.done()
+      } finally {
+        await site.close()
+      }
+    }
+  })
+
   await t.check('Contact and footer: the links go where the spec says', async () => {
     const site = await open({ viewport: VIEWPORTS.desktop })
     try {
