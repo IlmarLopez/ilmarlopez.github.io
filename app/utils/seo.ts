@@ -5,8 +5,8 @@ import { socials } from '~/data/socials'
 /** The canonical origin. `www` answers 301 to it, and the previews are copies of it. */
 export const SITE_URL = 'https://ilmarlopez.com'
 
-// A shared link shows this under the title, which already says the name and the role.
-const DESCRIPTION = 'I build serverless APIs in Go and Python on AWS, at Stori.'
+// Shown under the title in a shared link and, if the search engine takes it, in a result. The title already says the name.
+const DESCRIPTION = 'At Stori, a Mexican fintech, I build serverless APIs in Go and Python on AWS. Experience, projects and contact.'
 const CARD_ALT = `${profile.name}, ${profile.jobTitle} at Stori`
 
 /** What each route that can be shared says about itself. */
@@ -25,6 +25,7 @@ function person() {
     '@context': 'https://schema.org',
     '@type': 'Person',
     name: profile.name,
+    alternateName: profile.accentedName,
     jobTitle: profile.jobTitle,
     worksFor: employer && { '@type': 'Organization', name: employer.short },
     url: absolute('/'),
@@ -37,6 +38,9 @@ function person() {
     alumniOf: school && { '@type': 'CollegeOrUniversity', name: school.name },
   }
 }
+
+/** schema.org `WebSite`: the name a search result puts above the address, in place of the domain. */
+const website = () => ({ '@context': 'https://schema.org', '@type': 'WebSite', name: profile.name, alternateName: profile.accentedName, url: absolute('/') })
 
 /** The head a shared or indexed page needs (RF-18): description, canonical, Open Graph and Twitter; the home adds the person. */
 export function shareHead(path: keyof typeof PAGES): Parameters<typeof useHead>[0] {
@@ -62,6 +66,6 @@ export function shareHead(path: keyof typeof PAGES): Parameters<typeof useHead>[
       { name: 'twitter:image', content: image },
       { name: 'twitter:image:alt', content: CARD_ALT },
     ],
-    script: path === '/' ? [{ type: 'application/ld+json', innerHTML: JSON.stringify(person()) }] : [],
+    script: path === '/' ? [person(), website()].map((data) => ({ type: 'application/ld+json', innerHTML: JSON.stringify(data) })) : [],
   }
 }
