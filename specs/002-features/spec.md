@@ -159,6 +159,12 @@ A link to `wa.me/ilmarlopez`, by username so that no phone number is published: 
 - **AC-170.** A project still in design (FormsNexus) has no repository link, says "Designing. Nothing to try yet." and draws its stack as a plan: dashed outlines instead of solid plates. About says the move toward Forward Deployed Engineering, without changing the job title.
 - **AC-171.** Nothing empty looks wrong and everything can be found and pressed: the empty fields of "Say hi" have a grey edge, not the accent; the edge of an outlined button and of an empty field stands at least 3:1 from the page behind it; "Show the photo" takes a press 44px tall.
 
+### The path of a request in Tools
+
+Approved 2026-12-25.
+
+- **AC-172.** Tools shows a request in four steps (APIs, Compute, Workflows, Data), general layers with a few examples each, in a row where there is room and in one column where there is not. A dot crosses the lines between them once, tied to the scroll (M-27): nothing moves at rest or loops, and there is no dot with reduced motion or without scroll timelines.
+
 ### Forced colors and large text
 
 Approved 2026-12-24.

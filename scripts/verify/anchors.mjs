@@ -6,7 +6,7 @@ import { assertEqual, soft } from './lib/check.mjs'
 import { flyTo } from './lib/journey.mjs'
 
 /** A window much taller than the sections after the journey, so the page cannot scroll Work or Tools to the top. */
-const TALL = { name: 'tall', width: 1280, height: 3000 }
+const TALL = { name: 'tall', width: 1280, height: 3200 }
 /** One where Tools and Contact are both on screen at the end of the page: the bottom of the page says "Contact"
  * while the visitor asked for "Tools". This one caught the intent being dropped when the glide passed through Tools. */
 const MEDIUM_TALL = { name: 'medium-tall', width: 1280, height: 2000 }
@@ -354,7 +354,7 @@ await main('anchors', async (t, { open }) => {
       site.page.evaluate(() => {
         const a = document
           .getAnimations()
-          .find((x) => x.effect && x.effect.pseudoElement === '::after' && x.effect.target?.closest('#tools'))
+          .find((x) => x.effect && x.effect.pseudoElement === '::after' && x.effect.target?.matches('#tools .heading'))
         return a ? Number(a.currentTime) : null
       })
     try {

@@ -46,6 +46,7 @@ Choreography is decided with Emil Kowalski's skills (`emil-design-eng`). If they
 | M-24 | 404 plane stack (spec 002) | On load; then a fine pointer | `translate` of each plane | 700 ms; lean 220 ms; `--ease-out` | 60 ms between planes | The lean continues from where it is | Open and still |
 | M-25 | About code portrait (spec 002) | First time ≥ 30 % visible, only if out of view before; then pointer, finger, click or button | The portrait is written top down on a canvas; a round lens uncovers the photo | 1800 ms, ease-out; the lens follows the pointer | None | The lens continues from where it is | Complete at once; the lens jumps. The button is not animated from the keyboard |
 | M-26 | The answer to the sentence (spec 002) | The message was accepted | `opacity` 0 → 1 and `translateY` 14px → 0; the line under a blank changes color and thickness at once or over 220 ms | 420 ms (`--dur-long`), `--ease-out` | None | "Write another" goes back at once | Instant |
+| M-27 | The dot on the request path of Tools (spec 002) | Scroll (`animation-timeline: view()`), 20 % to 56 % of cover | `translate` of an 8px dot along each line | Follows the scroll, `linear` | One line after another | Follows the scroll both ways | No dot with reduced motion or without scroll timelines |
 
 ## Motion without an ID
 
@@ -54,7 +55,7 @@ Choreography is decided with Emil Kowalski's skills (`emil-design-eng`). If they
 - The depth ruler fill follows the camera; its labels change color over 220 ms.
 - Small feedback: the palette dot shrinks on press (120 ms), and the role name's underline thickens on hover (220 ms).
 
-**Deliberately not animated:** the palette, the skip link, the footer, Tools, and Contact beyond M-20, M-22 and M-26 (and M-15 once built), and anything that would follow the pointer outside the hero and the 404. Experience and Work animate only as M-02, M-03, M-18, M-19 and M-09, M-10, M-11, M-21 say.
+**Deliberately not animated:** the palette, the skip link, the footer, Tools beyond M-27, and Contact beyond M-20, M-22 and M-26 (and M-15 once built), and anything that would follow the pointer outside the hero and the 404. Experience and Work animate only as M-02, M-03, M-18, M-19 and M-09, M-10, M-11, M-21 say.
 
 ## Process
 
