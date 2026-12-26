@@ -81,7 +81,8 @@ textarea {
   box-sizing: border-box;
   min-height: 48px;
   padding: 0 var(--space-md);
-  border: var(--rule-hair) solid color-mix(in oklab, var(--color-accent) 50%, var(--color-muted));
+  /* Plain until written: an accent edge on an empty field reads as a problem. */
+  border: var(--rule-hair) solid color-mix(in oklab, var(--color-muted) 70%, var(--color-paper-2));
   border-bottom-right-radius: var(--radius-card);
   background: var(--color-paper-2);
   color: var(--color-ink);

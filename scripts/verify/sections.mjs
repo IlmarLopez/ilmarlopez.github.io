@@ -79,7 +79,7 @@ await main('sections', async (t, { open, base }) => {
 
   const ABOUT = [
     'I’m a Senior Software Engineer at Stori, a Mexican fintech, where I’ve worked across product and platform teams, from customer-facing features to architecture and finance integrations. I design and build APIs and serverless services in Go and Python on AWS. Now moving toward Forward Deployed Engineering: building next to the people who use it, from the first question to production.',
-    'Before Stori I was a full stack developer and technical lead building educational platforms. I aspire to create impactful contributions.',
+    'Before Stori I was a full stack developer and technical lead building educational platforms.',
   ]
 
   await t.check('AC-149: About without JS has the words, the bold ones, and the plain photograph beside them', async () => {
@@ -237,6 +237,54 @@ await main('sections', async (t, { open, base }) => {
       s.done()
     } finally {
       await site.close()
+    }
+  })
+
+  /** [contrast of the border against the token behind it, how far from grey the border is (0–255)]. */
+  const edge = (page, selector, behind) =>
+    page.locator(selector).first().evaluate((el, behind) => {
+      const context = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d')
+      const paint = (...colors) => {
+        context.clearRect(0, 0, 1, 1)
+        for (const color of colors) {
+          context.fillStyle = color
+          context.fillRect(0, 0, 1, 1)
+        }
+        return [...context.getImageData(0, 0, 1, 1).data].slice(0, 3)
+      }
+      const probe = document.body.appendChild(Object.assign(document.createElement('i'), { style: `color: var(${behind})` }))
+      const back = getComputedStyle(probe).color
+      probe.remove()
+      const light = (rgb) => rgb.map((v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0)
+      const line = paint(back, getComputedStyle(el).borderTopColor)
+      const [a, b] = [light(line), light(paint(back))].sort((x, y) => y - x)
+      return [(a + 0.05) / (b + 0.05), Math.max(...line) - Math.min(...line)]
+    }, behind)
+
+  await t.check('AC-171 "View CV" has an edge that can be seen and "Show the photo" takes a press 44px tall', async () => {
+    for (const scheme of ['light', 'dark']) {
+      const site = await open({ viewport: VIEWPORTS.phone, touch: true, colorScheme: scheme })
+      try {
+        await site.goto('/')
+        const s = soft()
+        const [ratio] = await edge(site.page, 'a.border-muted\\/65', '--color-paper')
+        s.ok(ratio >= 3, `${scheme}: outlined button ${ratio.toFixed(2)}:1`)
+        const button = site.page.locator('[data-portrait-toggle]')
+        // The button appears once the portrait has been drawn, which starts when About is reached.
+        await site.page.locator('#about .portrait').scrollIntoViewIfNeeded()
+        await button.waitFor()
+        await button.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+        await sleep(600)
+        const reach = await button.evaluate((el) => {
+          const box = el.getBoundingClientRect()
+          const [x, y] = [box.x + box.width / 2, box.y + box.height / 2]
+          return [-21, 21].map((dy) => document.elementFromPoint(x, y + dy) === el)
+        })
+        s.equal(reach, [true, true], `${scheme}: 21px above and below the words`)
+        s.done()
+      } finally {
+        await site.close()
+      }
     }
   })
 

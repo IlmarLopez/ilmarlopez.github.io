@@ -281,6 +281,44 @@ await main('dialog', async (t, { base, open }) => {
     })
   })
 
+  /** [contrast of the border against the token behind it, how far from grey the border is (0–255)]. */
+  const edge = (page, selector, behind) =>
+    page.locator(selector).first().evaluate((el, behind) => {
+      const context = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d')
+      const paint = (...colors) => {
+        context.clearRect(0, 0, 1, 1)
+        for (const color of colors) {
+          context.fillStyle = color
+          context.fillRect(0, 0, 1, 1)
+        }
+        return [...context.getImageData(0, 0, 1, 1).data].slice(0, 3)
+      }
+      const probe = document.body.appendChild(Object.assign(document.createElement('i'), { style: `color: var(${behind})` }))
+      const back = getComputedStyle(probe).color
+      probe.remove()
+      const light = (rgb) => rgb.map((v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0)
+      const line = paint(back, getComputedStyle(el).borderTopColor)
+      const [a, b] = [light(line), light(paint(back))].sort((x, y) => y - x)
+      return [(a + 0.05) / (b + 0.05), Math.max(...line) - Math.min(...line)]
+    }, behind)
+
+  await t.check('AC-171 an empty field has a grey edge that can be seen, in both themes', async () => {
+    for (const scheme of ['light', 'dark']) {
+      await keyed(base, open, { colorScheme: scheme }, async ({ page }) => {
+        await openDialog(page)
+        await page.locator('#hi-name').blur()
+        await sleep(400)
+        const s = soft()
+        for (const field of ['#hi-name', '#hi-message', '#hi-email']) {
+          const [ratio, hue] = await edge(page, field, '--color-paper-2')
+          s.ok(ratio >= 3, `${scheme} ${field}: ${ratio.toFixed(2)}:1`)
+          s.ok(hue < 60, `${scheme} ${field}: grey, not the accent (${hue})`)
+        }
+        s.done()
+      })
+    }
+  })
+
   await t.check('AC-167 a quick answer writes the message in one tap, shows which one, and never writes over words of the visitor’s own', async () => {
     await keyed(base, open, {}, async ({ page }) => {
       await openDialog(page)
