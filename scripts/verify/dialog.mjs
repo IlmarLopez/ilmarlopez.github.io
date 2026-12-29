@@ -271,7 +271,7 @@ await main('dialog', async (t, { base, open }) => {
       const link = page.locator(`${DIALOG} .wa`)
       const text = async () => new URL(await link.getAttribute('href')).searchParams.get('text')
       const s = soft()
-      s.equal([(await link.getAttribute('href')).split('?')[0], await text(), await link.getAttribute('target')], ['https://wa.me/ilmarlopez', 'Hi Ilmar', '_blank'], 'nothing written')
+      s.equal([(await link.getAttribute('href')).split('?')[0], await text(), await link.getAttribute('target')], ['https://wa.me/526647291355', 'Hi Ilmar', '_blank'], 'nothing written')
       await page.fill('#hi-message', 'A “site” & an app?')
       s.equal(await text(), 'Hi Ilmar. A “site” & an app?', 'only the message')
       await page.fill('#hi-name', PERSON.name)

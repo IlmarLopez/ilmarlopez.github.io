@@ -145,7 +145,7 @@ await main('seo', async (t, { base, open }) => {
         image: `${ORIGIN}/img/hero/me_v3.webp`,
         sameAs: ['https://github.com/IlmarLopez', 'https://www.linkedin.com/in/ilmarlopez', 'https://dev.to/ilmarlopez', 'https://codepen.io/ilmarlopez'],
         email: 'me@ilmarlopez.com',
-        contactPoint: { '@type': 'ContactPoint', contactType: 'professional inquiries', url: 'https://wa.me/ilmarlopez', availableLanguage: ['es', 'en'] },
+        contactPoint: { '@type': 'ContactPoint', contactType: 'professional inquiries', url: 'https://wa.me/526647291355', availableLanguage: ['es', 'en'] },
         knowsLanguage: ['es', 'en'],
         alumniOf: { '@type': 'CollegeOrUniversity', name: 'Universidad Tecnológica de Tijuana' },
       }, 'the person')

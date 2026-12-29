@@ -765,7 +765,7 @@ await main('sections', async (t, { open, base }) => {
       s.equal([found.sayHi.text, found.sayHi.href, found.sayHi.action], ['Say hi', 'mailto:me@ilmarlopez.com', 'say-hi'], 'Say hi is a mailto: link the dialog (T-36) will take over')
       s.equal(
         found.socials.map((l) => [l.text, l.href]),
-        [['CV PDF, 1 page', '/files/Ilmar-Lopez-CV.pdf'], ['GitHub', SOCIALS[0]], ['LinkedIn', SOCIALS[1]], ['WhatsApp', 'https://wa.me/ilmarlopez'], ['DEV', SOCIALS[2]], ['CodePen', SOCIALS[3]]],
+        [['CV PDF, 1 page', '/files/Ilmar-Lopez-CV.pdf'], ['GitHub', SOCIALS[0]], ['LinkedIn', SOCIALS[1]], ['WhatsApp', 'https://wa.me/526647291355'], ['DEV', SOCIALS[2]], ['CodePen', SOCIALS[3]]],
         'CV and social links, in order',
       )
       s.equal([found.socials[0].target, found.socials[0].rel], ['_blank', 'noopener'], 'the CV opens in a new tab without opener')
@@ -777,8 +777,9 @@ await main('sections', async (t, { open, base }) => {
       const pdf = fs.readFileSync('public/files/Ilmar-Lopez-CV.pdf').toString('latin1')
       s.equal((pdf.match(/\/Type\s*\/Page(?![s\w])/g) ?? []).length, 1, 'the CV PDF has one page, as the link says')
       const allLinks = await site.page.evaluate(() => [...document.querySelectorAll('a[href]')].map((a) => a.getAttribute('href')))
-      const banned = allLinks.filter((href) => /wa\.me\/\+?\d|phone=|facebook|twitch|twitter|x\.com/i.test(href))
-      s.equal(banned, [], 'no phone number, Facebook, Twitch or Twitter links anywhere on the page')
+      // The one number the page publishes is the WhatsApp one.
+      const banned = allLinks.filter((href) => !href.startsWith('https://wa.me/526647291355') && /wa\.me\/\+?\d|^tel:|phone=|facebook|twitch|twitter|x\.com/i.test(href))
+      s.equal(banned, [], 'no other phone number, Facebook, Twitch or Twitter links anywhere on the page')
       s.done()
     } finally {
       await site.close()
