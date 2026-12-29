@@ -7,7 +7,11 @@ import { HI_FIELDS, problemMessage, problemOf, type HiField } from '~/utils/hi/v
 // The "Say hi" dialog (RF-10, M-12). A native <dialog>: showModal() makes the page behind it inert and Esc closes it.
 // It is mounted by the layout on the first request and never before, so none of this is in the first load.
 
-type Status = 'idle' | 'sending' | 'sent'
+type Status = 'idle' | 'sending' | 'sent' | 'failed'
+
+// The form takes this long to leave; and a send that answers at once is still seen leaving before it says Sent.
+const LEAVE = 320
+const LEAST = 900
 
 const hi = useHiDialog()
 const accessKey = useRuntimeConfig().public.web3formsKey.trim()
@@ -18,7 +22,6 @@ const mailto = `mailto:${profile.email}`
 
 const dialog = useTemplateRef<HTMLDialogElement>('dialog')
 const stage = useTemplateRef<HTMLElement>('stage')
-const confirmation = useTemplateRef<HTMLElement>('confirmation')
 const honeypot = useTemplateRef<HTMLInputElement>('honeypot')
 
 const values = reactive<Record<HiField, string>>({ name: '', email: '', message: '' })
@@ -26,12 +29,9 @@ const values = reactive<Record<HiField, string>>({ name: '', email: '', message:
 // it is not marked, so the form does not shout at someone who has not typed yet.
 const touched = reactive<Record<HiField, boolean>>({ name: false, email: false, message: false })
 const status = ref<Status>('idle')
-const failed = ref(false)
-// The dialog has been sent and is leaving: the form goes back into depth (the `is-sent` class), then the confirmation takes its place.
-const receding = ref(false)
-const confirmed = ref(false)
-const confirmationIn = ref(false)
-const confirmedFor = reactive({ name: '', email: '' })
+// The form has left and the conversation (HiThread) is in its place.
+const threaded = ref(false)
+const sent = reactive({ name: '', email: '', message: '' })
 
 const problemFor = (field: HiField) => (touched[field] ? problemOf(field, values[field]) : null)
 const helpFor = (field: HiField) => {
@@ -61,17 +61,30 @@ function focusField(field: HiField) {
   dialog.value?.querySelector<HTMLElement>(`[name="${field}"]`)?.focus()
 }
 
+/** The card changes size between the form and the conversation: it settles into the new one. */
+function settle() {
+  if (!prefersReducedMotion()) dialog.value?.animate([{ transform: 'scale(0.97)' }, { transform: 'none' }], { duration: 220, easing: 'ease-out' })
+}
+
+const focusThread = () => dialog.value?.querySelector<HTMLElement>('.thread')?.focus({ preventScroll: true })
+
+function backToForm() {
+  threaded.value = false
+  status.value = 'idle'
+  settle()
+}
+
+/** A tick by an answer that is finished: left (or picked) and with nothing wrong. */
+const done = (field: HiField) =>
+  (touched[field] || (field === 'message' && values.message !== '' && !own.value)) && problemOf(field, values[field]) === null
+
 function restore() {
   for (const field of HI_FIELDS) {
     values[field] = ''
     touched[field] = false
   }
   if (honeypot.value) honeypot.value.checked = false
-  failed.value = false
-  confirmed.value = false
-  confirmationIn.value = false
-  receding.value = false
-  if (stage.value) stage.value.style.minHeight = ''
+  threaded.value = false
   status.value = 'idle'
 }
 
@@ -92,47 +105,60 @@ watch(() => hi.state.value.opens, open, { flush: 'post' })
 let request: AbortController | null = null
 
 async function send() {
-  if (status.value !== 'idle' || !canSend) return
+  if ((status.value !== 'idle' && status.value !== 'failed') || !canSend) return
   for (const field of HI_FIELDS) touched[field] = true
   const firstProblem = HI_FIELDS.find((field) => problemOf(field, values[field]) !== null)
   if (firstProblem) {
     focusField(firstProblem)
     return
   }
-  failed.value = false
+  for (const field of HI_FIELDS) sent[field] = values[field].trim()
   status.value = 'sending'
-  request = new AbortController()
-  try {
-    await deliverMessage(values, { accessKey, botcheck: honeypot.value?.checked ?? false, signal: request.signal })
-  } catch (error) {
-    // Closing the dialog aborts the request: that is the visitor's choice and not a failure to report.
-    if (error instanceof DOMException && error.name === 'AbortError') return
-    status.value = 'idle'
-    failed.value = true
-    return
+  const attempt = (request = new AbortController())
+  const least = wait(prefersReducedMotion() ? 0 : LEAST)
+  const delivery = deliverMessage(values, { accessKey, botcheck: honeypot.value?.checked ?? false, signal: attempt.signal }).then(
+    () => true,
+    () => false,
+  )
+
+  if (!threaded.value) {
+    await wait(prefersReducedMotion() ? 0 : LEAVE)
+    // Closing the dialog aborts the attempt: nothing of it may happen afterwards.
+    if (attempt.signal.aborted) return
+    threaded.value = true
+    settle()
   }
-  await confirm()
+  await nextTick()
+  focusThread()
+
+  const delivered = await delivery
+  if (delivered) await least
+  if (attempt.signal.aborted) return
+  status.value = delivered ? 'sent' : 'failed'
+  // The button that had the focus may be gone with the state it belonged to.
+  await nextTick()
+  focusThread()
 }
 
-async function confirm() {
-  confirmedFor.name = values.name.trim()
-  confirmedFor.email = values.email.trim()
-  // The form is about to leave and the confirmation to arrive in its place: hold the height so the card does not jump.
-  if (stage.value) stage.value.style.minHeight = `${stage.value.offsetHeight}px`
-  receding.value = true
-  status.value = 'sent'
-  await wait(prefersReducedMotion() ? 0 : 320)
-  confirmed.value = true
-  await nextTick()
-  // Commit the confirmation's starting state so that arriving from behind is a transition and not a pop.
-  confirmation.value?.getBoundingClientRect()
-  confirmationIn.value = true
-  confirmation.value?.focus({ preventScroll: true })
+function edit() {
+  backToForm()
+  void nextTick(() => focusField('message'))
+}
+
+/** A new message from the same person: the name and the address are kept. */
+function another() {
+  values.message = ''
+  touched.message = false
+  edit()
 }
 
 function onClose() {
   request?.abort()
-  if (status.value === 'sending') status.value = 'idle'
+  // Closed while sending: the request is dropped and the form is back, with everything in it.
+  if (status.value === 'sending') {
+    threaded.value = false
+    status.value = 'idle'
+  }
   // The browser already gave the focus back to whatever had it when the dialog opened, as the dialog closed. That
   // is not always something: Safari does not focus a button that was clicked, so the opener gets it here. This
   // event comes a task after the close, so it never takes the focus from somewhere it has since gone.
@@ -199,7 +225,7 @@ onBeforeUnmount(() => {
     id="say-hi"
     ref="dialog"
     class="hi"
-    :class="{ 'is-sent': receding }"
+    :class="{ 'is-sent': status === 'sent' }"
     aria-labelledby="hi-h"
     :data-state="status"
     @close="onClose"
@@ -216,15 +242,15 @@ onBeforeUnmount(() => {
           <span class="sr">Close</span>
         </button>
       </div>
-      <div ref="stage" class="stage">
-        <div class="intro" :hidden="confirmed" data-fly style="--i: 0">
+      <div class="stage">
+        <div class="intro" :hidden="threaded" data-fly style="--i: 0">
           <p v-if="canSend">By email or WhatsApp. WhatsApp doesn’t need your address.</p>
           <p v-else>
             This version of the site has no key to send with. Write to <a :href="mailto">{{ profile.email }}</a> instead.
           </p>
         </div>
         <!-- `inert` once sent: the form is receding and must not take focus or clicks. -->
-        <form novalidate :hidden="confirmed" :inert="status === 'sent'" @submit.prevent="send">
+        <form novalidate :hidden="threaded" :inert="status !== 'idle'" @submit.prevent="send">
           <!-- The honeypot: a checkbox no person can reach or see. A bot that fills every input ticks it, and Web3Forms drops the message. -->
           <input ref="honeypot" class="hp" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" />
           <!-- A conversation: each question is the label of the answer under it. -->
@@ -236,9 +262,9 @@ onBeforeUnmount(() => {
               autocomplete="name"
               autocapitalize="words"
               placeholder="I’m…"
-              :readonly="status === 'sending'"
               :invalid="problemFor('name') !== null"
               :help="helpFor('name')"
+              :done="done('name')"
               @blur="leave('name')"
             >
               <template #label>Hi! <span aria-hidden="true">👋</span> Who am I talking to?</template>
@@ -253,9 +279,9 @@ onBeforeUnmount(() => {
               rows="2"
               autocomplete="off"
               placeholder="Tell me about it…"
-              :readonly="status === 'sending'"
               :invalid="problemFor('message') !== null"
               :help="helpFor('message')"
+              :done="done('message')"
               @blur="leave('message')"
             >
               <template #label>What do you want to build?</template>
@@ -266,7 +292,7 @@ onBeforeUnmount(() => {
                     :key="pick.label"
                     type="button"
                     :aria-pressed="values.message === pick.says"
-                    :disabled="own || status === 'sending'"
+                    :disabled="own"
                     @click="values.message = pick.says"
                   >
                     {{ pick.label }}
@@ -286,48 +312,39 @@ onBeforeUnmount(() => {
               autocapitalize="off"
               placeholder="you@email.com"
               :spellcheck="false"
-              :readonly="status === 'sending'"
               :invalid="problemFor('email') !== null"
               :help="helpFor('email')"
+              :done="done('email')"
               @blur="leave('email')"
             >
               <template #label>Where can I write you back?</template>
             </HiField>
           </div>
-          <!-- Always in the page, so the screen reader has a live region before the text arrives. -->
-          <p class="status" role="alert" :data-shown="failed || undefined" data-fly style="--i: 3">
-            <template v-if="failed">
-              That did not go through. Your message is still here. Try again, or write to <a :href="mailto">{{ profile.email }}</a>.
-            </template>
-          </p>
           <div class="actions" data-fly style="--i: 3">
-            <BaseButton type="submit" variant="accent" class="action send" :disabled="!canSend" :aria-busy="status === 'sending'">
-              <span class="spin" aria-hidden="true"></span>
-              <span>{{ status === 'sending' ? 'Sending' : 'Send email →' }}</span>
-            </BaseButton>
+            <BaseButton type="submit" variant="accent" class="action send" :disabled="!canSend">Send email →</BaseButton>
             <a class="wa" :href="chat" target="_blank" rel="noopener">Send on WhatsApp</a>
             <p class="alt">
               Or write to <a :href="mailto">{{ profile.email }}</a>
             </p>
           </div>
         </form>
-        <div ref="confirmation" class="sent" :class="{ 'is-in': confirmationIn }" :hidden="!confirmed" tabindex="-1" role="status">
-          <p class="sent-title">Sent.</p>
-          <p>
-            Thanks, <strong>{{ confirmedFor.name }}</strong
-            >. I’ll write back to <strong>{{ confirmedFor.email }}</strong
-            >.
-          </p>
-          <BaseButton class="action" @click="dialog?.close()">Close</BaseButton>
-        </div>
+        <HiThread
+          v-if="threaded && status !== 'idle'"
+          :status="status"
+          v-bind="sent"
+          @close="dialog?.close()"
+          @another="another"
+          @retry="send"
+          @edit="edit"
+        />
       </div>
     </div>
   </dialog>
 </template>
 
 <style scoped>
-/* The dialog arrives from slightly behind. Once sent, the form recedes into depth toward the hero's vanishing
-   point and the confirmation comes forward (M-12). Only transform and opacity move. */
+/* The dialog arrives from slightly behind. On Send, the form recedes into depth toward the hero's vanishing
+   point and the conversation comes forward (M-12, HiThread). Only transform and opacity move. */
 .hi {
   --hi-error: var(--color-error-text);
   position: fixed;
@@ -426,6 +443,12 @@ onBeforeUnmount(() => {
   transform: scaleX(1);
 }
 
+/* Full, then gone: the check says the rest. */
+.hi[data-state='sent'] .progress {
+  opacity: 0;
+  transition: opacity var(--dur-long) var(--ease-out) var(--dur-stack);
+}
+
 .body {
   perspective: 900px;
   perspective-origin: 76% 34%;
@@ -514,8 +537,7 @@ form {
   background: radial-gradient(90% 55% at 100% 100%, color-mix(in oklab, var(--color-accent) 14%, transparent), transparent);
 }
 
-form > div:not(.actions),
-.status[data-shown] {
+form > div:not(.actions) {
   margin-inline: var(--space-lg);
 }
 
@@ -572,23 +594,6 @@ form > div:not(.actions),
   pointer-events: none;
 }
 
-.status {
-  margin: 0;
-  font-size: var(--text-sm);
-  color: var(--color-ink-2);
-}
-
-.status[data-shown] {
-  padding: var(--space-sm) var(--space-md);
-  border: var(--rule-hair) solid var(--hi-error);
-  border-radius: var(--radius-card);
-}
-
-.status a {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
 /* Sticky: on a short screen the button stays in reach while the fields scroll under it. */
 .actions {
   position: sticky;
@@ -641,21 +646,6 @@ form > div:not(.actions),
   }
 }
 
-.spin {
-  display: none;
-  width: 1em;
-  height: 1em;
-  margin-right: var(--space-xs);
-  border: 2px solid currentcolor;
-  border-right-color: transparent;
-  border-radius: 50%;
-  animation: spin 700ms linear infinite;
-}
-
-[aria-busy='true'] .spin {
-  display: inline-block;
-}
-
 .alt {
   flex: 1 0 100%;
   text-align: center;
@@ -664,12 +654,7 @@ form > div:not(.actions),
   color: var(--color-muted);
 }
 
-.hi[data-state='sending'] :deep(.field) {
-  opacity: 0.7;
-  transition: opacity var(--dur-short) var(--ease-out);
-}
-
-/* Sent: each plane of the form leaves toward the back with a small stagger, and the confirmation comes forward. */
+/* Sending: each plane of the form leaves toward the back with a small stagger. */
 [data-fly] {
   transition:
     opacity var(--dur-short) var(--ease-out),
@@ -679,74 +664,16 @@ form > div:not(.actions),
 
 /* Hidden states hang from `.js`, as everywhere in the site: the dialog only exists with JS, but a rule that hides
    something should never be able to leave it hidden. */
-.js .hi[data-state='sent'] [data-fly] {
+.js .hi:not([data-state='idle']) [data-fly] {
   opacity: 0;
   transform: translate3d(0, -6px, -220px);
-}
-
-.sent {
-  display: grid;
-  align-content: center;
-  justify-items: start;
-  gap: var(--space-md);
-  padding: var(--space-lg);
-}
-
-.js .sent {
-  opacity: 0;
-  transform: translate3d(0, 0, -140px);
-  transition:
-    opacity var(--dur-long) var(--ease-out),
-    transform var(--dur-long) var(--ease-out);
-}
-
-.js .sent.is-in {
-  opacity: 1;
-  transform: none;
-}
-
-.sent:focus {
-  outline: 0;
-}
-
-.sent p {
-  margin: 0;
-  max-width: 34ch;
-  color: var(--color-ink-2);
-}
-
-.sent .sent-title {
-  font-family: var(--font-display);
-  font-size: var(--text-display-s);
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.04em;
-  color: var(--color-ink);
-}
-
-.sent strong {
-  font-weight: 600;
-  color: var(--color-ink);
-  overflow-wrap: anywhere;
-}
-
-.sent :deep(a),
-.sent :deep(button) {
-  margin-top: var(--space-sm);
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
 }
 
 /* Reduced motion: the dialog fades and nothing travels. (The global rule already makes every duration instant.) */
 @media (prefers-reduced-motion: reduce) {
   .hi,
   .hi.is-sent:not([open]),
-  .js .hi[data-state='sent'] [data-fly],
-  .js .sent {
+  .js .hi:not([data-state='idle']) [data-fly] {
     transform: none;
   }
 }
@@ -787,13 +714,11 @@ form > div:not(.actions),
     padding-inline: var(--space-md);
   }
 
-  .intro,
-  .sent {
+  .intro {
     padding-inline: var(--space-md);
   }
 
-  form > div:not(.actions),
-  .status[data-shown] {
+  form > div:not(.actions) {
     margin-inline: var(--space-md);
   }
 
