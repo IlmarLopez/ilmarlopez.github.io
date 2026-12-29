@@ -14,6 +14,8 @@ const ENDPOINT = 'https://api.web3forms.com/submit'
 const TRIGGER = '[data-action="say-hi"]'
 const DIALOG = 'dialog#say-hi'
 const SUBMIT = `${DIALOG} button[type="submit"]`
+const SENT = `${DIALOG} .thread[data-status="sent"]`
+const FAILED = `${DIALOG} .thread[data-status="failed"]`
 const NARROW = { name: 'narrow', width: 320, height: 568 }
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
 
@@ -105,6 +107,24 @@ const fieldState = (page, name) =>
     const control = document.querySelector(`#say-hi [name="${fieldName}"]`)
     return { invalid: control.getAttribute('aria-invalid'), help: document.getElementById(control.getAttribute('aria-describedby'))?.textContent?.trim() }
   }, name)
+
+/** The conversation that takes the form's place, as a visitor reads it; null while there is none. */
+const thread = (page) =>
+  page.evaluate(() => {
+    const found = document.querySelector('#say-hi .thread')
+    if (!found) return null
+    const read = (selector) => found.querySelector(selector)?.textContent?.replace(/\s+/g, ' ').trim() ?? ''
+    return {
+      status: found.dataset.status,
+      word: read('.word'),
+      mine: read('.mine'),
+      reply: read('.reply'),
+      typing: Boolean(found.querySelector('.dots')),
+      buttons: [...found.querySelectorAll('button')].map((button) => button.textContent.trim()),
+      focused: document.activeElement === found,
+      formShown: !document.querySelector('#say-hi form').hidden,
+    }
+  })
 
 /** Which Say hi has the focus (its position among them), or what else has it. */
 const focusedTrigger = (page) =>
@@ -271,7 +291,7 @@ await main('dialog', async (t, { base, open }) => {
       const link = page.locator(`${DIALOG} .wa`)
       const text = async () => new URL(await link.getAttribute('href')).searchParams.get('text')
       const s = soft()
-      s.equal([(await link.getAttribute('href')).split('?')[0], await text(), await link.getAttribute('target')], ['https://wa.me/ilmarlopez', 'Hi Ilmar', '_blank'], 'nothing written')
+      s.equal([(await link.getAttribute('href')).split('?')[0], await text(), await link.getAttribute('target')], ['https://wa.me/526647291355', 'Hi Ilmar', '_blank'], 'nothing written')
       await page.fill('#hi-message', 'A “site” & an app?')
       s.equal(await text(), 'Hi Ilmar. A “site” & an app?', 'only the message')
       await page.fill('#hi-name', PERSON.name)
@@ -380,48 +400,80 @@ await main('dialog', async (t, { base, open }) => {
       await fillForm(page, { ...PERSON, message: `  ${PERSON.message}  ` })
       await page.click(SUBMIT)
 
-      const sending = await eventually(
-        () =>
-          page.evaluate(() => {
-            const button = document.querySelector('#say-hi button[type="submit"]')
-            const controls = ['#hi-name', '#hi-email', '#hi-message'].map((selector) => document.querySelector(selector))
-            return { busy: button.getAttribute('aria-busy'), text: button.textContent.trim(), readonly: controls.every((control) => control.readOnly) }
-          }),
-        { busy: 'true', text: 'Sending', readonly: true },
-      )
-      assertEqual(sending, { busy: 'true', text: 'Sending', readonly: true }, 'while the request is in flight')
-      await page.click(SUBMIT)
-      await page.waitForSelector(`${DIALOG} .sent:not([hidden])`)
+      const sending = {
+        status: 'sending', word: 'Sending…', mine: PERSON.message, reply: '', typing: true, buttons: [], focused: true, formShown: false,
+      }
+      assertEqual(await eventually(() => thread(page), sending), sending, 'AC-174 while the request is in flight')
+      await page.keyboard.press('Enter')
+      await page.waitForSelector(SENT)
 
-      const arrived = await eventually(() => page.evaluate(() => ({ in: document.querySelector('#say-hi .sent').classList.contains('is-in'), focused: document.activeElement?.classList.contains('sent') })), { in: true, focused: true })
-      const confirmation = await page.evaluate(() => ({
-        title: document.querySelector('#say-hi .sent-title')?.textContent,
-        strong: [...document.querySelectorAll('#say-hi .sent strong')].map((element) => element.textContent),
-        formHidden: document.querySelector('#say-hi form').hidden,
-        role: document.querySelector('#say-hi .sent').getAttribute('role'),
-      }))
+      const sent = {
+        status: 'sent', word: 'Sent.', mine: PERSON.message, reply: `Thanks, ${PERSON.name}. Got it, I’ll write back to ${PERSON.email}.`,
+        typing: false, buttons: ['Close', 'Write another'], focused: true, formShown: false,
+      }
+      const arrived = await eventually(() => thread(page), sent)
+      const roles = await page.evaluate(() => [document.querySelector('#say-hi .word').getAttribute('role'), document.querySelector('#say-hi .reply').getAttribute('aria-live')])
       const [call] = mock.calls
       const s = soft()
-      s.equal(mock.calls.length, 1, 'requests sent (pressing Send again while sending must not send twice)')
+      s.equal(mock.calls.length, 1, 'requests sent (pressing Enter while it sends must not send twice)')
       s.equal(call?.method, 'POST', 'method')
       s.ok(call?.headers['content-type']?.includes('application/json'), `Content-Type is ${call?.headers['content-type']}: a form-encoded body gets a redirect that the browser reports as a CORS error`)
       s.ok(call?.headers.accept?.includes('application/json'), `Accept is ${call?.headers.accept}`)
       s.equal(call?.body, { access_key: KEY, subject: 'New message from ilmarlopez.com', name: PERSON.name, email: PERSON.email, message: PERSON.message, botcheck: false }, 'the body Web3Forms receives')
-      s.equal(arrived, { in: true, focused: true }, 'the confirmation has arrived and has the focus')
-      s.equal(confirmation, { title: 'Sent.', strong: [PERSON.name, PERSON.email], formHidden: true, role: 'status' }, 'the confirmation')
+      s.equal(arrived, sent, 'AC-175 the confirmation, with the focus')
+      s.equal(roles, ['status', 'polite'], 'the state and the answer are announced')
       s.equal(crossOrigin, [ENDPOINT], 'requests that left the site')
       s.equal(problems, [], 'console errors and failed requests')
       s.done()
 
-      await page.click(`${DIALOG} .sent button`)
+      await page.click(`${DIALOG} .thread .action`)
       await eventually(() => isOpen(page), false)
       await openDialog(page)
       const again = await page.evaluate(() => ({
         values: ['#hi-name', '#hi-email', '#hi-message'].map((selector) => document.querySelector(selector).value),
         formHidden: document.querySelector('#say-hi form').hidden,
-        sentHidden: document.querySelector('#say-hi .sent').hidden,
+        thread: Boolean(document.querySelector('#say-hi .thread')),
       }))
-      assertEqual(again, { values: ['', '', ''], formHidden: false, sentHidden: true }, 'opened again after a send, it is a blank form')
+      assertEqual(again, { values: ['', '', ''], formHidden: false, thread: false }, 'opened again after a send, it is a blank form')
+    })
+  })
+
+  await t.check('AC-176 "Write another" goes back to the form with the name and the address, and no message', async () => {
+    await keyed(base, open, {}, async ({ page, mock }) => {
+      await openDialog(page)
+      await fillForm(page)
+      await page.click(SUBMIT)
+      await page.waitForSelector(SENT)
+      await page.click(`${DIALOG} .thread .another`)
+      const values = () => Promise.all(['#hi-name', '#hi-email', '#hi-message'].map((selector) => page.inputValue(selector)))
+      const s = soft()
+      s.equal(await values(), [PERSON.name, PERSON.email, ''], 'what the form holds')
+      s.equal((await activeLabel(page)).label, 'message', 'focus')
+      s.equal(await thread(page), null, 'the conversation is gone')
+      s.equal((await fieldState(page, 'message')).invalid, null, 'the empty message is not marked')
+      await page.fill('#hi-message', 'One more thing.')
+      await page.click(SUBMIT)
+      await page.waitForSelector(SENT)
+      s.equal(mock.calls.map((call) => call.body.message), [PERSON.message, 'One more thing.'], 'messages sent')
+      s.done()
+    })
+  })
+
+  await t.check('AC-177 a finished answer gets a tick, and an unfinished or wrong one does not', async () => {
+    await keyed(base, open, {}, async ({ page }) => {
+      await openDialog(page)
+      const ticks = () => page.evaluate(() => [...document.querySelectorAll('#say-hi .field')].map((field) => Boolean(field.querySelector('.tick'))))
+      const s = soft()
+      s.equal(await ticks(), [false, false, false], 'untouched: [name, message, email]')
+      await page.fill('#hi-name', PERSON.name)
+      await page.press('#hi-name', 'Tab')
+      await page.click(`${DIALOG} .picks button >> nth=0`)
+      await page.fill('#hi-email', 'ada@')
+      await page.press('#hi-email', 'Tab')
+      s.equal(await ticks(), [true, true, false], 'a name, a picked answer and half an address')
+      await page.fill('#hi-email', PERSON.email)
+      s.equal(await ticks(), [true, true, true], 'all three')
+      s.done()
     })
   })
 
@@ -441,27 +493,23 @@ await main('dialog', async (t, { base, open }) => {
         mock.reply = { delay: 50, status: 200, body: {}, ...reply }
         await page.click(SUBMIT)
         await eventually(() => Promise.resolve(mock.calls.length), index + 1)
-        const settled = await eventually(
-          () => page.evaluate(() => ({ busy: document.querySelector('#say-hi button[type="submit"]').getAttribute('aria-busy'), shown: document.querySelector('#say-hi .status').hasAttribute('data-shown') })),
-          { busy: 'false', shown: true },
-          { timeout: 4000 },
-        )
-        const found = await page.evaluate(() => ({
-          alert: document.querySelector('#say-hi .status').textContent.replace(/\s+/g, ' ').trim(),
-          role: document.querySelector('#say-hi .status').getAttribute('role'),
-          values: ['#hi-name', '#hi-email', '#hi-message'].map((selector) => document.querySelector(selector).value),
-          sentShown: !document.querySelector('#say-hi .sent').hidden,
-          label: document.querySelector('#say-hi button[type="submit"]').textContent.trim(),
-        }))
-        s.equal(settled, { busy: 'false', shown: true }, `${label}: the dialog is back to idle with the notice shown`)
-        s.equal(found.alert, 'That did not go through. Your message is still here. Try again, or write to me@ilmarlopez.com.', `${label}: notice`)
-        s.equal(found.role, 'alert', `${label}: the notice is announced`)
-        s.equal(found.values, [PERSON.name, PERSON.email, PERSON.message], `${label}: what was typed`)
-        s.equal([found.sentShown, found.label], [false, 'Send email →'], `${label}: [confirmation shown, button label]`)
+        const expected = {
+          status: 'failed', word: 'Not delivered.', mine: PERSON.message,
+          reply: 'That did not go through. Your message is still here. Try again, or write to me@ilmarlopez.com.',
+          typing: false, buttons: ['Try again', 'Edit'], focused: true, formShown: false,
+        }
+        s.equal(await eventually(() => thread(page), expected, { timeout: 4000 }), expected, `AC-178 ${label}`)
+        s.equal(await page.getAttribute(`${DIALOG} .reply .bubble`, 'role'), 'alert', `${label}: the notice is announced`)
+        if (index < cases.length - 1) {
+          // "Edit" shows the form with everything still in it.
+          await page.click(`${DIALOG} .thread .edit`)
+          s.equal(await Promise.all(['#hi-name', '#hi-email', '#hi-message'].map((selector) => page.inputValue(selector))), [PERSON.name, PERSON.email, PERSON.message], `${label}: what was typed`)
+        }
       }
       mock.reply = { status: 200, body: { success: true }, delay: 50 }
-      await page.click(SUBMIT)
-      await page.waitForSelector(`${DIALOG} .sent:not([hidden])`)
+      // The last failure is left as it is: "Try again" sends it from there.
+      await page.click(`${DIALOG} .thread .retry`)
+      await page.waitForSelector(SENT)
       s.equal(mock.calls.length, cases.length + 1, 'requests: one per attempt')
       s.done()
     })
@@ -491,18 +539,20 @@ await main('dialog', async (t, { base, open }) => {
       mock.reply.delay = 1500
       await openDialog(page)
       await fillForm(page)
-      await page.click(SUBMIT)
-      await eventually(() => Promise.resolve(mock.calls.length), 1)
-      await page.keyboard.press('Escape')
-      await sleep(1800)
-      await openDialog(page)
-      const found = await page.evaluate(() => ({
-        shown: document.querySelector('#say-hi .status').hasAttribute('data-shown'),
-        busy: document.querySelector('#say-hi button[type="submit"]').getAttribute('aria-busy'),
-        name: document.querySelector('#hi-name').value,
-        sentShown: !document.querySelector('#say-hi .sent').hidden,
-      }))
-      assertEqual(found, { shown: false, busy: 'false', name: PERSON.name, sentShown: false }, 'after closing during the send and opening again')
+      const s = soft()
+      // Once as the form is still leaving, once with the conversation already there.
+      for (const [attempt, when] of ['while the form leaves', 'once the message is up'].entries()) {
+        await page.click(SUBMIT)
+        await eventually(() => Promise.resolve(mock.calls.length), attempt + 1)
+        if (attempt) await page.waitForSelector(`${DIALOG} .thread`)
+        await page.keyboard.press('Escape')
+        await sleep(1800)
+        await openDialog(page)
+        s.equal(await thread(page), null, `${when}: no conversation after opening again`)
+        s.equal(await page.locator(`${DIALOG} form`).isVisible(), true, `${when}: the form is back`)
+        s.equal(await page.inputValue('#hi-name'), PERSON.name, `${when}: what was typed`)
+      }
+      s.done()
     })
   })
 
@@ -547,22 +597,21 @@ await main('dialog', async (t, { base, open }) => {
     })
   })
 
-  await t.check('with reduced motion the confirmation arrives at once; without it, after the form has receded', async () => {
+  await t.check('with reduced motion the confirmation arrives at once; without it, after the form has left', async () => {
     const gaps = {}
     for (const [name, reducedMotion] of [['reduced', 'reduce'], ['motion', 'no-preference']]) {
       await keyed(base, open, { reducedMotion }, async ({ page }) => {
         await openDialog(page)
         await fillForm(page)
-        // The time between the form starting to leave and the confirmation being there.
+        // The time from Send to the confirmation being there.
         await page.evaluate(() => {
           const dialog = document.querySelector('#say-hi')
-          const confirmation = dialog.querySelector('.sent')
           window.__gap = new Promise((resolve) => {
             let start = 0
             new MutationObserver(() => {
-              if (!start && dialog.dataset.state === 'sent') start = performance.now()
-              if (start && !confirmation.hidden) resolve(performance.now() - start)
-            }).observe(dialog, { attributes: true, subtree: true, attributeFilter: ['data-state', 'hidden'] })
+              if (!start && dialog.dataset.state === 'sending') start = performance.now()
+              if (start && dialog.querySelector('.thread[data-status="sent"]')) resolve(performance.now() - start)
+            }).observe(dialog, { attributes: true, subtree: true, childList: true })
           })
         })
         await page.click(SUBMIT)
@@ -570,8 +619,8 @@ await main('dialog', async (t, { base, open }) => {
       })
     }
     const s = soft()
-    s.ok(gaps.reduced < 100, `reduced motion: the confirmation took ${gaps.reduced} ms after the send, expected under 100`)
-    s.ok(gaps.motion >= 300, `motion on: the confirmation took ${gaps.motion} ms, expected at least the 320 ms the form takes to leave`)
+    s.ok(gaps.reduced < 400, `reduced motion: the confirmation took ${gaps.reduced} ms after Send, expected under 400`)
+    s.ok(gaps.motion >= 850, `motion on: the confirmation took ${gaps.motion} ms, expected at least the 900 ms a send is shown for`)
     s.done()
   })
 
@@ -608,14 +657,15 @@ await main('dialog', async (t, { base, open }) => {
       const overflow = () =>
         page.evaluate(() => {
           const dialog = document.querySelector('#say-hi')
-          const longest = [...dialog.querySelectorAll('.sent strong, input, textarea, button')].filter((element) => element.getClientRects().length > 0).map((element) => element.getBoundingClientRect().right)
+          const longest = [...dialog.querySelectorAll('.thread strong, .thread p, input, textarea, button')].filter((element) => element.getClientRects().length > 0).map((element) => element.getBoundingClientRect().right)
           return { page: document.documentElement.scrollWidth - document.documentElement.clientWidth, dialog: dialog.scrollWidth - dialog.clientWidth, rightmost: Math.round(Math.max(...longest)), width: innerWidth }
         })
       const form = await overflow()
       await fillForm(page, { name: 'Maximiliano-Bartholomew-Wolfeschlegelsteinhausenbergerdorff', email: 'a-very-long-address-with-many-parts-for-testing-overflow@some-extremely-long-domain-name-example.com', message: PERSON.message })
       await page.click(SUBMIT)
-      await page.waitForSelector(`${DIALOG} .sent:not([hidden])`)
-      await eventually(() => page.evaluate(() => document.querySelector('#say-hi .sent').classList.contains('is-in')), true)
+      await page.waitForSelector(SENT)
+      // The parts come in from behind: measure them where they end up.
+      await page.evaluate(() => Promise.all(document.querySelector('#say-hi .thread').getAnimations({ subtree: true }).map((animation) => animation.finished)))
       const sent = await overflow()
       const s = soft()
       s.equal([form.page, form.dialog], [0, 0], 'form: horizontal overflow [page, dialog]')
@@ -654,7 +704,7 @@ await main('dialog', async (t, { base, open }) => {
         lines.push(...(await scan()).map((line) => `with errors: ${line}`))
         await fillForm(page)
         await page.click(SUBMIT)
-        await page.waitForSelector(`${DIALOG} .sent:not([hidden])`)
+        await page.waitForSelector(SENT)
         lines.push(...(await scan()).map((line) => `confirmation: ${line}`))
         assertOk(lines.length === 0, `${lines.length} serious or critical violation(s)\n${lines.join('\n')}`)
       })

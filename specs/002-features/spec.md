@@ -148,7 +148,7 @@ Approved 2026-12-24, chosen on prototypes. It replaces the "Say hi" button of Co
 
 ### WhatsApp
 
-A link to `wa.me/ilmarlopez`, by username so that no phone number is published: with the other links, in the command palette, and as a second button under the sentence.
+A link to `wa.me/526647291355`. It was by username at first, so that no phone number was published; on 2026-12-29 it changed to the number, because WhatsApp had only reserved the username and phones could not reach it. It is: with the other links, in the command palette, and as a second button under the sentence.
 
 - **AC-164.** "Send on WhatsApp" opens the chat with the name and what is to be built already written, with whichever of the two is filled. It sends nothing by email and needs no address.
 - **AC-165.** "Send email" is the one filled button. The line above the buttons says what is still needed, and that WhatsApp needs no email; the WhatsApp button is marked once the name and the idea are written. "Press Enter" is only said to a mouse.
@@ -178,6 +178,16 @@ Approved 2026-12-24.
 - **AC-154.** With forced colors, in light and dark, the card chart keeps its three bars (the card's role in the text color, the others grey), the year lines and the today line.
 - **AC-155.** With forced colors one can tell the picked project in Work, the section marked in the nav, the position on the depth ruler and the selected command.
 - **AC-156.** With text at 200 % the chart's year labels do not overlap, on phone or desktop.
+
+### "Say hi": the conversation answers
+
+Approved 2026-12-29.
+
+- **AC-174.** On "Send email" the form leaves and the message stands in its place as the visitor's own bubble, with "Sending…", a turning ring around a paper plane and three typing dots. Nothing says it arrived before Web3Forms has said so. With motion, a send is shown for at least 900 ms.
+- **AC-175.** Sent: the plane flies off toward the back, the ring closes, a check is drawn and the answer arrives as a bubble with the name and the address. "Close" and "Write another". With reduced motion all of it is in place at once.
+- **AC-176.** "Write another" goes back to the form with the name and the address kept and the message empty.
+- **AC-177.** In the form, a finished answer gets a small tick beside it; an empty or wrong one does not.
+- **AC-178.** When it could not be sent the same view says "Not delivered.", with what happened and the address. "Try again" sends it from there; "Edit" goes back to the form with everything in it.
 
 ## Checks
 

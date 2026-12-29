@@ -16,7 +16,7 @@ const EXTERNAL = {
   LinkedIn: 'https://www.linkedin.com/in/ilmarlopez',
   DEV: 'https://dev.to/ilmarlopez',
   CodePen: 'https://codepen.io/ilmarlopez',
-  WhatsApp: 'https://wa.me/ilmarlopez',
+  WhatsApp: 'https://wa.me/526647291355',
   'Version 1, archived': 'https://v1.ilmarlopez.com/',
 }
 

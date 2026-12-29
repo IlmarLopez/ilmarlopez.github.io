@@ -6,7 +6,7 @@ defineOptions({ inheritAttrs: false })
 
 const model = defineModel<string>({ required: true })
 
-defineProps<{ id: string; help: string; invalid: boolean; multiline?: boolean }>()
+defineProps<{ id: string; help: string; invalid: boolean; done?: boolean; multiline?: boolean }>()
 defineEmits<{ blur: [] }>()
 </script>
 
@@ -14,28 +14,31 @@ defineEmits<{ blur: [] }>()
   <div class="field" :data-invalid="invalid || undefined">
     <label :for="id"><slot name="label" /></label>
     <slot name="before" />
-    <textarea
-      v-if="multiline"
-      :id="id"
-      v-model="model"
-      v-bind="$attrs"
-      required
-      aria-required="true"
-      :aria-invalid="invalid ? 'true' : undefined"
-      :aria-describedby="`${id}-help`"
-      @blur="$emit('blur')"
-    />
-    <input
-      v-else
-      :id="id"
-      v-model="model"
-      v-bind="$attrs"
-      required
-      aria-required="true"
-      :aria-invalid="invalid ? 'true' : undefined"
-      :aria-describedby="`${id}-help`"
-      @blur="$emit('blur')"
-    />
+    <div class="answer">
+      <svg v-if="done" class="tick" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" /></svg>
+      <textarea
+        v-if="multiline"
+        :id="id"
+        v-model="model"
+        v-bind="$attrs"
+        required
+        aria-required="true"
+        :aria-invalid="invalid ? 'true' : undefined"
+        :aria-describedby="`${id}-help`"
+        @blur="$emit('blur')"
+      />
+      <input
+        v-else
+        :id="id"
+        v-model="model"
+        v-bind="$attrs"
+        required
+        aria-required="true"
+        :aria-invalid="invalid ? 'true' : undefined"
+        :aria-describedby="`${id}-help`"
+        @blur="$emit('blur')"
+      />
+    </div>
     <p :id="`${id}-help`" class="help">{{ help }}</p>
   </div>
 </template>
@@ -74,9 +77,40 @@ label {
   color: var(--hi-error);
 }
 
+.answer {
+  display: grid;
+  justify-items: end;
+}
+
+.answer > * {
+  grid-area: 1 / 1;
+}
+
+/* In the room the answer leaves on its left. */
+.tick {
+  justify-self: start;
+  align-self: center;
+  width: min(1.5rem, 8%);
+  aspect-ratio: 1;
+  padding: 3%;
+  box-sizing: content-box;
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  animation: tick var(--dur-short) var(--ease-out) both;
+}
+
+@keyframes tick {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
 input,
 textarea {
-  justify-self: end;
   width: 86%;
   box-sizing: border-box;
   min-height: 48px;
@@ -127,9 +161,5 @@ textarea:focus-visible {
 .field input[aria-invalid='true'],
 .field textarea[aria-invalid='true'] {
   border-color: var(--hi-error);
-}
-
-[readonly] {
-  color: var(--color-muted);
 }
 </style>
