@@ -9,9 +9,10 @@ import { HI_FIELDS, problemMessage, problemOf, type HiField } from '~/utils/hi/v
 
 type Status = 'idle' | 'sending' | 'sent' | 'failed'
 
-// The form takes this long to leave; and a send that answers at once is still seen leaving before it says Sent.
+// The form takes this long to leave; and a send that answers at once still shows the message going out before it
+// says Sent, one thing after the other.
 const LEAVE = 320
-const LEAST = 900
+const LEAST = 1400
 
 const hi = useHiDialog()
 const accessKey = useRuntimeConfig().public.web3formsKey.trim()
