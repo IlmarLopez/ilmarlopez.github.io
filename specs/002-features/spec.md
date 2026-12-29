@@ -179,6 +179,16 @@ Approved 2026-12-24.
 - **AC-155.** With forced colors one can tell the picked project in Work, the section marked in the nav, the position on the depth ruler and the selected command.
 - **AC-156.** With text at 200 % the chart's year labels do not overlap, on phone or desktop.
 
+### "Say hi": the conversation answers
+
+Approved 2026-12-29.
+
+- **AC-174.** On "Send email" the form leaves and the message stands in its place as the visitor's own bubble, with "Sending…", a turning ring around a paper plane and three typing dots. Nothing says it arrived before Web3Forms has said so. With motion, a send is shown for at least 900 ms.
+- **AC-175.** Sent: the plane flies off toward the back, the ring closes, a check is drawn and the answer arrives as a bubble with the name and the address. "Close" and "Write another". With reduced motion all of it is in place at once.
+- **AC-176.** "Write another" goes back to the form with the name and the address kept and the message empty.
+- **AC-177.** In the form, a finished answer gets a small tick beside it; an empty or wrong one does not.
+- **AC-178.** When it could not be sent the same view says "Not delivered.", with what happened and the address. "Try again" sends it from there; "Edit" goes back to the form with everything in it.
+
 ## Checks
 
 `npm run typecheck && npm run generate && npm run verify`. `verify:redirects` also checks the contents of `dist/_redirects` and `dist/_headers`; how a real host sends headers is checked with `curl -I` on a preview.

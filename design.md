@@ -96,7 +96,7 @@ The visitor picks one with three 12px dots (24px targets) beside the theme switc
 
 ## Say hi
 - A conversation, with no photograph: on the second paper, questions as bubbles on the left (third paper), answers on the right. An empty answer has a plain grey edge; written, it takes the accent's edge and tint. Sheet and bubbles round at 20px (`--radius-bubble`), with the small 4px corner on the speaking side. Quick answers are outlined pills. A second light of the accent sits in the lower right of the thread.
-- A native `<dialog>`. It arrives from slightly behind (220ms in, 120ms out). Once sent, the form recedes toward the hero's vanishing point and the confirmation comes forward.
+- A native `<dialog>`. It arrives from slightly behind (220ms in, 120ms out). On Send, the form recedes toward the hero's vanishing point and the conversation comes forward: the message as the visitor's own bubble on the right, typing dots on the left, and above them a ring turning around a paper plane. Sent, the plane flies off into depth, the ring closes on a check, one ring spreads and the answer arrives as a bubble, with "Close" and "Write another". Not delivered, the same view says so in the error color, with "Try again" and "Edit". In the form, a finished answer gets a small tick in the accent beside it.
 - A coral progress line along the top edge while the request is in flight. Fields have a visible label, a reserved helper line that the error replaces, and a 52px control; the focus ring is ink. No Cancel button: the close control and Esc do it. Errors keep the data and offer the `mailto`.
 - On a phone it is a sheet from the bottom edge that rides above the keyboard (`--kb` and `--vvh` come from `visualViewport`).
 
