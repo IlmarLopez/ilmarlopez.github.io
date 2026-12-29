@@ -334,7 +334,7 @@ await main('contact', async (t, { base, open }) => {
       await show(site.page)
       const link = site.page.locator('#contact .wa')
       const text = async () => new URL(await link.getAttribute('href')).searchParams.get('text')
-      s.equal((await link.getAttribute('href')).split('?')[0], 'https://wa.me/ilmarlopez', 'address')
+      s.equal((await link.getAttribute('href')).split('?')[0], 'https://wa.me/526647291355', 'address')
       s.equal(await text(), 'Hi Ilmar', 'nothing written')
       await fill(site.page, { message: 'an app & a “site”?' })
       s.equal(await text(), 'Hi Ilmar. I want to build an app & a “site”?.', 'only what to build')
@@ -342,7 +342,7 @@ await main('contact', async (t, { base, open }) => {
       s.equal(await text(), 'Hi Ilmar, I’m Ana. I want to build an app.', 'name and what to build')
       s.equal(await link.getAttribute('target'), '_blank', 'opens aside')
       s.equal(site.mock.calls.length, 0, 'nothing sent by email')
-      s.equal(await site.page.locator('#contact .socials a[href="https://wa.me/ilmarlopez"]').count(), 1, 'also with the links')
+      s.equal(await site.page.locator('#contact .socials a[href="https://wa.me/526647291355"]').count(), 1, 'also with the links')
     } finally {
       await site.close()
     }

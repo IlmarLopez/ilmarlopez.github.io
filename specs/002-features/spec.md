@@ -148,7 +148,7 @@ Approved 2026-12-24, chosen on prototypes. It replaces the "Say hi" button of Co
 
 ### WhatsApp
 
-A link to `wa.me/ilmarlopez`, by username so that no phone number is published: with the other links, in the command palette, and as a second button under the sentence.
+A link to `wa.me/526647291355`. It was by username at first, so that no phone number was published; on 2026-12-29 it changed to the number, because WhatsApp had only reserved the username and phones could not reach it. It is: with the other links, in the command palette, and as a second button under the sentence.
 
 - **AC-164.** "Send on WhatsApp" opens the chat with the name and what is to be built already written, with whichever of the two is filled. It sends nothing by email and needs no address.
 - **AC-165.** "Send email" is the one filled button. The line above the buttons says what is still needed, and that WhatsApp needs no email; the WhatsApp button is marked once the name and the idea are written. "Press Enter" is only said to a mouse.

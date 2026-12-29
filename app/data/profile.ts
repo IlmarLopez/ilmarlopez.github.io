@@ -10,7 +10,7 @@ export interface Profile {
   /** The words of `about` set in bold: what a reader should leave with. */
   aboutStrong: readonly string[]
   email: string
-  /** By username, so that no phone number is published. */
+  /** By number (52 is Mexico): a link by username does not reach anyone until WhatsApp activates the username. */
   whatsapp: string
   /** The closing question, one entry per line. */
   contactPrompt: readonly [string, string]
@@ -27,6 +27,6 @@ export const profile: Profile = {
   ],
   aboutStrong: ['Senior Software Engineer at Stori', 'APIs and serverless services in Go and Python on AWS'],
   email: 'me@ilmarlopez.com',
-  whatsapp: 'https://wa.me/ilmarlopez',
+  whatsapp: 'https://wa.me/526647291355',
   contactPrompt: ['Have something', 'to build?'],
 }
