@@ -117,9 +117,8 @@ const thread = (page) =>
     return {
       status: found.dataset.status,
       word: read('.word'),
-      mine: read('.mine'),
-      reply: read('.reply'),
-      typing: Boolean(found.querySelector('.dots')),
+      mine: read('.mine .said'),
+      reply: read('.reply .answer'),
       buttons: [...found.querySelectorAll('button')].map((button) => button.textContent.trim()),
       focused: document.activeElement === found,
       formShown: !document.querySelector('#say-hi form').hidden,
@@ -401,15 +400,15 @@ await main('dialog', async (t, { base, open }) => {
       await page.click(SUBMIT)
 
       const sending = {
-        status: 'sending', word: 'Sending…', mine: PERSON.message, reply: '', typing: true, buttons: [], focused: true, formShown: false,
+        status: 'sending', word: 'Sending…', mine: PERSON.message, reply: '', buttons: [], focused: true, formShown: false,
       }
       assertEqual(await eventually(() => thread(page), sending), sending, 'AC-174 while the request is in flight')
       await page.keyboard.press('Enter')
       await page.waitForSelector(SENT)
 
       const sent = {
-        status: 'sent', word: 'Sent.', mine: PERSON.message, reply: `Thanks, ${PERSON.name}. Got it, I’ll write back to ${PERSON.email}.`,
-        typing: false, buttons: ['Close', 'Write another'], focused: true, formShown: false,
+        status: 'sent', word: 'Sent', mine: PERSON.message, reply: `Thanks, ${PERSON.name}. Got it, I’ll write back to ${PERSON.email}.`,
+        buttons: ['Close', 'Write another'], focused: true, formShown: false,
       }
       const arrived = await eventually(() => thread(page), sent)
       const roles = await page.evaluate(() => [document.querySelector('#say-hi .word').getAttribute('role'), document.querySelector('#say-hi .reply').getAttribute('aria-live')])
@@ -435,6 +434,39 @@ await main('dialog', async (t, { base, open }) => {
         thread: Boolean(document.querySelector('#say-hi .thread')),
       }))
       assertEqual(again, { values: ['', '', ''], formHidden: false, thread: false }, 'opened again after a send, it is a blank form')
+    })
+  })
+
+  await t.check('AC-179 once sent, one thing happens at a time, from the top down, and nothing changes place', async () => {
+    await keyed(base, open, { reducedMotion: 'no-preference' }, async ({ page }) => {
+      await openDialog(page)
+      await fillForm(page)
+      await page.click(SUBMIT)
+      await page.waitForSelector(`${DIALOG} .thread`)
+      const places = () =>
+        page.evaluate(() => ['.mine', '.reply', '.actions'].map((part) => document.querySelector(`#say-hi .thread ${part}`).offsetTop))
+      const sending = await places()
+      await page.waitForSelector(SENT)
+      // When each beat starts and how long it takes, as the browser has them.
+      const beats = await page.evaluate(() => {
+        const found = document.querySelector('#say-hi .thread')
+        const read = (selector) => {
+          const [animation] = found.querySelector(selector).getAnimations()
+          const { delay, duration } = animation.effect.getTiming()
+          return { start: delay, end: delay + duration }
+        }
+        return Object.fromEntries(['.plane', '.check path', '.text', '.dots', '.answer', '.actions'].map((selector) => [selector, read(selector)]))
+      })
+      const s = soft()
+      const order = Object.keys(beats)
+      const starts = order.map((name) => beats[name].start)
+      s.equal(starts, [...starts].sort((a, b) => a - b), `the beats start in this order: ${order.join(', ')}`)
+      s.ok(beats['.check path'].start >= beats['.plane'].end - 50, 'the check is drawn where the plane was')
+      s.ok(beats['.dots'].start >= beats['.text'].end + 200, 'the typing waits for "Sent" to be read')
+      s.ok(beats['.answer'].start >= beats['.dots'].end, 'the answer takes the place of the dots')
+      s.ok(beats['.actions'].start >= beats['.answer'].end - 50, 'the buttons come last')
+      s.equal(await places(), sending, 'where the parts are: [message, answer, buttons]')
+      s.done()
     })
   })
 
@@ -494,9 +526,9 @@ await main('dialog', async (t, { base, open }) => {
         await page.click(SUBMIT)
         await eventually(() => Promise.resolve(mock.calls.length), index + 1)
         const expected = {
-          status: 'failed', word: 'Not delivered.', mine: PERSON.message,
+          status: 'failed', word: 'Not delivered', mine: PERSON.message,
           reply: 'That did not go through. Your message is still here. Try again, or write to me@ilmarlopez.com.',
-          typing: false, buttons: ['Try again', 'Edit'], focused: true, formShown: false,
+          buttons: ['Try again', 'Edit'], focused: true, formShown: false,
         }
         s.equal(await eventually(() => thread(page), expected, { timeout: 4000 }), expected, `AC-178 ${label}`)
         s.equal(await page.getAttribute(`${DIALOG} .reply .bubble`, 'role'), 'alert', `${label}: the notice is announced`)
@@ -620,7 +652,7 @@ await main('dialog', async (t, { base, open }) => {
     }
     const s = soft()
     s.ok(gaps.reduced < 400, `reduced motion: the confirmation took ${gaps.reduced} ms after Send, expected under 400`)
-    s.ok(gaps.motion >= 850, `motion on: the confirmation took ${gaps.motion} ms, expected at least the 900 ms a send is shown for`)
+    s.ok(gaps.motion >= 1300, `motion on: the confirmation took ${gaps.motion} ms, expected at least the 1400 ms a send is shown for`)
     s.done()
   })
 
