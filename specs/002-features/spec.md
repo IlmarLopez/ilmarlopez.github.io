@@ -183,11 +183,12 @@ Approved 2026-12-24.
 
 Approved 2026-12-29.
 
-- **AC-174.** On "Send email" the form leaves and the message stands in its place as the visitor's own bubble, with "Sending…", a turning ring around a paper plane and three typing dots. Nothing says it arrived before Web3Forms has said so. With motion, a send is shown for at least 900 ms.
-- **AC-175.** Sent: the plane flies off toward the back, the ring closes, a check is drawn and the answer arrives as a bubble with the name and the address. "Close" and "Write another". With reduced motion all of it is in place at once.
+- **AC-174.** On "Send email" the form leaves and the conversation stays in its place: "What do you want to build?", the message as the visitor's own bubble, and small under it a paper plane with "Sending…". It keeps the two sides and the rules of the form. Nothing says it arrived before Web3Forms has said so. With motion, a send is shown for at least 1400 ms.
+- **AC-175.** Sent: the plane flies off, a check is drawn where it was with "Sent", and the answer arrives as a bubble with the name and the address. "Close" and "Write another". With reduced motion all of it is in place at once.
+- **AC-179.** Once sent, one thing happens at a time, from the top down, as in a chat: the plane, the check with "Sent", three typing dots, the answer, the buttons. The message, the answer and the buttons have their places from the start, so nothing moves.
 - **AC-176.** "Write another" goes back to the form with the name and the address kept and the message empty.
 - **AC-177.** In the form, a finished answer gets a small tick beside it; an empty or wrong one does not.
-- **AC-178.** When it could not be sent the same view says "Not delivered.", with what happened and the address. "Try again" sends it from there; "Edit" goes back to the form with everything in it.
+- **AC-178.** When it could not be sent the same view says "Not delivered" under the message, with what happened and the address. "Try again" sends it from there; "Edit" goes back to the form with everything in it.
 
 ## Checks
 
