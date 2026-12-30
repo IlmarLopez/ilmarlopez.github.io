@@ -35,7 +35,7 @@ The "Say hi" form posts to Web3Forms. Copy `.env.example` to `.env` and set `NUX
 |---|---|
 | `app/` | Components, pages, data and the browser scripts |
 | `public/` | Files served as they are, with `_headers` and `_redirects` |
-| `scripts/` | Checks, and the generators of the share card and the `/versions` captures |
+| `scripts/` | Checks, and the generators of the icons, the share card, the search photo and the `/versions` captures |
 | `specs/` | Requirements, acceptance criteria and tasks; start at [specs/README.md](../specs/README.md) |
 | `design.md` | The design system. Change it only with explicit approval |
 

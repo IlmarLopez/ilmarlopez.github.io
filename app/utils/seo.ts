@@ -29,7 +29,7 @@ function person() {
     jobTitle: profile.jobTitle,
     worksFor: employer && { '@type': 'Organization', name: employer.short },
     url: absolute('/'),
-    image: absolute('/img/hero/me_v3.webp'),
+    image: absolute('/img/hero/me_v3-code.webp'),
     // WhatsApp is a way to write, not a profile.
     sameAs: socials.filter((social) => social.id !== 'whatsapp').map((social) => social.href),
     email: profile.email,
