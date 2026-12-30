@@ -30,7 +30,7 @@ const ROLES = [
     name: 'Stori Card',
     role: 'Senior Software Engineer',
     state: 'Active',
-    about: 'Serverless APIs with Clean Architecture, testing and monitoring. Now on the architecture team.',
+    about: 'Serverless APIs in Go and Python. Senior since 2023, now on the architecture team.',
     mark: 'St',
     period: 'Oct 2021 to now',
     spoken: '5 years 6 months',
