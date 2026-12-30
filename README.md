@@ -1,52 +1,40 @@
-# ilmarlopez.com
+# Ilmar Lopez
 
-Personal portfolio of Ilmar Lopez: a static site built with Nuxt 4, Vue 3 and Tailwind CSS 4, with its motion written in CSS and plain DOM code. Live at [ilmarlopez.com](https://ilmarlopez.com); every earlier edition is listed at [/versions](https://ilmarlopez.com/versions).
+**Senior Software Engineer at Stori, building serverless APIs in Go and Python.**
 
-## Requirements
+This is my home on the web: who I am, where I've been and what I build.
 
-Node `^22.22.3`, `^24.15.0` or `>=26` (see `engines` in `package.json` and `.nvmrc`).
+**[ilmarlopez.com →](https://ilmarlopez.com)**
 
-```bash
-npm ci
-npx playwright install chromium   # only needed to run the checks
-```
+<a href="https://ilmarlopez.com"><img src="docs/readme/hero.jpg" alt="The home page: Hi, I'm Ilmar Lopez, next to the card of my current role" /></a>
 
-## Commands
+## Depth is time
 
-| Command | What it does |
-|---|---|
-| `npm run dev` | Development server on `http://localhost:3000` |
-| `npm run typecheck` | Type check |
-| `npm run generate` | Builds the static site into `dist/` |
-| `npm run preview` | Serves the build |
-| `npm run verify` | Runs every check against `dist/` in a real browser |
+My experience isn't a list. It's a flight: each role is a plane in space, and the further you go, the further back in time you are.
 
-The "Say hi" form posts to Web3Forms. Copy `.env.example` to `.env` and set `NUXT_PUBLIC_WEB3FORMS_KEY`; it must be there at build time. The checks fake the endpoint and send nothing.
+<img src="docs/readme/experience.jpg" alt="A role card floating in front of the older ones" />
 
-## Checks
+## Made of code
 
-`npm run typecheck && npm run generate && npm run verify`
+My portrait is drawn with the kind of code I write every day, Go and Python handlers, line by line.
 
-- Suites live in `scripts/verify/`; each also runs alone, for example `npm run verify:sections`.
-- They run several at a time. `VERIFY_JOBS=1` runs them one after another.
-- `VERIFY_BASE=https://ilmarlopez.com/ node scripts/verify/seo.mjs` runs a suite against a deployed site.
+<img src="docs/readme/about.jpg" alt="The About section, with a portrait made of lines of code" />
 
-## Layout
+## It answers back
 
-| Path | Content |
-|---|---|
-| `app/` | Components, pages, data and the browser scripts |
-| `public/` | Files served as they are, with `_headers` and `_redirects` |
-| `scripts/` | Checks, and the generators of the share card and the `/versions` captures |
-| `specs/` | Requirements, acceptance criteria and tasks; start at [specs/README.md](specs/README.md) |
-| `design.md` | The design system. Change it only with explicit approval |
+"Say hi" is a conversation, not a form: who you are, what you want to build and where I can write you back.
 
-## Branches and deploys
+<img src="docs/readme/sayhi.jpg" alt="The Say hi dialog, filled in as a chat" />
 
-- Work goes in a `feat/*` branch from `v2`, with a pull request to `v2`. Moving `v2` to `main` is a second pull request.
-- Cloudflare Pages builds `main` as production and every other branch as a preview at `<branch>.ilmarlopez-github-io.pages.dev`, with `/` in the branch name written as `-`.
-- `release/v1`, the tag `v1.0.0` and `gh-pages` belong to version 1 and are not changed. See [docs/versioning.md](docs/versioning.md).
+## What I care about
 
-## Forced dependency versions
+- **Craft.** The motion is written by hand, with no animation library.
+- **Everyone gets in.** It reads without JavaScript and calms down if you ask your system for less motion.
+- **Make it yours.** Light or dark, three color sets, and `⌘K` to get anywhere.
+- **Nothing is thrown away.** [Earlier editions](https://ilmarlopez.com/versions) stay online.
 
-`package.json` sets `overrides` for `tar` and `minimatch`, to get their security fixes before the packages that use them move. Drop them once `npm audit` stays clean without them.
+---
+
+## Have something to build?
+
+[Website](https://ilmarlopez.com) · [LinkedIn](https://www.linkedin.com/in/ilmarlopez) · [DEV](https://dev.to/ilmarlopez) · [CodePen](https://codepen.io/ilmarlopez) · [me@ilmarlopez.com](mailto:me@ilmarlopez.com)
