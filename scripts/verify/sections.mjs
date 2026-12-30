@@ -80,7 +80,7 @@ await main('sections', async (t, { open, base }) => {
   })
 
   const ABOUT = [
-    'I’m a Senior Software Engineer at Stori, a Mexican fintech, where I’ve worked across product and platform teams, from customer-facing features to architecture and finance integrations. I design and build APIs and serverless services in Go and Python on AWS. Now moving toward Forward Deployed Engineering: building next to the people who use it, from the first question to production.',
+    'I’m a Senior Software Engineer at Stori, a Mexican fintech, where I’ve worked across many teams, from the most widely used parts of the product to finance integrations and architecture. I design and build APIs and serverless services in Go and Python on AWS. Now moving toward Forward Deployed Engineering: building next to the people who use it, from the first question to production.',
     'Before Stori I was a full stack developer and technical lead building educational platforms.',
   ]
 
