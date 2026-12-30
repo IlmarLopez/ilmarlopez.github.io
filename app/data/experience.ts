@@ -44,7 +44,7 @@ export const experience: readonly Role[] = [
     short: 'Stori',
     mark: 'St',
     role: 'Senior Software Engineer',
-    summary: 'Serverless APIs with Clean Architecture, testing and monitoring. Now on the architecture team.',
+    summary: 'Serverless APIs in Go and Python. Senior since 2023, now on the architecture team.',
     state: 'active',
     from: '2021-10',
     to: 'now',
