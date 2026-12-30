@@ -168,7 +168,7 @@ The motion table is in [animations.md](./animations.md). GSAP only if the CSS st
 ## M8 · Launch
 
 - [x] **T-73 · Versioning docs and README** · RV-06, RV-07
-  [`README.md`](../../README.md) and [`docs/versioning.md`](../../docs/versioning.md), written for Cloudflare Pages.
+  [`README.md`](../../README.md) presents the site; [`docs/development.md`](../../docs/development.md) and [`docs/versioning.md`](../../docs/versioning.md) hold the setup and the release process, written for Cloudflare Pages.
 - [ ] **T-74 · Launch checklist** · RV-04, AC-22
   The site is already live, so the list was not written. One point still stands: a real form submission to `me@ilmarlopez.com` (tests use a fake route).
 - [x] **T-75 · Final `versions.ts`** · RV-05, AC-11, Q9
